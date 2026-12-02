@@ -45,7 +45,7 @@
 ## Core Documents
 
 - [Project Definition](product/project-definition.md)
-- [Demo Integration Contract](features/factory-demo-integration-v1.md)（基础整合已开放正式新建，D1 与 D2 的交付边界见合同）
+- [Demo Integration Contract](features/factory-demo-integration-v1.md)（旧 Demo 合同）
 - [Production-Centered Direction](product/production-centered-direction.md)
 - [Creative Development Brief](product/creative-development-brief.md)
 - [Reference Positioning](product/reference-positioning.md)
@@ -89,6 +89,7 @@
 
 - [Daily Start](planning/daily-start.md)
 - [Current Plan](planning/current.md)
+- [Formal Project Reset V1](planning/formal-project-reset-v1.md)
 - [Factory D3 Exit And D4 Validation](planning/factory-d3-exit-and-d4-validation.md)
 - [Project Purpose And Solo AI Development Review](planning/project-purpose-and-solo-ai-development-review.md)
 - [Milestone Review Checklist](planning/milestone-review-checklist.md)

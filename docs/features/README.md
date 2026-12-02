@@ -2,6 +2,8 @@
 
 更新时间：2026-11-01
 
+2026-12-02 口径：正式项目已从 Demo 层重置，当前入口见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。本页保留旧 Demo 的能力地图，作为内核吸收与历史证据，不再定义正式项目的实施顺位。
+
 ## 用途与层级
 
 本页是唯一能力专题地图：[产品方向](../product/production-centered-direction.md)与[整合基线](../planning/demo-consolidation-proposal.md)维护整体目标，六条大专题按能力组织，既有功能文件或合同承载子专题。阶段与能力分开；阶段整合包连接多条能力，不取代能力归属。

@@ -11,6 +11,7 @@ RadishCatalyst 是一款以异星化工生产经营为核心、探索反哺生�
 ## Start Here
 
 - 项目文档总入口：[docs/README.md](docs/README.md)
+- 正式项目工程：[game/README.md](game/README.md)
 - 旧二维空间工厂玩家帮助：[wiki/guides/spatial-factory-basics.md](wiki/guides/spatial-factory-basics.md)
 - 日常推进短入口：[docs/planning/daily-start.md](docs/planning/daily-start.md)
 - 当前阶段真相源：[docs/planning/current.md](docs/planning/current.md)
@@ -39,9 +40,13 @@ macOS / Linux / Git Bash / zsh 可执行：
 ./scripts/check-client.sh
 ```
 
+正式项目的检查入口在 Step 2 建立；当前 `check-client` 及其下的 2D Demo 检查仅用于旧 Demo 回查。
+
 ## Repository Layout
 
-- `client/`：Godot 客户端原型工程。
+- `game/`：正式 Godot 客户端工程（唯一产品线）。
+- `client/`：旧 Demo 对照工程；内核提取通过后移入 `legacy/`。
+- `legacy/`：归档 / 弃用代码与资源。
 - `server/`：未来可选服务端或联机实验工程。
 - `assets/`：可提交的源资产、设定图、音频源文件等。
 - `tools/`：项目脚本、数据处理、构建或导出辅助工具。
