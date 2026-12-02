@@ -13,14 +13,14 @@ godot --path game
 ## 结构
 
 - `scenes/boot/`：正式 Boot。
-- `scenes/world/`：正式世界场景（待建）。
+- `scenes/world/`：灰盒首程世界。
 - `scripts/core/`：正式运行时内核（13 个文件，从旧 Demo 收窄）。
 - `scripts/save/`：正式 schema v1 与原子存档事务。
-- `scripts/view/`：3D 视图、相机、输入。
-- `scripts/ui/`：HUD、面板、菜单。
+- `scripts/world/`：灰盒产线、相机、交互与 5 步任务。
+- `scripts/view/`、`scripts/ui/`：后续正式视图与 UI（占位）。
 - `data/`：物品、配方、建筑、研究、任务数据。
 - `assets/`：正式美术资产；旧 3D 原型只作占位。
-- `tests/`：内核与存档探针；`legacy_save/` 为旧 codec 测试夹具。
+- `tests/`：内核 / 存档 / 灰盒探针；`legacy_save/` 为旧 codec 测试夹具。
 
 ## 规则
 
@@ -31,4 +31,4 @@ godot --path game
 
 ## 当前状态
 
-Step 2 内核与正式存档已通过：运行时内核在 `scripts/core/`（13 个文件），正式 schema v1 与 store 在 `scripts/save/`，存档探针 18 项断言 0 失败；旧 codec 只保留在 `tests/legacy_save/`。下一步接最小 3D 视图、HUD 与 5 步任务切片。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。
+Step 2 灰盒首程已可玩：Boot 新游戏 / 继续，预置铁矿线，C2 跟随，中文 HUD，5 步任务与 F5 保存。headless setup 7/0、scene 14/0、kernel 20/0、save 18/0；窗口截图在忽略目录 `assets/art-intake/2026-12-02-graybox/`。下一步：美术风格与代表性资产、建筑 / 放置、任务内容。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。

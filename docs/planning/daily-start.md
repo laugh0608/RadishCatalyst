@@ -8,17 +8,17 @@
 
 ## 当前交接
 
-Step 1 结构定稿已落地；Step 2 的内核与正式存档已通过：内核在 `game/scripts/core/`（13 个文件），schema v1 与 store 在 `game/scripts/save/`，存档探针 18 项断言 0 失败；旧 codec 只保留在 `game/tests/legacy_save/`。证据见 [W49 周志](../devlogs/2026-W49.md)。
+Step 1 / 2 的工程骨架已完成：内核 13 文件、schema v1 / store、灰盒 3D 首程（Boot 新游戏 / 继续、预置铁矿线、C2 相机、中文 HUD、5 步任务、F5 保存）。headless setup 7/0、scene 14/0、kernel 20/0、save 18/0；窗口截图在 `assets/art-intake/2026-12-02-graybox/`。证据见 [W49 周志](../devlogs/2026-W49.md)。
 
-下一步：接最小 3D 视图、HUD 与 5 步任务，形成 10–15 分钟切片。
+下一步：美术风格与代表性资产、建筑 / 放置、任务内容，把灰盒推进为可试玩的 10–15 分钟切片。
 
 ## Step 2 顺序
 
 1. 已通过：`game/tests/kernel_probe.gd` 的 base / integrated / codec headless 探针（20 项）。
 2. 已收窄：运行时内核在 `game/scripts/core/`（13 个文件）；旧 codec 只留 V1 / V9 与必要 validator，作为 `tests/legacy_save/` 测试夹具。
 3. 已通过：`game/tests/save_probe.gd` 的正式 schema v1 + store（18 项），覆盖创建、保存、读回、继续与备份恢复。
-4. 下一步：最小 3D 视图、HUD 和 5 步任务，形成 10–15 分钟切片。
-5. 切片可玩后，才进入 Step 3 归档 `client/`。
+4. 已通过：灰盒 3D 首程（`slice_setup_probe` 7/0、`slice_scene_probe` 14/0、6 张窗口截图）。
+5. 下一步：美术风格与代表场景、建筑 / 放置、任务内容；之后再判断 Step 3 归档 `client/`。
 
 ## 边界与验证
 
@@ -26,7 +26,7 @@ Step 1 结构定稿已落地；Step 2 的内核与正式存档已通过：内核
 - `client/` 在 Step 2 通过前不移动；旧 schema 只作测试夹具。
 - 启动 Godot、安装依赖、打包、推送和发布仍须另行授权。
 - 文档执行 `./scripts/check-docs.sh`、`./scripts/check-repo.sh` 和 `git diff --check`；Step 2 起增加 `game/` 的静态与 headless 检查。
-- 探针命令：`/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/kernel_probe.gd`；存档探针为同目录 `save_probe.gd`。结果见 [W49 周志](../devlogs/2026-W49.md)。
+- 探针命令：`/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/kernel_probe.gd`；同目录还有 `save_probe.gd`、`slice_setup_probe.gd`、`slice_scene_probe.gd`。窗口截图用 `slice_window_probe.gd`，启动窗口前先告知。结果见 [W49 周志](../devlogs/2026-W49.md)。
 - 旧 Demo 的玩家体验证据仍以 [W48 周志](../devlogs/2026-W48.md) 为准；正式项目的第一份玩家证据来自新切片试玩。
 
 ## 回查

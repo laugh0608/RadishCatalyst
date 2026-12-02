@@ -379,11 +379,10 @@ static func _entity(source: Dictionary, model: RefCounted, next_batch: int, next
 		if not _integer(source.get("burn_remaining_ticks"), 0, Integrated.BURN_TICKS):
 			return failure("燃烧余时无效。")
 	elif type == "power_source":
-		if not source.get("enabled") is bool or not _integer(source.get("power_node_id"), 0, next_id - 1):
+		if not source.get("enabled") is bool:
 			return failure("电源状态无效。")
 	elif type == "power_junction":
-		if not _integer(source.get("power_node_id"), 0, next_id - 1):
-			return failure("配电节点状态无效。")
+		pass
 	elif type in ["belt", "splitter", "merger", "admission_gate", Integrated.Timed.TYPE]:
 		if not source.get("cargo") is String or (not source.cargo.is_empty() and source.cargo not in model.item_ids):
 			return failure("带面货物无效。")
