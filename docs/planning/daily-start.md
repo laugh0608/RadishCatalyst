@@ -10,7 +10,7 @@
 
 Step 1 / 2 的工程骨架已完成：内核 13 文件、schema v1 / store、灰盒 3D 首程（Boot 新游戏 / 继续、预置铁矿线、C2 相机、中文 HUD、5 步任务、F5 保存）。headless setup 7/0、scene 14/0、kernel 20/0、save 18/0；窗口截图在 `assets/art-intake/2026-12-02-graybox/`。证据见 [W49 周志](../devlogs/2026-W49.md)。
 
-下一步：美术风格与代表性资产、建筑 / 放置、任务内容，把灰盒推进为可试玩的 10–15 分钟切片。
+下一步：美术方向 A「精密工程套件」已确认；先做 Gate 1 精细度校准（核心 / 精炼炉 / 采集器 / 工程师 + 地表 / UI），再做建筑 / 放置与任务内容，把灰盒推进为可试玩的 10–15 分钟切片。规范见 [Formal Art Bible](../design/formal-art-bible-v1.md)，门禁见 [Formal Art Proof Plan](../design/formal-art-proof-plan-v1.md)。
 
 ## Step 2 顺序
 
@@ -18,7 +18,7 @@ Step 1 / 2 的工程骨架已完成：内核 13 文件、schema v1 / store、灰
 2. 已收窄：运行时内核在 `game/scripts/core/`（13 个文件）；旧 codec 只留 V1 / V9 与必要 validator，作为 `tests/legacy_save/` 测试夹具。
 3. 已通过：`game/tests/save_probe.gd` 的正式 schema v1 + store（18 项），覆盖创建、保存、读回、继续与备份恢复。
 4. 已通过：灰盒 3D 首程（`slice_setup_probe` 7/0、`slice_scene_probe` 14/0、6 张窗口截图）。
-5. 下一步：美术风格与代表场景、建筑 / 放置、任务内容；之后再判断 Step 3 归档 `client/`。
+5. 下一步：Gate 1 精细度校准（美术方向 A）、建筑 / 放置、任务内容；之后再判断 Step 3 归档 `client/`。
 
 ## 边界与验证
 

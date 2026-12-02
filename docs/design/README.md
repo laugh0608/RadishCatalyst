@@ -29,6 +29,11 @@
 - [Onboarding And First Hour](onboarding-and-first-hour.md)
 - [Resources And Process Chain](resources-and-process-chain.md)
 
+## 正式项目美术
+
+- [Formal Art Bible V1](formal-art-bible-v1.md) — 已确认方向 A「精密工程套件」；色板、光照、材质、形状语言、尺度、细节预算与角色 / 设备 / 地表 / UI 规范。
+- [Formal Art Proof Plan V1](formal-art-proof-plan-v1.md) — 方向 A 精细档的代表性资产、来源管线、两屏验证与最小可发布资产集。
+
 ## 视觉研究与当前体验入口
 
 当前进入[统一 Demo 与第一轮成长](../features/factory-demo-integration-v1.md)的合同设计；产品 / Godot 3D 基线已确认，暂不修改客户端。下列视觉研究保留历史证据，不作为并行待办或量产美术定稿；核心 / 科技树 / 能源 / 新存档由整合总合同路由。

@@ -11,10 +11,10 @@
 ## 当前顺位
 
 1. **Step 1 结构定稿**：重置文档、`game/README.md`、`legacy/README.md`、`game/` 空骨架。已落地。
-2. **Step 2 内核吸收**：内核 13 文件、schema v1 / store、灰盒 3D 首程已通过（20 / 18 / 7 / 14 项，含窗口截图）；下一步美术风格、建筑 / 放置与任务内容。
+2. **Step 2 内核吸收**：内核 13 文件、schema v1 / store、灰盒 3D 首程已通过（20 / 18 / 7 / 14 项，含窗口截图）；美术方向 A「精密工程套件」已确认，下一步 Gate 1 精细度校准、建筑 / 放置与任务内容。
 3. **Step 3 归档旧线**：`client/`、旧 2D 检查、旧 2D 资产移入 `legacy/`；更新脚本、文档与根入口。
 
-探针证据见 [W49 周志](../devlogs/2026-W49.md)。灰盒首程的工程骨架已成立；美术风格、世界观、建筑 / 放置与正式任务内容仍未定。
+探针证据见 [W49 周志](../devlogs/2026-W49.md)。灰盒首程的工程骨架已成立；美术方向 A 已确认，世界观、建筑 / 放置与正式任务内容仍未定。
 
 ## 第一里程碑
 
@@ -38,6 +38,8 @@
 ## 入口
 
 - [Formal Project Reset V1](formal-project-reset-v1.md)
+- [Formal Art Bible V1](../design/formal-art-bible-v1.md)
+- [Formal Art Proof Plan V1](../design/formal-art-proof-plan-v1.md)
 - [Game README](../../game/README.md)
 - [Legacy README](../../legacy/README.md)
 - [Daily Start](daily-start.md)
