@@ -1,8 +1,8 @@
 extends SceneTree
 
-const Model := preload("res://scripts/probe_factory/model.gd")
-const IntegratedModel := preload("res://scripts/probe_factory/integrated_model.gd")
-const Codec := preload("res://scripts/probe_factory/save/codec.gd")
+const Model := preload("res://scripts/core/model.gd")
+const IntegratedModel := preload("res://scripts/core/integrated_model.gd")
+const Codec := preload("res://tests/legacy_save/codec.gd")
 
 const ID := "0123456789abcdef0123456789abcdef"
 

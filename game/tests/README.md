@@ -1,6 +1,6 @@
 # Kernel Probe
 
-Step 2 的临时探针。旧工厂脚本暂存在 `game/scripts/probe_factory/`，只用于确认内核能否脱离旧 Boot 和 UI 运行；它还不是最终 `scripts/core/` 布局。
+Step 2 的 headless 探针。运行时内核已收窄到 `game/scripts/core/`（13 个文件）；旧 codec 链只保留 V1 / V9 与必要 validator，放在 `tests/legacy_save/` 作为测试夹具，不是正式运行时存档层。
 
 运行：
 
@@ -15,6 +15,6 @@ Step 2 的临时探针。旧工厂脚本暂存在 `game/scripts/probe_factory/`�
 - integrated model 的 core、grid 初始化和一秒钟推进。
 - integrated model 的 schema 9 codec 快照 / 解码。
 
-2026-12-02：20 项断言 0 失败；退出时 16 个对象 / 15 个资源仍被引用，与旧 Demo 已知基线一致。结果见 [W49 周志](../../docs/devlogs/2026-W49.md)。
+2026-12-02：20 项断言 0 失败；收窄后 16 对象 / 15 资源警告消失。结果见 [W49 周志](../../docs/devlogs/2026-W49.md)。
 
-通过后，下一步才是把 `probe_factory` 中真正需要的文件收进 `scripts/core/`，并接最小 3D 视图。
+下一步：新建正式 schema v1 / 最小存档事务，再接最小 3D 视图与 5 步任务切片。

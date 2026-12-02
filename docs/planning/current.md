@@ -11,7 +11,7 @@
 ## 当前顺位
 
 1. **Step 1 结构定稿**：重置文档、`game/README.md`、`legacy/README.md`、`game/` 空骨架。已落地。
-2. **Step 2 内核吸收**：headless 探针已通过；下一步收窄 `probe_factory` 到 `scripts/core/`，补存档事务，再接 10–15 分钟垂直切片。
+2. **Step 2 内核吸收**：headless 探针已通过，`scripts/core/` 已收窄（13 文件），旧 codec 仅存 `tests/legacy_save/`；下一步正式 schema v1 / 存档事务，再接 10–15 分钟垂直切片。
 3. **Step 3 归档旧线**：`client/`、旧 2D 检查、旧 2D 资产移入 `legacy/`；更新脚本、文档与根入口。
 
 探针证据见 [W49 周志](../devlogs/2026-W49.md)。

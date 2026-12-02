@@ -8,15 +8,15 @@
 
 ## 当前交接
 
-Step 1 结构定稿已落地；Step 2 的 headless 内核探针已通过：base model、integrated core / grid、base codec 与 schema 9 codec 均在 `game/` 内跑通，20 项断言 0 失败。证据见 [W49 周志](../devlogs/2026-W49.md)。
+Step 1 结构定稿已落地；Step 2 的 headless 内核探针已通过，运行时内核已收窄到 `game/scripts/core/`（13 个文件），旧 codec 链只保留在 `game/tests/legacy_save/` 作为测试夹具。收窄后探针仍为 20 项断言 0 失败。证据见 [W49 周志](../devlogs/2026-W49.md)。
 
-下一步是把 `game/scripts/probe_factory/` 收窄为真正的 `game/scripts/core/`：去掉 UI、旧 codec 链和不参与内核的旧规则，保留最小依赖；再补 `save/store` 磁盘事务探针，最后接最小 3D 视图与 5 步任务切片。
+下一步：新建正式 schema v1 / 最小存档事务，再接最小 3D 视图与 5 步任务切片。
 
 ## Step 2 顺序
 
 1. 已通过：`game/tests/kernel_probe.gd` 的 base / integrated / codec headless 探针。
-2. 收窄内核：从 `probe_factory` 只保留 model、admission / routing / expansion / integrated、logistics、items、admission、power、statistics 与必要数据；新建正式 schema v1，不背 v1–v16 codec。
-3. 补 `save/store` 或新的最小存档事务，覆盖写读、备份与跨进程继续。
+2. 已收窄：运行时内核在 `game/scripts/core/`（13 个文件）；旧 codec 只留 V1 / V9 与必要 validator，作为 `tests/legacy_save/` 测试夹具。
+3. 下一步：新建正式 schema v1 / 最小存档事务，覆盖写读、备份与跨进程继续。
 4. 通过后接最小 3D 视图、HUD 和 5 步任务，形成 10–15 分钟切片。
 5. 切片可玩后，才进入 Step 3 归档 `client/`。
 

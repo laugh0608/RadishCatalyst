@@ -57,7 +57,7 @@ RadishCatalyst/
 
 ### Step 2 探针结果（2026-12-02）
 
-`game/tests/kernel_probe.gd` 在 Godot 4.7 headless 通过 20 项断言：base model 90 秒生成 77 晶体 / 9 催化剂，物料守恒；base codec 与 integrated schema 9 codec 快照 / 解码通过；integrated core / grid 可推进。`save/store` 磁盘事务、正式视图和 Windows 尚未覆盖。证据见 [W49 周志](../devlogs/2026-W49.md)。
+`game/tests/kernel_probe.gd` 在 Godot 4.7 headless 通过 20 项断言：base model 90 秒生成 77 晶体 / 9 催化剂，物料守恒；base codec 与 integrated schema 9 codec 快照 / 解码通过；integrated core / grid 可推进。随后探针副本收窄为 `scripts/core/` 的 13 个运行时文件；旧 codec 只保留 V1 / V9 与必要 validator，作为 `tests/legacy_save/` 测试夹具。`save/store` 磁盘事务、正式视图和 Windows 尚未覆盖。证据见 [W49 周志](../devlogs/2026-W49.md)。
 
 ## 极简核心
 
