@@ -21,6 +21,7 @@
 | 预算 | 无付费美术预算；AI 生成 + CC0 + 必要人工修正 |
 | 旧资产 | `client/assets/factory` 的 GLB 只作占位与比例参考；旧 2D 资产与旧 UI 不进入 `game/` |
 | 工具基线 | Blender 5.2.5 LTS（build hash `5f2fd03c4701`，2026-11-24）+ Godot 4.7.stable；headless GLB 导入探针已通过 |
+| 渲染基线 | Godot 4.7 `MSAA 4x + FXAA`；M5 实测；性能不足时降到 2x，不默认关闭抗锯齿 |
 
 ## 建模语言与风格绑定（已确认 A）
 
