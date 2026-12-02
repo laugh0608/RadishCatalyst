@@ -15,11 +15,12 @@ godot --path game
 - `scenes/boot/`：正式 Boot。
 - `scenes/world/`：正式世界场景（待建）。
 - `scripts/core/`：正式运行时内核（13 个文件，从旧 Demo 收窄）。
+- `scripts/save/`：正式 schema v1 与原子存档事务。
 - `scripts/view/`：3D 视图、相机、输入。
 - `scripts/ui/`：HUD、面板、菜单。
 - `data/`：物品、配方、建筑、研究、任务数据。
 - `assets/`：正式美术资产；旧 3D 原型只作占位。
-- `tests/`：内核回归；`legacy_save/` 为旧 codec 测试夹具。
+- `tests/`：内核与存档探针；`legacy_save/` 为旧 codec 测试夹具。
 
 ## 规则
 
@@ -30,4 +31,4 @@ godot --path game
 
 ## 当前状态
 
-Step 2 headless 探针已通过；运行时内核已收窄到 `scripts/core/`（13 个文件）。旧 codec 链只保留在 `tests/legacy_save/` 作为测试夹具。收窄后探针仍为 20 项断言 0 失败。下一步新建正式 schema v1 / 最小存档事务，再接最小 3D 切片。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。
+Step 2 内核与正式存档已通过：运行时内核在 `scripts/core/`（13 个文件），正式 schema v1 与 store 在 `scripts/save/`，存档探针 18 项断言 0 失败；旧 codec 只保留在 `tests/legacy_save/`。下一步接最小 3D 视图、HUD 与 5 步任务切片。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。
