@@ -20,6 +20,7 @@
 | 地表 | 当前为 128×128 平面加网格 shader；正式地表尚未制作 |
 | 预算 | 无付费美术预算；AI 生成 + CC0 + 必要人工修正 |
 | 旧资产 | `client/assets/factory` 的 GLB 只作占位与比例参考；旧 2D 资产与旧 UI 不进入 `game/` |
+| 工具基线 | Blender 5.2.5 LTS（build hash `5f2fd03c4701`，2026-11-24）+ Godot 4.7.stable；headless GLB 导入探针已通过 |
 
 ## 建模语言与风格绑定（已确认 A）
 
@@ -109,6 +110,8 @@ Gate 1 同时跑 **L0 块面 vs L1 精细** 对照：核心、精炼炉、采集
 不把旧 `tools/factory-content/export-*.mjs` 的 Three.js 程序几何当作正式美术管线；旧 GLB 只作占位。程序绘制仍只用于网格、高亮、范围、状态灯和调试辅助。
 
 ### 3D 管线
+
+工具基线：Blender 5.2.5 LTS（build hash `5f2fd03c4701`，2026-11-24）与 Godot 4.7.stable。2026-12-02 的 headless 探针已证明 GLB 节点、材质和轴向可导入（580 三角形、3 材质、8 节点）；真实贴图 / 法线 / ORM / 骨架仍待 Gate 1 验证。
 
 1. 概念：同一批次先出风格锚点（基地设备 + 地表 + 角色 + UI 四类分开），经萝卜SAMA确认后再挂锚点图扩展。
 2. 建模：Blender 米制、Z 上建模；以 Godot 坐标系核对：X 东、Y 上、Z 南。原点放在足印中心地面 `Y=0`，缩放应用后为 1。
