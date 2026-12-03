@@ -31,4 +31,4 @@ godot --path game
 
 ## 当前状态
 
-Step 2 灰盒首程已可玩：Boot 新游戏 / 继续，预置铁矿线，C2 跟随，中文 HUD，5 步任务与 F5 保存。headless setup 7/0、scene 14/0、kernel 20/0、save 18/0；窗口截图在忽略目录 `assets/art-intake/2026-12-02-graybox/`。美术方向 A「精密工程套件」已确认，Blender 5.2.5 → GLB → Godot 4.7 探针通过；核心 L1 已由萝卜SAMA确认（19,116 三角形、5 材质、16 口、开口铲斗式端口托盘 + 三角挡板 + 底面 V 方向楔、无横向条、底边贴地、MSAA 4x），作为 A 精细档基线；下一步 L2 材质 pass 或精炼炉 / 采集器 / 工程师，资产未进正式路径。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。
+Step 2 灰盒首程已可玩：Boot 新游戏 / 继续，预置铁矿线，C2 跟随，中文 HUD，5 步任务与 F5 保存。headless setup 7/0、scene 14/0、kernel 20/0、save 18/0；窗口截图在忽略目录 `assets/art-intake/2026-12-02-graybox/`。美术方向 A「精密工程套件」已确认，Blender 5.2.5 → GLB → Godot 4.7 探针通过；核心 L1 已由萝卜SAMA确认（19,116 三角形、5 材质、16 口、开口铲斗式端口托盘 + 三角挡板 + 底面 V 方向楔、无横向条、底边贴地、MSAA 4x），作为 A 精细档基线；核心 L2 程序化材质首版已完成（4 套 BC/N/ORM、Warning emission、Godot 绑定通过），视觉增量偏克制、未定稿。下一步 L2-b trim/decal 或正式 AI/CC0 贴图，再补精炼炉 / 采集器 / 工程师；资产未进正式路径。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。
