@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Model := preload("res://scripts/factory/integrated_model.gd")
+const Guidance := preload("res://scripts/factory/discovery_guidance.gd")
 const P := Model.Progression
 const CELL := Model.Energy.CELL
 const STEP := Model.STEP
@@ -106,6 +107,12 @@ func _mark(name: String) -> void:
 
 
 func bootstrap() -> void:
+	prepare_core_upgrade()
+	_must(model.upgrade_core())
+	finish_bootstrap()
+
+
+func prepare_core_upgrade() -> void:
 	assert(model.entities.size() == 1 and model.bag.is_empty() and model.core.items.is_empty())
 	for i in range(1, 7):
 		build("J%d" % i, "power_junction")
@@ -147,9 +154,16 @@ func bootstrap() -> void:
 	for i in 2:
 		walk_near(devices.A)
 		stock(devices.A, "porous_carrier", 2, true)
+		if i == 0 and model.supply_id == Model.Integrated.SUPPLY_ID:
+			wait_for(func(): return devices.T.items.get("construction_pack", 0) == 1 and devices.A.processing,
+				150, "one pack stored while the second is in production")
+			var goal := Guidance._foundation_packs(model)
+			assert(goal.point == model.Grid.center(devices.T) and "再到仓 1 包" in goal.mission)
 		wait_for(func(): return devices.T.items.get("construction_pack", 0) >= (i + 1) * 2, 150, "construction packs enter terminal")
 	_packs_to_core(4)
-	_must(model.upgrade_core())
+
+
+func finish_bootstrap() -> void:
 	_must(model.assemble("refinery"))
 	_mark("tier_ii")
 	wait_for(func(): return model.core.items.get("metal_plate", 0) >= 2 and model.core.items.get("catalyst", 0) >= 1, 100, "E1 research stock")
@@ -194,6 +208,23 @@ func _packs_to_core(count: int) -> void:
 	stock(devices.T, "construction_pack", count, false)
 	walk_near(model.core)
 	stock(model.core, "construction_pack", count, true)
+
+
+func observe_core_outputs() -> Dictionary:
+	var ports := Model.Integrated.ports(Vector2i(model.core.x, model.core.z), "output")
+	var seen := {}
+	for i in 2400:
+		for port in ports:
+			if seen.has(port.id):
+				continue
+			var config: Dictionary = model.core.outputs[port.id]
+			var belt: Dictionary = model.entity_at(Vector2i(port.x + port.dx, port.z + port.dz))
+			if config.enabled and belt.get("type") == "belt" and belt.cargo == config.item:
+				seen[port.id] = {"item": config.item, "bay": [belt.x, belt.z], "tick": model.statistics.ticks, "batch": belt.batch}
+		if seen.size() == ports.size():
+			break
+		model.advance(STEP, 1)
+	return seen
 
 
 func steady() -> Dictionary:
@@ -253,19 +284,38 @@ func alternatives_and_passages() -> void:
 	walk_near(model.core)
 	stock(model.core, "mineral_slag", 2, true)
 	_must(model.research(P.REUSE))
+	if model.supply_id == Model.Integrated.SUPPLY_ID:
+		var pending := Guidance.current(model)
+		assert(pending.get("goal_step") == "slag_sintering", "unlocking reuse must still guide its first batch")
 	craft(mixed, "mixed_refining", 2)
 	craft(mixed, "slag_sintering", 1)
 	walk_near(model.core)
 	stock(model.core, "metal_plate", 8, true)
 	stock(model.core, "porous_carrier", 2, true)
 	_mark("co_product_reuse")
+	if model.supply_id == Model.Integrated.SUPPLY_ID:
+		var expansion := Guidance.current(model)
+		assert(expansion.get("goal_step") in ["make_packs", "collect_packs", "collect_stored_packs", "assemble_refinery"],
+			"returned products must lead to the pack assembler, its terminal or core assembly")
 	craft(trial, "solvent_trial", 1)
 	assert(model.discovery.trial_completed and not model.bag.has("crust_sample"))
-	craft(trial, "crust_solvent", 11)
+	craft(trial, "crust_solvent", 2)
+	var foundation: bool = model.supply_id == Model.Integrated.SUPPLY_ID
+	if foundation:
+		var shortage := Guidance.foundation_mine_goal(model)
+		assert("还缺 1 件" in shortage.mission and shortage.point == model.Grid.center(trial))
+		assert("还缺 1 件" in model.open_passage("outer").reason and model.bag.crust_solvent == 3)
+	craft(trial, "crust_solvent", 9)
+	if foundation:
+		assert(Guidance.foundation_mine_goal(model).point == Vector2(3, 0))
 	walk_to(Vector2(3, 0))
 	_must(model.open_passage("outer"))
+	if foundation:
+		assert(model.bag.crust_solvent == 8 and Guidance.foundation_mine_goal(model).point == Vector2(19, 0))
 	walk_to(Vector2(19, 0))
 	_must(model.open_passage("inner"))
+	if foundation:
+		assert(not model.bag.has("crust_solvent") and Guidance.foundation_mine_goal(model).goal_step == "mine_extract")
 	for cell in [Vector2i(-14, 0), Vector2i(-4, 0), Vector2i(5, 0), Vector2i(10, 1)]:
 		_must(model.place("power_junction", cell))
 	var rich: Dictionary = _must(model.place("collector", Vector2i(10, -1))).entity
@@ -273,6 +323,8 @@ func alternatives_and_passages() -> void:
 	wait_for(func(): return rich.buffer.get("rich_crystal", 0) >= 1, 30, "opened rich ore has power")
 	stock(rich, "rich_crystal", 1, false)
 	craft(trial, "rich_catalyst", 1)
+	if foundation:
+		assert(Guidance.foundation_mine_goal(model).point == model.Grid.center(model.core))
 	walk_near(model.core)
 	stock(model.core, "catalyst", 3, true)
 	for row in routed:
@@ -280,6 +332,129 @@ func alternatives_and_passages() -> void:
 	var previous: int = model.completed_by_recipe.cell_assembly
 	wait_for(func(): return model.completed_by_recipe.cell_assembly > previous and devices.G.burn_remaining_ticks > 0, 120, "fuel production resumes after optional branch")
 	_mark("rich_ore_return")
+	if model.supply_id == Model.Integrated.SUPPLY_ID:
+		assert(Guidance.current(model).get("action") == "location",
+			"opening both passages still allows an unfinished foundation expansion")
+
+
+## Exercise the split-line locator on the detached model after publishing the first-run save.
+func check_split_furnace_ports() -> void:
+	advance_movement = false
+	_packs_to_core(model.assembly_costs.refinery)
+	_must(model.assemble("refinery"))
+	assert("分开运行" in Guidance.current(model).mission)
+	var mixed: Dictionary = _must(model.place("refinery", Vector2i(-21, 28))).entity
+	walk_near(mixed)
+	_must(model.change_recipe(mixed.id, "mixed_refining"))
+	var goal := Guidance._foundation_split_furnaces(model)
+	assert(goal.point == model.Grid.center(mixed) and "进料口" in goal.mission)
+	_must(model.place("belt", Vector2i(-22, 28), 0))
+	_must(model.place("belt", Vector2i(-19, 28), 0))
+	goal = Guidance._foundation_split_furnaces(model)
+	assert(goal.point == model.Grid.center(mixed) and "副口矿渣" in goal.mission)
+	_must(model.place("belt", Vector2i(-19, 30), 0))
+	goal = Guidance._foundation_split_furnaces(model)
+	assert(goal.point == model.Grid.center(model.entity_at(Vector2i(-17, 28))) and "进料口" in goal.mission)
+	wait_for(func(): return devices.T.items.get("construction_pack", 0) >= model.assembly_costs.refinery,
+		150, "two more packs for a furnace after splitting recipes")
+	assert(Guidance._expanded_pack_goal(model).is_empty(), "starter furnace and stored packs alone do not prove new plate supply")
+	_packs_to_core(model.assembly_costs.refinery)
+	_must(model.assemble("refinery"))
+	goal = Guidance.current(model)
+	assert(goal.tool == "refinery" and "直炼铁矿补板" in goal.mission)
+
+
+## Check guidance on the same batch before and after docking its return line.
+func check_rich_return_outlet() -> void:
+	var mine: Dictionary = model.entity_at(Vector2i(10, -1))
+	var reactor: Dictionary = model.entity_at(Vector2i(-15, 28))
+	walk_near(mine)
+	wait_for(func(): return mine.buffer.has("rich_crystal"), 30, "rich ore for outlet check")
+	stock(mine, "rich_crystal", 1, false)
+	walk_near(reactor)
+	stock(reactor, "rich_crystal", 1, true)
+	wait_for(func(): return reactor.output.has("catalyst"), 30, "rich batch ready for pickup")
+	var goal := Guidance.foundation_mine_goal(model)
+	assert(goal.point == model.Grid.center(reactor) and "可取" in goal.mission)
+	var junction := Vector2i(-12, 26)
+	_must(model.place("merger", junction))
+	_must(model.place_path(belt_path([[-12, 30], [-12, 27]]), 3, junction))
+	goal = Guidance.foundation_mine_goal(model)
+	assert(goal.point == model.Grid.center(model.core) and "3 件待输送" in goal.mission)
+
+
+## Stop the real carrier supply on the detached first-run world, then watch
+## the first new carrier travel to the press before the next batch can start.
+func check_pack_input_recovery() -> void:
+	var press: Dictionary = devices.A
+	var furnace: Dictionary = devices.F2
+	walk_near(furnace)
+	_must(model.set_device_enabled(furnace.id, false))
+	wait_for(func(): return Guidance._pack_fault_goal(model, press).get("goal_step") == "repair_pack_input",
+		180, "carrier supply and press buffers drain")
+	var goal := Guidance._pack_fault_goal(model, press)
+	assert("多孔载体" in goal.mission and goal.point == model.Grid.center(press))
+	_must(model.set_device_enabled(furnace.id, true))
+	var start: int = model.statistics.ticks
+	while not Guidance.PackLine.has_incoming(model, press, "porous_carrier") and model.statistics.ticks - start < 1200:
+		model.advance(STEP, 1)
+	assert(Guidance.PackLine.has_incoming(model, press, "porous_carrier") and not press.processing)
+	assert(Guidance._pack_fault_goal(model, press).is_empty(), "carrier already on its way clears the shortage warning")
+	var stored: int = devices.T.items.get("construction_pack", 0)
+	wait_for(func(): return devices.T.items.get("construction_pack", 0) > stored, 60, "reconnected supply makes a new pack")
+
+
+func check_pack_power_recovery() -> void:
+	var press: Dictionary = devices.A
+	var relay: Dictionary = devices.J4
+	walk_near(relay)
+	wait_for(func(): return press.processing and press.progress < 8, 90, "active pack batch before power cut")
+	var batch: int = press.active_batch
+	var progress: float = press.progress
+	_must(model.salvage(relay.id, true))
+	assert(press.power_node_id == 0 and "供电覆盖" in Guidance._pack_fault_goal(model, press).mission)
+	# This cell covers the press but cannot reach an existing supply node.
+	var island := Vector2i(-8, 12)
+	_must(model.place("power_junction", island))
+	var node: Dictionary = model.entity_at(island)
+	assert(press.power_node_id == node.id and "节点 #%d" % node.id in Guidance._pack_fault_goal(model, press).mission)
+	model.advance(1.0)
+	assert(press.progress == progress and model.feedback(press).production == "在制暂停，等待供电")
+	walk_near(node)
+	_must(model.salvage(node.id, true))
+	_must(model.place("power_junction", Vector2i(relay.x, relay.z)))
+	model.advance(STEP)
+	assert(press.active_batch == batch and press.progress > progress and Guidance._pack_fault_goal(model, press).is_empty())
+
+
+func check_pack_brownout() -> void:
+	var press: Dictionary = devices.A
+	var mine: Dictionary = model.entity_at(Vector2i(10, -1))
+	var reactor: Dictionary = model.entity_at(Vector2i(-15, 28))
+	walk_near(mine)
+	wait_for(func(): return mine.buffer.has("rich_crystal"), 30, "rich ore for a concurrent batch")
+	stock(mine, "rich_crystal", 1, false)
+	walk_near(devices.G)
+	_must(model.set_device_enabled(devices.G.id, false))
+	walk_near(reactor)
+	var added_kw: float = model.recipes[reactor.recipe_id].kw - Model.Energy.STANDBY_KW.reactor
+	wait_for(func(): return press.processing and press.progress < 9 and devices.F.processing \
+			and model.power_state().request_kw + added_kw > Model.Integrated.BASE_KW,
+		180, "one additional batch will exceed core capacity")
+	stock(reactor, "rich_crystal", 1, true)
+	var fraction: float = model.power_state().devices[press.id].fraction
+	assert(fraction > 0 and fraction < 1)
+	assert(Guidance._expanded_plate_supply(model, devices.F, press), "partly powered furnace still supplies the press")
+	var goal := Guidance._pack_receipt_goal(model, devices.T, press, false)
+	assert(goal.point == model.Grid.center(devices.T) and "降速" in goal.mission)
+	assert("降速" in model.feedback(press).production and Guidance._pack_fault_goal(model, press).is_empty())
+	var idle: Dictionary = model.entity_at(Vector2i(-21, 28))
+	var standby: Dictionary = model.power_state().devices[idle.id]
+	assert(standby.work == 0 and is_equal_approx(standby.fraction, fraction))
+	assert(Guidance.PackLine.power_effect(model, idle) == Guidance.PackLine.PowerEffect.NONE)
+	var progress: float = press.progress
+	model.advance(STEP, 1)
+	assert(is_equal_approx(press.progress - progress, STEP * fraction))
 
 
 func walk_near(e: Dictionary) -> void:

@@ -89,7 +89,7 @@ func _ready() -> void:
 	ports.add_theme_color_override("font_color", Color("b2c5b3"))
 
 
-func refresh(model: RefCounted, e: Dictionary) -> void:
+func refresh(model: RefCounted, e: Dictionary, world_asset: PackedScene = null) -> void:
 	visible = not e.is_empty()
 	if e.is_empty():
 		return
@@ -121,6 +121,8 @@ func refresh(model: RefCounted, e: Dictionary) -> void:
 						missing[item] = recipe.input[item] - int(e.input.get(item, 0))
 				if not missing.is_empty():
 					production.text = "还需：" + Items.describe(missing)
+			elif not e.output.is_empty() and model.supply_id == Rules.Integrated.SUPPLY_ID and e.recipe_id == "construction_assembly":
+				production.text = "成品可就地取走，或留给出料线。出口腾空后可开下一批。"
 			elif not e.output.is_empty():
 				production.text = "副口矿渣积压；主口可继续排出，全部清空后再开批。" if e.type == "refinery" and e.output.has("mineral_slag") else "输出尚未清空；取出或接带送走后才能开下一批。"
 		"collector":
@@ -150,7 +152,8 @@ func refresh(model: RefCounted, e: Dictionary) -> void:
 		power.text = "供电：%s\n请求 %.1f / 实际用电 %.1f kW" % [feedback.power, device.request_kw, device.supplied_kw]
 		if Rules.Integrated.matches_supply(model.supply_id) or (model.supply_id == Rules.Energy.SUPPLY_ID and model.standby_power):
 			power.text += "\n运行额定 %.0f / 待机额定 %.0f kW" % [device.running_kw, Rules.Energy.STANDBY_KW[e.type]]
-			production.text = ("已停机 · 0 kW" if not e.enabled else "运行" if model.work_spec(e).ready else "待机") + " · " + production.text
+			var operation := "已停机 · 0 kW" if not e.enabled else "运行" if model.work_spec(e).ready else "待机"
+			production.text = feedback.get("operation", operation) + " · " + production.text
 		if e.power_node_id != 0:
 			power.text += " · 节点 #%d" % e.power_node_id
 	elif e.type == "cell_generator":
@@ -189,7 +192,7 @@ func refresh(model: RefCounted, e: Dictionary) -> void:
 		power.text = "被动物流 · 无需供电"
 	ports.text = port_text(model, e)
 	if not compact:
-		_sync_slots(model, e)
+		_sync_slots(model, e, world_asset)
 	for label in [production, power, ports]:
 		label.visible = not label.text.is_empty()
 
@@ -213,8 +216,8 @@ func _show_dispatch(model: RefCounted, e: Dictionary) -> void:
 		production.text = production.text.strip_edges()
 
 
-func _sync_slots(model: RefCounted, e: Dictionary) -> void:
-	preview.show_device(e.type, e.get("dir", 0))
+func _sync_slots(model: RefCounted, e: Dictionary, world_asset: PackedScene) -> void:
+	preview.show_device(e.type, e.get("dir", 0), world_asset)
 	for role in slots:
 		grids[role].columns = 3 if e.type == "storage" else 1
 		for item in slots[role]:

@@ -1,49 +1,45 @@
 # Current Plan
 
-更新时间：2026-11-14
+更新时间：2026-12-03
 
 ## 当前阶段
 
-**统一 Demo 与第一轮成长：基础整合已开放正式新建。** 萝卜SAMA已确认[整合基线](demo-consolidation-proposal.md)：化工生产经营为主、角色现场探索反哺生产，沿 Godot 4.x / GDScript / 风格化工业科幻 3D，形成同一新档可连续游玩的核心、材料、能源、研究与开拓路线。
+**正式项目已从 Demo 层重置。** 同仓库新建 `game/` 作为唯一产品线；`client/` 降为旧 Demo 对照线，已验证的模拟内核与核心玩法吸收后归档。详细边界、三步迁移和第一里程碑见 [Formal Project Reset V1](formal-project-reset-v1.md)。
 
-**R1-B 已收口，萝卜SAMA认可 `outline-06` 四面端口与四角装饰。** R1-C / D 代表品质已获萝卜SAMA认可，可作为 R2 首件规范输入。活跃主线为[整合总合同](../features/factory-demo-integration-v1.md)，B1 / B2 / C 已共同通过首程验收。
-
-规划阅读链：[产品方向](../product/production-centered-direction.md) → [能力地图](../features/README.md) → [整合切片与原合同](../features/factory-demo-integration-v1.md#capability-slices)。地图只维护归属，不改变下面的实施顺位和冻结条件。
+旧 Demo 的 E 整段收口记录已归档到 [Current Plan 2026-11-28](../archive/planning-demo-v1/current-plan-2026-11-28.md)，不再作为当前开发入口。
 
 ## 当前顺位
 
-1. 基础整合沿 360 kW 核心和 120 kW × 60 秒固定燃烧通过联合首程及玩家亲测。正式菜单的新建与跨进程继续已实测，见[验收记录](../devlogs/2026-W45.md#foundation-acceptance)。
-2. [D1 开拓回报](../features/factory-research-and-progression-v1.md#d1-frontier-reward)已接入 schema 10 隔离档。普通矿与高产矿的持续供燃和混料对照已通过。新开的 D1 隔离档用普通带单入口规则，已有档按原规则继续。定向整改亲测暂未发现新增问题，完整玩家路径结论待确认。
-3. [D2 测控优化](../features/factory-grid-controls-d2.md)已完成核心 III、E2、C1、C2 和原 C3 的 schema 11–15 隔离实现。原 C3 开发机定向、正式 Boot 窗口与跨进程验证已完成。[长期对照](../features/factory-d2-production-comparison.md)中 v4 故障资格通过、收益未达标，Fd 排空错峰诊断通过。[schema 16 联锁首轮短测](../devlogs/2026-W46.md#d2-c3-interlock-preflight)因驱动传入非整数类型的设备 ID 判样本无效。先按[接续事项](daily-start.md#next-day-tasks)修复并补齐两项短测，再做 O5 / L5 成对预检。自然长测待确认，玩家亲测和目标平台待验。
+1. **Step 1 结构定稿**：重置文档、`game/README.md`、`legacy/README.md`、`game/` 空骨架。已落地。
+2. **Step 2 内核吸收**：内核 13 文件、schema v1 / store、灰盒 3D 首程已通过（20 / 18 / 7 / 14 项，含窗口截图）；美术方向 A「精密工程套件」已确认，Blender 5.2.5 → GLB → Godot 4.7 管线探针通过；核心 L1 已由萝卜SAMA确认（19,116 三角形、5 材质、16 口、开口铲斗式端口托盘 + 三角挡板 + 底面 V 方向楔、无横向条、底边贴地、MSAA 4x），作为 A 精细档基线；核心 L2 程序化材质首版与 L2-b 共享 trim / decal 候选已完成（L2-b：2K 共享 atlas、2 材质、24 个贴花面、C2 21 / 16 / 近景 Godot 证据，未定稿），并已由萝卜SAMA保留。精炼炉 L1 候选与共享 atlas 跨设备复用测试已完成（7,948 三角、2.671 × 3.0 × 2.77、西 2 进 / 东 2 出、L1 5 材质 / 共享 atlas 2 材质；Godot 节点、材质与 C2 21 / 16 / 10 + 同族比例证据），未定稿。共享 atlas 的材质语言成立，但核心专属烘焙的磨损 / 板缝 / AO 在新 UV 上错位，L2 定稿需决定设备无关 trim 或逐设备再烘焙。下一步决定 L2 atlas 定稿或补采集器 / 工程师；Gate 1 仍未整门通过，资产未进正式路径。
+3. **Step 3 归档旧线**：`client/`、旧 2D 检查、旧 2D 资产移入 `legacy/`；更新脚本、文档与根入口。
 
-11 月 1 日已完成真相源同步、四类合同首轮、S0 / S1 离线核算与[资产盘点](../reference/asset-inventory-and-transition-v1.md)。R1-A 已选 C2；R1-B 的旧候选及 96 项边缘失败保留在 [W44](../devlogs/2026-W44.md)；11 月 7 日收尾与窗口证据见 [W45](../devlogs/2026-W45.md)。B1 复用现有核心轮廓 GLB，不改旧世界的规则与资产。并行构件布局与参数审阅继续保留，详见[预算剩余证据](../reference/factory-integrated-demo-layout-and-budget.md#remaining-evidence)。
+探针与精炼炉 L1 证据见 [W49 周志](../devlogs/2026-W49.md)。灰盒首程的工程骨架已成立；美术方向 A 已确认，精炼炉 L1 候选已出，世界观、建筑 / 放置与正式任务内容仍未定。
 
-## 本阶段设计边界
+## 第一里程碑
 
-- 唯一核心、每种物品 99,999 库存上限、多口真实物流；核心等级解锁能力，基础功率固定 360 kW。[四面版 S1-P](../reference/factory-integrated-demo-layout-and-budget.md#four-sided-layout)已验证持续供燃和构件并行。
-- 固定功率 / 固定燃烧时长、低负载仍耗燃料、手动停机暂停余时；普通连续供料可完成主线。独立储能、节拍和后续条件控制属于可选进阶支线。
-- 核心自动出料、按前置研究、材料提交和分级升级已进入正式基础整合。液气与热管理仍在长期分支。
-- 正式客户端并列提供既有世界和基础整合。旧 V8 继续按 240 kW 基础供电、按缺口消耗电芯及原终端仓规则运行；基础整合按[独立存档身份](../architecture/factory-integrated-demo-save-v1.md)新建、继续。
-- 既有二维、基础 / V5 / E1 / V7 / V8 和工程世界保留原规则；未经明确转换合同不迁移、不自动插核心、不消费亲测进度。
-- 多人、战斗扩展、随机地图、多星球、交易、离线收益、自动蓝图、物流桥、全量长期科技树及 1,000 台 / 10,000 带仍未纳入；不新增后端或外部依赖。
-- Godot 3D / 工业科幻方向保留；主视角已选 C2 透视正向、默认 21 格跟随，滚轮调距离 / 高度，见[视觉方向](../product/visual-and-ui-direction.md)。精细模型和全部资产量产不作为本轮合同完成条件。安装依赖、打包、分发、推送与发布仍须另行授权。
-- 资产按正式、共用、保留二维、实验与历史候选维护来源。基础整合复用 R1-B 四面轮廓，物流附件已按反馈更新共用模型，D2 使用独立的等级、储能与节拍模型。导出和运行引用见[来源映射](../reference/asset-source-and-export-map.md)。
-- R1-A 已交付并获镜头选择；R1-B 已授权，具体范围见[轮廓实施](../features/factory-camera-and-representative-scene-v1.md#r1-b-outline)。R1-C / D 已按确认范围做独立样板。材质审阅与正式玩法实施分开。
+极简核心 + 10–15 分钟垂直切片：干净启动 → 新档 → 采集 / 加工 / 发电 / 扩建 → 保存 / 读档。
 
-## 已有能力与证据
+退出条件：
 
-E1 材料 / 构件制造、E2 电芯 / 本机启停、V8 待机 / 图标 / 统一焦点已实现并完成开发机定向验证；[生产内容扩展](../features/factory-production-expansion-v1.md)继续提供配方与既有能力依据。原 E3 的固定支路设计由统一路线的 D1 验证。
+1. `game/` 不 import `client/`，旧 Demo 仍可回查。
+2. 内核 parity 通过：物料守恒、存读档、电力账、物流吞吐。
+3. 新 UI、新任务层、新存档 schema 独立工作。
+4. 切片可完整走通，保存后能继续。
 
-独立 V8 练习 / C / D 入口已于 11 月 1 日交付，来源与验证见 [W44](../devlogs/2026-W44.md)；可按用户反馈定向研究，短检查点不代替统一 Demo 新档验收。原 D3 工程退出与 D4-P / S 开发机结论保留，不自动覆盖新合同负载。
+## 本阶段边界
 
-<a id="retained-d4"></a>
+- `game/` 运行时禁止 import `client/` 或 `legacy/`。
+- 旧二维、ARPG 战斗 / 任务、旧 codec、旧资源不进入正式项目。
+- 不做 D1 / D2、多人、完整科技树、正式美术量产；旧 3D 原型只作占位。
+- `client/` 在 Step 2 通过前不移动；旧 schema 只作测试夹具。
+- 启动 Godot、安装依赖、打包、推送和发布仍须另行授权。
 
-## 保留验证与退出条件
+## 入口
 
-| 保留项 | 处理 |
-| --- | --- |
-| D4-U 首次理解、独立诊断、等待、20–40 分钟首程 | 不标通过；结合新 Demo 主线验证，时间是体验目标而非当前设计硬门禁 |
-| D4-X Windows / PowerShell、目标硬件 | 暂缓 / 待验继续保留；macOS 开发机成绩不代签 |
-| 保存停顿、输入 / 原生切窗、统计规模与精细美术 | 根据复现与新路径影响处理，不例行重跑历史长测 |
-
-当前退出条件：R1-A 已选参数与证据可追溯；R1-B 已获萝卜SAMA认可，分别保留旧结构和新四面端口证据。R1-C / D 已完成代表品质审阅，开发机证据保留适用范围。正式玩法实施继续另获授权。四类玩法合同仍须可追到布局 / 配方 / 账本与失败判据，候选不自动定稿。出现丢货 / 复制 / 无法继续等当前玩家阻断仍优先处理；不将旧待验项写成通过。完整旧 D4 事实见 [D4 记录](factory-d3-exit-and-d4-validation.md)。
+- [Formal Project Reset V1](formal-project-reset-v1.md)
+- [Formal Art Bible V1](../design/formal-art-bible-v1.md)
+- [Formal Art Proof Plan V1](../design/formal-art-proof-plan-v1.md)
+- [Game README](../../game/README.md)
+- [Legacy README](../../legacy/README.md)
+- [Daily Start](daily-start.md)

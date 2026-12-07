@@ -27,7 +27,9 @@ tools/visual-studies/web-topdown-3d/ 的自有几何 / 材质 / 生产定义
 | expansion 5 GLB + 8 SVG | `tools/factory-content/export-expansion-assets.mjs` | 写 `factory/expansion/` 与 `icons/`，包括加工机与铁 / 炭矿源 |
 | energy 1 GLB + 1 SVG | `tools/factory-content/export-energy-assets.mjs` | 写 `factory/energy/` 与工业电芯图标；更换外观不自动改变燃烧规则 |
 | refinement 2 GLB | `tools/factory-content/export-refinement-assets.mjs` | 写 `factory/refinement/`，独立 prototype 消费；不是正式根目录两件模型的更新入口 |
-| R1-B core outline 1 GLB | `tools/factory-content/export-core-outline.mjs <new-batch> [--publish-prototype]` | 自有轮廓源；先写 `assets/art-intake/2026-11-01-core-outline/<batch>/`，显式发布只写 `client/assets/prototypes/base_core_outline/`，仅 R1-B 样板读取；`outline-06` 四面端口与四角装饰已获轮廓认可；用途限独立样板 |
+| R1-B core outline 1 GLB | `tools/factory-content/export-core-outline.mjs <new-batch> [--publish-prototype]` | 自有轮廓源，先写 `assets/art-intake/2026-11-01-core-outline/<batch>/`，显式发布至 `client/assets/prototypes/base_core_outline/`。获认可的 `outline-06` 供 R1 样板、基础整合 R2 场景及 D1 共用 |
+| R2 foundation core 1 Godot 场景 | `client/assets/factory/base-core/core-r2.tscn` | 继承现有 `outline-06`，以 `material-02` 同源的 `enamel.png` 和 `trim.png` 设置表面覆盖。资产目录清单记录审阅批次、来源与哈希。基础整合在新建和继续时加载此场景 |
+| R2 foundation reactor 1 Godot 场景 | `client/assets/factory/base-reactor/reactor-r2.tscn` | 继承 `refinement/reactor.glb`，复用 `material-02` 的 `enamel.png` 和 `trim.png` 四处表面覆盖。基础整合新建与继续时使用此场景，建造预览及操作面板缩略图复用工厂视图加载的场景。资产目录清单记录原候选及运行资源哈希 |
 | D2 core outline 1 GLB | `tools/factory-content/export-core-outline.mjs <new-batch> --grid-controls` | 复用四面轮廓和 16 锚点，加 III 模块。导出证据在 `tools/runtime-intake/design-references/factory-grid-controls/`，运行模型写 `client/assets/factory/grid-controls/`，由支持核心 III 的 D2 隔离档加载 |
 | D2 grid buffer 1 GLB | `node tools/factory-content/export-grid-buffer.mjs` | 自有三模块储能模型，2×2 足印与独立来源清单写入 `client/assets/factory/grid-controls/`，随 E2 加载 |
 | D2 timed dispatch 1 GLB | `node tools/factory-content/export-timed-dispatch.mjs` | 自有时钟盖与滚轮接口模型，1×1 足印与独立来源清单写入 `client/assets/factory/grid-controls/`，随 C1 加载 |
@@ -38,6 +40,8 @@ tools/visual-studies/web-topdown-3d/ 的自有几何 / 材质 / 生产定义
 R0 盘点时 27 个客户端 GLB 元数据均未包含图像、纹理或法线贴图条目；后续新增的 R1-B 轮廓也无贴图。当前候选含 16 命名端口与 I / II 变体，共 5 网格 / 4 材质、每级 4 可见表面；可编辑源、GLB、命令 / 依赖与哈希随来源清单保存，Godot 导入配置独立提交。R1-C 贴图单独绑定，保留原 GLB 与 UV。
 
 R1-C 独立样板材质由 `python3 tools/factory-content/export-representative-materials.py <batch> --copy-to-study` 生成。每批先保存在 `assets/art-intake/2026-11-07-factory-representative-assets/<batch>/`，样板副本位于 `client/assets/prototypes/factory_material_study/`。当前 `material-02` 有四张 sRGB 颜色贴图和一张 +Y 法线图，均为 256²，启用 mipmaps。来源和文件哈希随清单保存。
+
+其中 `enamel.png` 和 `trim.png` 同时是基础整合的运行资源。重新导出前可在新候选批次核对这些贴图及导入配置，正式更新与模型接入一起验证。
 
 ## 共用与工程资源
 
@@ -75,7 +79,7 @@ R1-C 独立样板材质由 `python3 tools/factory-content/export-representative-
 | 呈现重建 PNG / tiles | [W27](../devlogs/2026-W27.md)记载 7 月批次经裁切 / 去底 / tile 处理；`tools/prepare_art_asset.py` 是通用处理器 | 通用工具不是逐文件配方；源与处理参数不全的保留待补。部分角色 / 地板被 Web / 像素样板跨用 |
 | industrial / transparent / raised 像素实验 | `normalize_industrial_volume_study.py` / `normalize_pipe_visual_study.py` / `normalize_raised_pipe_modules.py`；三个各自 `manifest.json` 保存源图与产物哈希 | 当前全部匹配；只服务样板，不是新 3D 材质或设备来源 |
 | 独立 Godot / Web 对照 | 14 GLB 源如首节；Web 样式 3 PNG 由 `server.mjs` 动态路由、`renderer.mjs` 读取 | 对照副本保留；3 PNG 未确证独立生产脚本，现有图为样板输入，不能自动宣称可重建 |
-| 概念 / 三锚点 / 5 视觉目标 | `assets/` 自身是已跟踪参考；README 与相关专题记录其适用范围，失败图不作为生成母图 | 像素锚点仅限保留二维，旧写实 / RPG / UI 目标不得默认为新 3D 定稿 |
+| 概念 / 三锚点 / 5 视觉目标 | [概念图原件](asset-inventory-and-transition-v1.md#历史概念图归档)已归档；其余图仍由 `assets/reference/` 保存，适用范围见 README 与相关专题 | 像素锚点仅限保留二维，旧写实 / RPG / UI 目标不得默认为新 3D 定稿 |
 | 本地缓存 / 第三方 | `assets/art-intake/` 有生成源、制作脚本和运行证据；`assets/third-party/` 当前无素材包目录 | 不搬迁 / 清理；没有本地原包不证明历史来源合规或不合规，后续实际采用前核对来源与许可 |
 
 ## 下次替换前需要补的实施材料

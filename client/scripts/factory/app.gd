@@ -102,6 +102,7 @@ func _ready() -> void:
 	discovery_panel.theme = hud.theme
 	add_child(discovery_panel)
 	discovery_panel.visibility_changed.connect(_capture_active_time)
+	discovery_panel.mine_location_requested.connect(_locate_mine_goal)
 	discovery_panel.device_action.connect(_device_action)
 	discovery_panel.closed.connect(_refresh)
 	statistics_panel.theme = hud.theme
@@ -166,6 +167,7 @@ func _process(delta: float) -> void:
 		statistics_panel.status.text = "  已暂停" if ui.paused else "  后台生产中" if not focused else "  生产继续运行"
 	view.draw(model, actor, ui)
 	hud.sync_sample(view, model, ui)
+	hud.sync_passage_prompt(view, ui)
 
 
 func _movement(dt: float) -> void:
@@ -229,6 +231,19 @@ func _sync_replacement_direction() -> void:
 func _refresh() -> void:
 	_sync_replacement_direction()
 	_sync_focus()
+	if ui.waypoint.get("mine", false):
+		var goal := Guidance.foundation_mine_goal(model)
+		if hud.notice.text == ui.waypoint.next and goal.next != ui.waypoint.next:
+			hud.announce(goal.next)
+		ui.waypoint = goal.merged({"mine": true})
+	elif ui.waypoint.has("goal_step"):
+		var guide := Guidance.integrated_location(model)
+		if ui.waypoint.goal_step != guide.get("goal_step") or ui.waypoint.point != guide.get("point"):
+			_clear_waypoint()
+		elif ui.waypoint.next != guide.next:
+			if hud.notice.text == ui.waypoint.next:
+				hud.announce(guide.next)
+			ui.waypoint = guide
 	discovery_panel.sync_session(ui.paused, focused)
 	if core_panel.visible:
 		core_panel.refresh(ui.paused)
@@ -249,6 +264,12 @@ func _sync_focus() -> bool:
 	ui.interaction_count = target.get("count", 0)
 	ui.interaction_index = target.get("index", -1)
 	return before != [ui.focus_device, ui.focus_ready, ui.interaction_kind, ui.interaction_index, ui.interaction_count, ui.blocked]
+
+
+func _clear_waypoint() -> void:
+	if ui.waypoint.has("goal_step") and hud.notice.text == ui.waypoint.next:
+		hud.announce("")
+	ui.waypoint = {}
 
 
 func _stop_pointer() -> void:
@@ -337,7 +358,7 @@ func _action(name: String, value: Variant) -> void:
 					if result.ok: _choose(result.type)
 					hud.announce("已装配 %s ×%d，构件已入库存；选择格位放置。" % [Model.CATALOG[result.type].name, result.quantity] if result.ok else result.reason, not result.ok)
 			"guide_action": _guide_action()
-			"clear_waypoint": ui.waypoint = {}
+			"clear_waypoint": _clear_waypoint()
 			"power_links": ui.show_power_links = not ui.show_power_links
 			"quota_gate": _locate_statistics_device(int(value))
 			"inventory":
@@ -393,11 +414,11 @@ func _action(name: String, value: Variant) -> void:
 					power_dialog.popup_centered(Vector2i(560, 200))
 				else:
 					hud.announce(result.reason, true)
-			"statistics":
+			"statistics", "pack_statistics":
 				_stop_pointer()
 				keys.clear()
 				actor.target = null
-				statistics_panel.show_for(model)
+				statistics_panel.show_for(model, "construction_pack" if name == "pack_statistics" else "")
 			"device": _open_device(ui.selected)
 			"discovery":
 				_stop_pointer()
@@ -431,6 +452,8 @@ func _interaction_target() -> Dictionary:
 			if id != -1:
 				var nearby := InteractionTarget.candidates(model)
 				var index := nearby.find_custom(func(t): return t.id == id)
+				if index == -1 and InteractionTarget.PASSAGES.has(target.kind):
+					return target
 				return {"kind": "device", "id": id, "ready": model.near_entity(model.by_id(id)), "count": nearby.size(), "index": index}
 			if view.hit_sample(screen):
 				return {"kind": "sample", "id": 0, "ready": model.near_sample(), "count": 0, "index": -1}
@@ -458,6 +481,9 @@ func _interact() -> void:
 		_open_device(target.id)
 	elif target.get("kind", "") == "sample":
 		_pick_sample()
+	elif InteractionTarget.PASSAGES.has(target.get("kind", "")):
+		_action("discovery", null)
+		return
 	_refresh()
 
 
@@ -477,7 +503,7 @@ func _open_device(id: int) -> void:
 	if e.type == Model.DiscoveryRules.Integrated.CORE:
 		core_panel.open(model)
 	else:
-		discovery_panel.show_device(model, id)
+		discovery_panel.show_device(model, id, view.assets.get(e.type))
 	_capture_active_time()
 
 
@@ -831,11 +857,26 @@ func _locate_statistics_device(id: int) -> void:
 	hud.announce("已定位设备 #%d；人物未移动，行走后恢复跟随。" % id)
 
 
+func _locate_mine_goal() -> void:
+	var goal := Guidance.foundation_mine_goal(model)
+	if goal.is_empty(): return
+	if discovery_panel.visible:
+		discovery_panel.close_panel()
+	_apply_guide_action(goal.merged({"mine": true}))
+	_refresh()
+
+
 func _guide_action() -> void:
 	if not model.has_method("power_state"):
 		return
 	# Re-evaluate at activation: production or removal may have changed the next step.
-	var step := Guidance.current(model)
+	if ui.waypoint.get("mine", false):
+		_locate_mine_goal()
+	else:
+		_apply_guide_action(Guidance.current(model))
+
+
+func _apply_guide_action(step: Dictionary) -> void:
 	if step.is_empty():
 		return
 	match step.action:

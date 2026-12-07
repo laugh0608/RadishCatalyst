@@ -1,6 +1,6 @@
 # Factory Base Core V1
 
-更新时间：2026-11-07
+更新时间：2026-11-28
 
 状态：核心 I–II、16 口物流及库存 / 接口已随基础整合工厂开放正式新建。研究与升级见[科技合同](factory-research-and-progression-v1.md#b2-delivery)，几何和成本见[布局与预算](../reference/factory-integrated-demo-layout-and-budget.md)，验收见[总合同](factory-demo-integration-v1.md)。
 
@@ -24,6 +24,8 @@
 几何采用 6×6，四边各三进一出，共 12 输入 / 4 输出；具体局部格与朝外法向见[布局预算](../reference/factory-integrated-demo-layout-and-budget.md#核心局部端口候选)。各口共用一个核心库存账。所有等级使用同一套口，研究与升级不收回已使用端口。
 
 每个输入口接任一可物流物品；每个输出口配置 `{item, enabled}`，默认空 / 关闭，玩家明确应用后供料。首包不支持按秒定量、比例和条件信号；这些归测控科技。缺货、关闭、未配置、下游不接 / 已满分别显示原因。
+
+核心「接口」页在出料状态旁显示已配置物料的核心现存件数，关闭出料时也随库存刷新，零库存显示 0 件。玩家在下拉框改选物料后，点「应用」才切换状态行对应的物料。未配置的出口只显示配置状态。
 
 输出每口沿既有 1 格/秒、一格一件的运输节拍，带就绪且首格空时最多交付 1 件；`cooldown_ticks` 为剩余冷却 `0..20 tick`（20 Hz，界面派生为秒），启用口每步减至 0，成功出料后重置 20，不累积多件突发。改物品或重新启用也重置 20，避免切换绕过节拍；关闭 / 暂停不推进，余值持久化。旧下游货物保留，按真实堵塞处理。
 
@@ -52,7 +54,7 @@
 
 ## 交互与视觉
 
-新核心模型、中心原点、低位端口锚点、等级模块与贴图需求见[R1 资产设计](../design/factory-representative-asset-brief-v1.md)。正式整合使用 R1-B 的四面端口轮廓承载真实库存、物流和供电。核心 III 在相同足印和端口上增加等级模块。见 [D2 核心 III 交付](factory-grid-controls-d2.md#d2-core-iii-delivery)。
+新核心模型、中心原点、低位端口锚点、等级模块与贴图需求见 [R2 首件规范](../design/factory-representative-asset-brief-v1.md#r2-first-asset-baseline)。基础整合的核心 I / II 使用继承 R1-B 四面端口轮廓的 R2 场景，承载真实库存、物流和供电。核心 III 在相同足印和端口上增加等级模块。见 [D2 核心 III 交付](factory-grid-controls-d2.md#d2-core-iii-delivery)。
 
 核心使用导入模型，六格足印候选保持通行 / 点击与多口可读性。应用后的输出物品常驻标注，与物品准入口图标语义一致；未提交配置不改变供料。核心显示基础功率、库存上限、当前等级和下一步解锁；不把当前存量画成总仓容量条。
 
@@ -75,7 +77,7 @@
 
 仲裁时应同时覆盖普通带与核心的目标冲突。若核心和普通来源争同一空带，只允许一个请求写入。若同物品只剩一件或只剩一个仓位，拒绝另一口并保留对应货物或库存。输入、输出额度各用步初值，保持同一步进出顺序与遍历顺序无关。
 
-B1 使用获认可的 `outline-06` 和 C2；M1 材质仍为样板。复核世界只在内存中运行，普通菜单不显示此入口，Store 拒绝写入该模型。用 `sh tools/check-factory-base-core.sh play` 进入空物料、已铺 S0 子路线的复核场；`empty-yard` 仅预置核心。研究和 II 升级归 B2，固定燃烧归 C。正式身份、旧档保护及持久化接入沿[整合存档合同](../architecture/factory-integrated-demo-save-v1.md)。
+正式基础整合使用继承 `outline-06` 的 R2 核心 I / II 与 C2 镜头。B1 的临时复核世界在内存中运行，Store 拒绝写入该模型。用 `sh tools/check-factory-base-core.sh play` 进入空物料、已铺 S0 子路线的复核场，`empty-yard` 仅预置核心。研究和 II 升级归 B2，固定燃烧归 C。可存读的正式世界沿[整合存档合同](../architecture/factory-integrated-demo-save-v1.md)。
 
 ## 验证与失败退出
 
@@ -84,4 +86,4 @@ B1 使用获认可的 `outline-06` 和 C2；M1 材质仍为样板。复核世界
 - 正式 Boot 新档采矿→核心→加工→核心→研究 / 装配，实际行走与设备面板、升级前后碰撞 / 端口不变、保存继续。
 - 端口过密无法辨认、物流必须靠手工反复搬运或升级挤坏产线，说明几何 / 交互候选失败；先改布局与参数，不以更多文字代签。
 
-独立身份与失败恢复见[存档合同](../architecture/factory-integrated-demo-save-v1.md)。B1 的状态、窗口证据及边界见 [W45 周志](../devlogs/2026-W45.md#b1-core-first-plate)。跨进程冷却恢复与正式新档留联合门槛。
+B1 的早期状态与窗口证据见 [W45 周志](../devlogs/2026-W45.md#b1-core-first-plate)。基础整合正式新档及跨进程继续已过[联合验收](../devlogs/2026-W45.md#foundation-acceptance)。R2 接入后，在同一套存档身份下复核了 I → II 升级、四口出料、最小窗口及接入前 schema 9 档的恢复。[R2 正式接入](../devlogs/2026-W47.md#r2-foundation-integration)
