@@ -1,16 +1,14 @@
 # Save Data Model
 
-更新时间：2026-11-01
+更新时间：2026-12-12
 
-## 拆分说明
+正式 `game/` 使用 [factory_formal schema v1](formal-game-runtime-v1.md#save-contract)。[起步供给标识](../../game/scripts/save/README.md#首程供给)决定可恢复的规则和布局。旧 Demo 的 schema 1 与它不互读。
 
-本文已按主题拆分为子文档；当前文件只保留入口索引，避免新会话读取过长背景。
-
-## 子文档
+## 旧 Demo 存档与前置设计
 
 - [Integrated Demo Save V1](factory-integrated-demo-save-v1.md)：基础整合 schema 9 的核心、研究、固定燃烧与严格恢复合同，附 D1 / D2 隔离身份索引。
 
-- [Factory World State And Save V1](factory-world-state-and-save-v1.md)：正式三维工厂入口、权威状态与独立 schema 1，以及各后续身份的路由；保留旧二维世界，当前未实现多人。
+- [Factory World State And Save V1](factory-world-state-and-save-v1.md)：旧三维工厂入口、权威状态与独立 schema 1，以及各后续身份的路由；保留旧二维世界，当前未实现多人。
 - [Factory Energy Save V8](factory-energy-save-v8.md)：当前新建 E2 的待机能量账、严格恢复与 E1 / V7 显式复制；旧 [V7](factory-energy-save-v7.md) 原规则继续。
 
 - [Slice Runtime Systems](slice-runtime-systems.md)：保留的二维像素切片的多世界目录、schema 10、建筑 / 反应器 / 外勤 / 装备状态、派生拓扑和 schema 2–9 迁移边界。

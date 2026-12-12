@@ -45,13 +45,12 @@
 ## Core Documents
 
 - [Project Definition](product/project-definition.md)
-- [Demo Integration Contract](features/factory-demo-integration-v1.md)（旧 Demo 合同）
+- [正式首程架构图](architecture/formal-game-runtime-v1.md#runtime) · [灰盒首程](features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)
 - [Production-Centered Direction](product/production-centered-direction.md)
 - [Creative Development Brief](product/creative-development-brief.md)
 - [Reference Positioning](product/reference-positioning.md)
 - [Player Wiki And Official Tools](product/player-wiki-and-official-tools.md)
 - [Visual And UI Direction](product/visual-and-ui-direction.md)
-- [Pixel Art And Grid Standard](reference/pixel-art-and-grid-standard.md)
 - [Worldbuilding Premise](product/worldbuilding-premise.md)
 - [MVP Feature List](product/mvp-feature-list.md)
 - [Multiplayer and Save Architecture](architecture/multiplayer-and-save-architecture.md)
@@ -61,9 +60,7 @@
 - [Static Data Schema](architecture/static-data-schema.md)
 - [Godot Project Structure](architecture/godot-project-structure.md)
 - [Runtime Systems Overview](architecture/runtime-systems-overview.md)
-- [Slice Runtime Systems](architecture/slice-runtime-systems.md)
-- [Client Data Dictionary](reference/client-data-dictionary.md)
-- [Content Authoring Guide](reference/content-authoring-guide.md)
+- [旧二维切片](architecture/slice-runtime-systems.md)
 
 ## Design Documents
 
@@ -82,15 +79,15 @@
 
 ## Feature Documents
 
-- [Feature Development Docs](features/README.md)：六条能力主线、子专题归属和阶段包映射；细项状态仍由原合同维护。
+- [Feature Development Docs](features/README.md) · [旧 Demo 合同](features/factory-demo-integration-v1.md)
 - 历史专题（旧 Demo Definition V1 路线）：[docs/archive/features-demo-v1/](archive/features-demo-v1/README.md)
 
 ## Planning And Governance
 
 - [Daily Start](planning/daily-start.md)
-- [Current Plan](planning/current.md)
+- [Current Plan](planning/current.md) · [进度图](planning/current.md#progress) · [接下来的事项](planning/current.md#next-actions)
 - [Formal Project Reset V1](planning/formal-project-reset-v1.md)
-- [Factory D3 Exit And D4 Validation](planning/factory-d3-exit-and-d4-validation.md)
+- [旧 Demo D3 / D4](planning/factory-d3-exit-and-d4-validation.md)
 - [Project Purpose And Solo AI Development Review](planning/project-purpose-and-solo-ai-development-review.md)
 - [Milestone Review Checklist](planning/milestone-review-checklist.md)
 - [Agent Collaboration](process/agent-collaboration.md)

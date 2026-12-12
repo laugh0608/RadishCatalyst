@@ -10,9 +10,40 @@
 
 ## 当前顺位
 
-1. **Step 1 结构定稿** 已完成。
-2. **Step 2 内核吸收与灰盒首程** 正在进行。[主动扩建](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)沿用[低位进料台与受遮人物轮廓](../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。新档玩家[选择回程带走法](../features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)，原扩建档保持已接通。[接带版人工试玩](../devlogs/2026-W50.md#first-return-pace)到并网约 4 分 5 秒，已人工复核并网后继续。放炉前继续仅有自动证据。并网后可选[样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)，[独立副本试玩](../devlogs/2026-W50.md#catalyst-first-play)约 74 秒见到首份催化剂入仓。投产后可[改装制剂机、打通外矿道并带回富晶](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)。[两矿自动复核](../devlogs/2026-W50.md#first-outer-passage)已通过。下一步优先验证开路与返程的真人体验，保留现有生产速度，按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)复核完整 10–15 分钟体验。
-3. **Step 3 归档旧线** 等 Step 2 的内核对照、完整试玩与续档验收通过，再移动旧客户端、二维检查和资源，更新脚本与文档。
+**Step 2 内核吸收与灰盒首程正在进行。** [主动扩建与并网](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)是五步主线。并网后可用北仓板材研究催化剂，投产后可再用自产催化剂开路、取富晶。两次选择都由玩家确认，主线完成状态保留。[运行时架构图](../architecture/formal-game-runtime-v1.md#runtime) · [12 月 12 日提交回顾](../devlogs/2026-W50.md#daily-review-1212)
+
+<a id="progress"></a>
+
+### 阶段进度图
+
+虚线表示玩家可选的后续玩法。图中的真人记录来自不同场次，完整首程仍待体验验收。
+
+```mermaid
+flowchart TB
+    Layout["Step 1 · 工程结构已定"] --> Current["Step 2 · 内核与灰盒首程进行中"]
+    Current --> Kernel["主炉与两处晶矿 · 共同规则对照通过"]
+    Current --> Main["接带、扩建、并网 · 真人走通"]
+    Current --> Full["新档整段 10–15 分钟 · 待真人验证"]
+    Main --> Resume["续档 · 放炉前自动 / 并网后真人"]
+    Main -.->|可选领板| Chemistry["催化剂入仓 · 西南线真人走通"]
+    Chemistry -.->|可选改装| Passage["外矿道与富晶回报 · 两矿自动通过"]
+    Kernel --> Review["Step 2 · 待复核里程碑退出条件"]
+    Resume --> Review
+    Full --> Review
+    Review -->|验收通过后| Archive["Step 3 · 旧线归档待启动"]
+```
+
+[接带版试玩](../devlogs/2026-W50.md#first-return-pace)到并网约 4 分 5 秒，放炉前继续按约定仅作自动复核。[西南线试玩](../devlogs/2026-W50.md#catalyst-first-play)从并网档继续到首份入仓约 74 秒。[外矿道](../devlogs/2026-W50.md#first-outer-passage)已有两矿自动路线与窗口审图，尚无真人操作反馈。
+
+<a id="next-actions"></a>
+
+### 接下来的事项
+
+1. **先试玩外矿道，约 2–3 分钟。** 下次方便时，从[隔离副本](daily-start.md#review-copy)点「继续」，只给游戏内提示。观察能否自行发现改装、选址、分批领料与续投，穿过矿口后能否找到富晶并认路返回。结束时请玩家说出回报去了哪里，核对背包实际收到 3 份，原线仍向专仓供货。
+2. **再从全新档观察整段体验。** 按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)记录并网、是否自愿继续、能否看懂两矿取舍、首份入仓与最终收取。分开记录行走、操作、等料与困惑处。保留当前产率，先针对实际卡点复测，不靠延长等待凑时长。
+3. **复核 Step 2 退出条件。** 将整段反馈与[内核对照、续档证据](../devlogs/2026-W50.md#daily-review-1212)逐项对照第一里程碑。验收前保留 `client/` 原位，归档和检查入口迁移留给 Step 3。
+
+### 美术与内容
 
 美术方向 A「精密工程套件」与核心 L1 已确认。L2-b 和精炼炉 L1 仍是候选，共享图集复用时存在磨损、板缝和环境遮蔽错位，资产未进正式路径。[W49 记录](../devlogs/2026-W49.md) · [Gate 1 范围](../design/formal-art-proof-plan-v1.md)
 

@@ -1,6 +1,6 @@
 # Game Probes
 
-正式项目使用 Godot 4.7。启动前按项目约定先告知。以下命令从仓库根目录运行。所有写档探针使用忽略提交的 `tools/runtime-intake/check-runs/formal-first-run/` 下的独立批次，保留证据，不在退出时递归清理。需要同时检查退出码、断言摘要、`SCRIPT ERROR` 和 `ERROR:`。
+正式项目使用 Godot 4.7。启动前按项目约定先告知。以下命令从仓库根目录运行。自动存读探针使用忽略提交的 `tools/runtime-intake/check-runs/formal-first-run/` 独立批次。[人工试玩](#隔离试玩)另用 `review-worlds/`，两工程内核对照另用 `formal-catalyst-parity/`。保留证据，退出时不递归清理。需要同时检查退出码、断言摘要、`SCRIPT ERROR` 和 `ERROR:`。
 
 ## 内核与首程
 
@@ -118,8 +118,8 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 ### 如何读首玩计时
 
-隔离试玩和自然路线共用 `slice_review_clock.gd`。仅在新供给的世界中向标准输出打印 `review` 事件。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板，不采集按键或鼠标轨迹，不写入游戏存档。
+隔离试玩和自然路线共用 `slice_review_clock.gd`。仅对 `FirstRun` 扩建供给向标准输出打印 `review` 事件，原预置线不计时。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板，不采集按键或鼠标轨迹，不写入游戏存档。
 
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
 - `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后静止且板材未齐时按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
-- 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂曾真实入仓。`passage` 单列改装至取回报阶段，`doses`、`rich_crystal` 和 `bag_catalyst` 为随身量。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。
+- 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂曾真实入仓。`catalyst` 是原线累计交付数，领料后与专仓实存分开核对。`passage` 单列改装至取回报阶段，`doses`、`rich_crystal` 和 `bag_catalyst` 为随身量。用 `passage = COMPLETE` 与 `bag_catalyst = 3` 确认回报到账，`COLLECT` 仍是待取。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。

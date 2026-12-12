@@ -2,7 +2,7 @@
 
 返回：[Save Data Model](save-data-model.md)
 
-> 本文主体描述冻结旧纵切的 `SaveService`、三槽位和 `WorldState / CharacterState` 校验。当前正式 `Boot → SliceSaveCatalog → StartupMenu → SliceWorld` 使用物理隔离的多世界目录、单世界 `SliceSaveService`、schema 10 与三份轮转备份，见 [Slice Runtime Systems](slice-runtime-systems.md#切片存档)。
+> 正式 `game/` 使用 [FormalCodec 与 Store](formal-game-runtime-v1.md#save-contract)。本文主体描述冻结旧纵切的 `SaveService`、三槽位和 `WorldState / CharacterState` 校验。旧 Demo 的二维切片使用 `SliceSaveService`、schema 10 与三份轮转备份，见 [Slice Runtime Systems](slice-runtime-systems.md#切片存档)。
 
 ## 当前原型实现
 

@@ -1,9 +1,8 @@
 # Onboarding And First Hour
 
-2026-11-01 适用范围：本文保留既有创始 / 原型设计；现行统一 Demo 以[整合总合同](../features/factory-demo-integration-v1.md)与 [Current Plan](../planning/current.md)为准，旧 ARPG、二维组织、候选服务端及首程阶段不作为新整合包实施清单。
+更新时间：2026-12-12
 
-
-更新时间：2026-05-11
+正式 `game/` 的五步主线、样本工艺和外矿道见[灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)。[首程试玩与续档](../planning/formal-project-reset-v1.md#首程试玩与续档)说明如何记录体验。下列早期设计保留作参考，当前范围以[项目规划](../planning/current.md)为准。
 
 ## 拆分说明
 

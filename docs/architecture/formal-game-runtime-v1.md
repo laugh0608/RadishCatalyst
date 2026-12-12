@@ -1,0 +1,66 @@
+# 正式项目首程运行时与存档
+
+更新时间：2026-12-12
+
+本文说明 [`game/`](../../game/README.md) 的灰盒首程。玩家操作与验收见[首程专题](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，当前进度见[阶段进度图](../planning/current.md#progress)。旧 Demo 的整合 schema 9、工厂 schema 1 和二维切片各自独立。
+
+<a id="runtime"></a>
+
+## 运行时架构图
+
+实线标出创建、调用和读写方向。虚线表示从同一份模型读取事实。启动时只有新游戏执行场景预置。
+
+```mermaid
+flowchart TB
+    Boot["Boot · 新游戏 / 继续"] -->|新游戏| Setup["SliceSetup · 起步布局"]
+    Boot -->|传入模型和 Store| World["SliceWorld · 输入与帧循环"]
+    Boot -->|建档或读档| Store["Store · 世界目录与文件事务"]
+    World -->|保存| Store
+    Store -->|快照与解码| Codec["FormalCodec · schema v1"]
+    Codec -->|恢复| Model["权威模型 · 20 Hz"]
+    Setup -->|构造| Model
+    World -->|F 交互 / B 预览| Commands["旅程操作与施工确认"]
+    Commands -->|提交操作| Model
+    World -->|推进模拟| Model
+    Model -.->|设备与物流| View["灰盒场景 · 货物与视线"]
+    Model -.->|库存、批次与发现| Journey["目标、指引与 HUD"]
+```
+
+- [Boot](../../game/scripts/boot/boot.gd) 在新游戏时调用 [SliceSetup](../../game/scripts/world/slice_setup.gd) 预置设备、供电与带尾，建档成功后进入世界。「继续」按 `saved_at` 倒序选第一个世界，读回成功后走同一个 `_start_world()`。读档失败留在菜单并显示原因。
+- [SliceWorld](../../game/scripts/world/slice_world.gd) 在场景入树前接收模型和 Store。每帧向 `advance()` 传入至多 0.1 秒，[模型](../../game/scripts/core/model.gd)累积余量，每 0.05 秒推进一步。完成面板和施工预览期间生产继续。
+- [FirstRun](../../game/scripts/core/first_run_model.gd) 继承 [IntegratedModel](../../game/scripts/core/integrated_model.gd)，复用[工厂规则](../../game/data/factory/)、供电、加工、物流与物料账。起步物资单列在 `starting_items`，不计作采集。化工与外矿道规则操作同一个模型，制剂机沿用反应器的批次与耗电。
+- [施工预览](../../game/scripts/world/slice_placement.gd)与[回程选路](../../game/scripts/world/slice_return_preview.gd)检查位置、方向与费用。确认时模型复核条件，成功才扣料。常态设备保持实心，[人物受遮轮廓](../../game/assets/shaders/graybox_sightlines.gdshader)只作用于角色。Alt / ⌥ 或预览期间临时[显示物流与淡化遮挡](../../game/scripts/world/slice_sightlines.gd)。失焦清除预览和查看状态。
+
+### 灰盒场景与模型路径
+
+[灰盒视图](../../game/scripts/world/slice_graybox.gd)直接实例化[制剂机](../../game/scenes/world/SolventReactor.tscn)和[外矿道](../../game/scenes/world/OuterPassage.tscn)。矿道随地形保留，按开路和采集事实更新。制剂机随设备布局重建，批次仍由模型持有。
+
+[整合](../../game/data/factory/integrated_rules.gd)、[电网控制](../../game/data/factory/grid_controls_rules.gd)、[储能](../../game/data/factory/grid_storage_rules.gd)和[定时调度](../../game/data/factory/timed_dispatch_rules.gd)规则各保留一个旧 GLB 路径常量。`game/` 没有这些文件，当前视图也未引用这些常量。正式模型接入时按[美术小样计划](../design/formal-art-proof-plan-v1.md#基地屏)核对实际资源路径和端口视线。
+
+<a id="facts"></a>
+
+## 从生产事实恢复进度
+
+[五步引导](../../game/scripts/world/slice_journey.gd)、[化工引导](../../game/scripts/world/slice_catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/slice_passage_journey.gd)依次读取世界状态。可选目标沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
+
+| 界面状态 | 可复核的依据 | 容易误判的情况 |
+| --- | --- | --- |
+| 主炉回程接通 | 从带格与朝向还原入口和拐点 | 带尾积货仍未送到核心，领板要看核心实存 |
+| 扩建首程 `DONE` | 第二炉已落地、北仓收过板且电网已接通 | 电芯耗尽可提前并网，仍须交板。已验证领板的化工档即使北仓为空也保留完成 |
+| [催化剂投产](../../game/scripts/core/first_catalyst_line.gd) `RUNNING` | 产线接通且 `delivered > 0`，至少一份实物抵达专仓 | 首批制成或在途还不算入仓。领空专仓后仍已投产 |
+| [外矿道回报](../../game/scripts/core/first_passage.gd) `COMPLETE` | 外矿道已开，已取一次富晶，富晶配方完成一批且制剂机输出已取空，背包收到 3 份 | 走到矿点、加工结束或成品待取均未完成。回报不增加专仓累计交付 |
+
+<a id="save-contract"></a>
+
+## 正式存档边界
+
+[FormalCodec](../../game/scripts/save/formal_codec.gd) 校验 `world_kind = factory_formal`、`save_schema_version = 1`、世界 ID、规则、地图和供给。原预置线恢复为 `IntegratedModel`，四种扩建供给恢复为 `FirstRun`。新游戏从 `factory_first_run_v2` 起步，成功领板和确认改装分别切换到 v3 和 v4。各供给的准入、守恒与旧版读取限制见[供给表](../../game/scripts/save/README.md#首程供给)。
+
+1. 保存角色、实体与带上货物、库存、在制批次、研究、发现、供电、计数和时钟余量。解码按 `statistics_ticks` 还原时间，重建索引和自动电网，再检查人物位置。扩建档还须通过 `check_restored_line()` 与物料守恒检查。
+2. 新建时写首档。进入 `DONE` 时弹出完成面板并尝试保存。面板按钮和 F5 可再次保存。继续时若已经完成，不因加载重弹面板或自动加序号。可选操作后的进度要另行保存。
+3. [Store](../../game/scripts/save/store.gd) 在 `user://saves/<world_id>/` 写临时档，核对哈希、读回解码、备份旧主档，再更名发布并更新摘要。主档不可读时尝试备份，显示实际恢复序号。恢复后首次成功保存保留可读备份。主档和备份都无效则返回失败。
+
+## 对照与隔离
+
+- 正式运行时不加载 `client/`、`legacy/` 或旧 codec。[旧存档夹具](../../game/tests/legacy_save/README.md)仅供测试。[两处晶矿对照](../../game/tests/README.md#两处晶矿的内核对照)由两工程各自运行和存读，只比较观测值，不互读世界档。
+- [正式 Boot 探针与隔离试玩](../../game/tests/README.md)在加入场景树前替换 `save_root`。试玩计时只在测试侧记录。前台用时、模拟时间和自动输入路线分别解释。

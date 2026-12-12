@@ -118,7 +118,7 @@ R03 / R10 路线中，X2 的电芯展开后合计 6 板、6 载体、6 解壳剂
 
 烧结已投产且载体回仓线接通时，目标栏仍检查当前这台炉的供电、加工、出料及配方缺料。遇到缺料或出料受阻，先显示停因并定位烧结炉，同时保留累计批次和核心载体数。正常加工、等候前件运走时可定位核心查看成果。回仓不通时，从炉的主出口检查沿线传送带与物品准入口。[DSPO 交互参照](../reference/dsponline-production-study.md#diagnostics)
 
-Mac 隔离复测覆盖晶体与矿渣断供、载体回压、发电机燃料耗尽。断燃时在发电机面板看余时与燃料，在电力统计看实际缺口。恢复要核对载体实收入仓、自动补燃、在途与物料守恒，以及独立 Boot 续产。玩家首次独立诊断留待现场复核。[本批证据](../devlogs/2026-W48.md#d1-production-diagnostics) · [亲测入口](../planning/daily-start.md#e-production-diagnostics)
+Mac 隔离复测覆盖晶体与矿渣断供、载体回压、发电机燃料耗尽。断燃时在发电机面板看余时与燃料，在电力统计看实际缺口。恢复要核对载体实收入仓、自动补燃、在途与物料守恒，以及独立 Boot 续产。玩家首次独立诊断留待现场复核。[本批证据](../devlogs/2026-W48.md#d1-production-diagnostics) · [亲测入口](../archive/planning-demo-v1/daily-start-2026-11-28.md#e-production-diagnostics)
 
 <a id="d1-frontier-identity"></a>
 

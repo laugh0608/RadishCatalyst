@@ -1,5 +1,7 @@
 # Factory Integrated Demo Save V1
 
+> 本文记录旧 Demo `client/` 的整合存档。正式 `game/` 使用[独立的 schema v1](formal-game-runtime-v1.md#save-contract)。[共同规则对照](../../game/tests/README.md#两处晶矿的内核对照)只比较两侧输出，不迁移世界。
+
 更新时间：2026-11-22
 
 状态：基础整合 schema 9 经联合验收后已在正式 Boot 开放新建、保存和继续。本文主体用于[基础整合内容包](../features/factory-demo-integration-v1.md)的核心 I–II、7 科技节点、核心物流及固定燃烧；后续隔离身份在下表关联各自合同，末节规定已接入的 C2 schema 14 增量边界。C3 已接入独立 [schema 15 合同](factory-load-groups-save-v15.md)，[schema 16 开工联锁](factory-load-interlocks-save-v16.md)也使用隔离身份，旧档沿原规则继续。

@@ -2,7 +2,7 @@
 
 更新时间：2026-11-28
 
-**统一 Demo 核心开发已基本完成，当前处于 E 阶段评审。** 正式 Boot 可新建及继续 schema 9 基础整合。D1 开拓回报与 D2 测控各有隔离存档。产品、技术和视觉沿用整合基线。下一里程碑由萝卜SAMA决定。[整合基线](../planning/demo-consolidation-proposal.md) · [当前评审](../planning/current.md#demo-milestone-review)
+**本文保留 `client/` 旧 Demo 的整合合同。** 旧 Boot 可新建及继续 schema 9 基础整合。D1 开拓回报与 D2 测控各有隔离存档。历史范围见[整合基线](../planning/demo-consolidation-proposal.md)与[E 阶段评审](../archive/planning-demo-v1/current-plan-2026-11-28.md#demo-milestone-review)。正式 `game/` 的首程见[当前规划](../planning/current.md#progress)。
 
 ## 玩家结果
 

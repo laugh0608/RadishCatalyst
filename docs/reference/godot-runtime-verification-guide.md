@@ -1,6 +1,6 @@
 # Godot Runtime Verification Guide (For AI Agents)
 
-更新时间：2026-11-07
+更新时间：2026-12-12
 
 ## 用途与定位
 
@@ -12,6 +12,14 @@
 - 约束：启动 Godot 属 `CLAUDE.md` 中"需要先告知用户再执行"的操作，跑之前先在回复中告知萝卜SAMA。
 - 平台：macOS 下 Godot 可执行文件为 `/Applications/Godot.app/Contents/MacOS/Godot`；以下记为 `$GODOT`。
 
+## 正式工程 `game/`
+
+- [Game Probes](../../game/tests/README.md) 提供正式 Boot 的模型、场景、跨进程与普通窗口复核入口。自动首程存档使用 `tools/runtime-intake/check-runs/formal-first-run/` 下的独立批次，窗口原图进入 `assets/art-intake/`。先读退出码、断言和引擎错误，再审阅原图。
+- [隔离试玩](../../game/tests/README.md#隔离试玩)在 Boot 入树前设置 `save_root`，手动批次位于 `tools/runtime-intake/review-worlds/`。复核旧进度时在独立批次只放一个世界，复制主档、备份和摘要并核对哈希。直接启动 `godot --path game` 使用正式 `user://saves`，不用于隔离试玩。
+- [计时](../../game/tests/README.md#如何读首玩计时)在失焦时暂停前台采样，世界仍可生产。按[焦点约定](#焦点与用户桌面)操作，合成输入与真人体验分开记录。下文涉及 `client/`、旧菜单和旧存档服务的示例仅用于旧 Demo。
+
+## 旧 Demo 定向检查
+
 V8 待机耗电与焦点反馈使用 `sh tools/check-factory-energy-feedback.sh` / `.ps1`；完整模式见 [Tools](../../tools/README.md#正式工厂定向检查)。批次根为 `tools/runtime-intake/check-runs/factory-energy-and-focus-feedback-v1/`，旧 E2 父批次仅通过显式 `--legacy-source` 另建隔离副本再复制至 V8，不改原档。状态、自然 Boot、窗口及原生操作证据分列于 [W44](../devlogs/2026-W44.md)。
 
 E1 的定向入口是 `sh tools/check-factory-expansion.sh <mode> <新 batch> [父 batch]`，模式和前置见 [Tools](../../tools/README.md#正式工厂定向检查)。`state / process-read` 为模型显式步，`menu / background-*` 为无窗口正式 Boot，`review / feedback-window` 渲染窗口原图；`feedback` 为同一亲测整改路径的无窗口预检。检查双根位于 `tools/runtime-intake/check-runs/factory-production-expansion-e1/<batch>/`，恢复从成功父批次哈希复制并核对父目录不变；亲测另用 `tools/runtime-intake/review-worlds/factory-production-expansion-e1/`。E1 不迁移 V5，不将自然路线时长当玩家首程时长；窗口和失败记录见 [W43](../devlogs/2026-W43.md)。
@@ -21,7 +29,7 @@ E1 的定向入口是 `sh tools/check-factory-expansion.sh <mode> <新 batch> [�
 ## 焦点与用户桌面
 
 - 有窗口验证不得循环调用 `grab_focus()`、强制置顶或在失焦后自动切回。萝卜SAMA切换窗口时停止采样或中断检查，不能抢占桌面来凑前台时长。
-- 按 2026-10-08 确认，正式三维工厂失焦后继续生产与保存，只取消未完成输入。前台功能驱动仍可停止输入并等待手动切回，但世界会自然推进；其操作超时按驱动活动区间计算，不将后台生产误记为前台测试时长。设备功能默认优先选显式 `background-write` / `background-read` 无窗口入口，不等待原生焦点或注入 focused=true；其他检查的模式与局限以脚本为准。
+- 按 2026-10-08 确认，旧 Demo 三维工厂失焦后继续生产与保存，只取消未完成输入。前台功能驱动仍可停止输入并等待手动切回，但世界会自然推进；其操作超时按驱动活动区间计算，不将后台生产误记为前台测试时长。设备功能默认优先选显式 `background-write` / `background-read` 无窗口入口，不等待原生焦点或注入 focused=true；其他检查的模式与局限以脚本为准。
 - 连续前台性能采样仍在失焦时中断，不将功能路径允许后台运行或等待解释为性能采样允许拼接。
 - 用户关闭测试窗口后不自动重开；需要连续前台占用的长测，应在用户方便的时段另行安排。中断结果保持未完成，不能把后台时间或短测拼成连续前台通过。
 
@@ -52,7 +60,7 @@ repo_root="$PWD"
 3. 将输出写入日志，核对退出码并定位真实错误；仅排除已确认的 macOS `ret != noErr` 噪声：
    `rg '^(SCRIPT ERROR|ERROR:)' log | rg -v 'Condition "ret != noErr"'`
 4. 一次性检查脚本放仓库内忽略提交的 `tools/runtime-intake/YYYY-MM-DD-<topic>/`；形成稳定通用回归价值后，再迁入正式 `scripts/` 或客户端检查入口。
-5. 自动检查、临时验证和人工复测存档一律放在仓库内忽略提交的 `tools/runtime-intake/`，不得写入 `/tmp`、系统临时目录或工作区外：自动运行使用 `check-runs/<topic>/`，稳定人工档使用 `review-worlds/current/` 或 `review-worlds/<topic>/`，专题正式入口也可继续使用同批次 `save-root/`。开跑前可清理自己的隔离目录，但通过后不得删除最终主档 / 备份档；纯破坏性 / 迁移失败测试使用独立子目录并可清理，任何测试都不得覆盖生产版 `user://saves/slice/` 或 `user://saves/factory/`。
+5. 自动检查、临时验证和人工复测存档一律放在仓库内忽略提交的 `tools/runtime-intake/`，不得写入 `/tmp`、系统临时目录或工作区外：自动运行使用 `check-runs/<topic>/`，稳定人工档使用 `review-worlds/current/` 或 `review-worlds/<topic>/`，专题正式入口也可继续使用同批次 `save-root/`。开跑前可清理自己的隔离目录，但通过后不得删除最终主档 / 备份档；纯破坏性 / 迁移失败测试使用独立子目录并可清理，任何测试都不得覆盖正式 `game/` 的 `user://saves/<world_id>/` 或旧 Demo 的 `user://saves/slice/`、`user://saves/factory/`。
 6. 截图落到 git 忽略的 `assets/art-intake/<日期>-<主题>-preview/`，供人工 / 视觉复核，结论记入当周周志。多图可以用 `./scripts/create-screenshot-contact-sheet.sh <output.png> <inputs...>` 生成带编号联系表辅助导航，但视觉结论必须按任务风险审阅足够的原生尺寸截图；联系表不能替代文字、材质、构图和整体观感判断。
 
 ## 脚本骨架模板
@@ -142,7 +150,9 @@ func _screenshot(file_name: String) -> void:
 - 自动化产生多张截图时保留原图；联系表用于快速定位，最终判断按风险直接检查必要原图，不设置单会话图片张数上限。
 - 调用侧按场景设置超时；普通窗口检查保持短时，真实生产 / 长测明确时长、进度和取消路径。长测不能因用户失焦而自动抢回窗口，不能将超时或中断写成通过。
 
-## 正式三维工厂验证路由
+<a id="正式三维工厂验证路由"></a>
+
+## 旧 Demo 三维工厂验证路由
 
 工厂已接入同一 Boot，旧示例的 `SliceSaveCatalog` 注入不足以隔离全部存档；还须在加入场景树前设置 `boot.factory_save_root`。基础工厂使用 `factory-foundation-v1` 的 `check-runs/` / `review-worlds/`，操作与截图规则见[首包专题](../features/factory-foundation-and-persistence-v1.md)；勘探工厂的电力与发现检查分别归入 `factory-power-v1` / `factory-discovery-v1`，同样隔离两个根，具体批次与原图见 W39 周志。
 

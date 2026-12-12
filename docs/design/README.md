@@ -36,7 +36,7 @@
 
 ## 视觉研究与当前体验入口
 
-当前进入[统一 Demo 与第一轮成长](../features/factory-demo-integration-v1.md)的合同设计；产品 / Godot 3D 基线已确认，暂不修改客户端。下列视觉研究保留历史证据，不作为并行待办或量产美术定稿；核心 / 科技树 / 能源 / 新存档由整合总合同路由。
+正式项目见[灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)与[设备和物流视线](../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。当前验收范围见[进度图](../planning/current.md#progress)。[旧 Demo 合同](../features/factory-demo-integration-v1.md)与下列视觉研究保留作历史对照。
 
 - [Small Chemical Factory Visual Target V1](small-chemical-factory-visual-target-v1.md) — 工厂概念候选与透明管道方向反馈。
 - [Transparent Pipe Module Visual Validation V1](transparent-pipe-module-visual-validation-v1.md) — 32px 透明管、动态标识与定向验证；体积效果未验收。

@@ -11,10 +11,10 @@ RadishCatalyst 是一款以异星化工生产经营为核心、探索反哺生�
 ## Start Here
 
 - 项目文档总入口：[docs/README.md](docs/README.md)
-- 正式项目工程：[game/README.md](game/README.md)
+- 正式项目工程：[game/README.md](game/README.md) · [运行时架构图](docs/architecture/formal-game-runtime-v1.md#runtime)
 - 旧二维空间工厂玩家帮助：[wiki/guides/spatial-factory-basics.md](wiki/guides/spatial-factory-basics.md)
 - 日常推进短入口：[docs/planning/daily-start.md](docs/planning/daily-start.md)
-- 当前阶段真相源：[docs/planning/current.md](docs/planning/current.md)
+- 当前阶段真相源：[docs/planning/current.md](docs/planning/current.md) · [进度图](docs/planning/current.md#progress) · [接下来的事项](docs/planning/current.md#next-actions)
 - 周志索引：[docs/devlogs/README.md](docs/devlogs/README.md)
 - 参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 社区行为准则：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
@@ -40,7 +40,7 @@ macOS / Linux / Git Bash / zsh 可执行：
 ./scripts/check-client.sh
 ```
 
-正式项目的检查入口在 Step 2 建立；当前 `check-client` 及其下的 2D Demo 检查仅用于旧 Demo 回查。
+正式工程使用 [Game Probes](game/tests/README.md) 验证模型、存档与正式 Boot。`check-client` 仅用于旧 Demo 回查。
 
 ## Repository Layout
 

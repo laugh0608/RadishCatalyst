@@ -1,7 +1,6 @@
 # Godot Project Structure - 工程结构与分层原则
 
-2026-11-01 适用范围：本文保留既有创始 / 原型设计；现行统一 Demo 以[整合总合同](../features/factory-demo-integration-v1.md)与 [Current Plan](../planning/current.md)为准，旧 ARPG、二维组织、候选服务端及首程阶段不作为新整合包实施清单。
-
+> 本文保留 `client/` 的工程组织与旧原型设计。正式 `game/` 的目录见[工程结构](../../game/README.md#结构)，Boot、生产模型和存档调用见[运行时架构图](formal-game-runtime-v1.md#runtime)。
 
 返回：[Godot Project Structure](godot-project-structure.md)
 

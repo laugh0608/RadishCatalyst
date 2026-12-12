@@ -2,7 +2,7 @@
 
 更新时间：2026-12-12
 
-2026-12-02 口径：正式项目已从 Demo 层重置，当前入口见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。正式项目的[灰盒首程](factory-first-journey-guidance-v1.md#正式项目灰盒首程)归属生产物流，协同能源、设备交互与存档。下方保留旧 Demo 的能力地图，作为内核吸收与历史证据。
+正式项目 `game/` 以[灰盒首程](factory-first-journey-guidance-v1.md#正式项目灰盒首程)为活跃专题，归属生产物流，协同能源、科技成长与探索、设备交互、存档和视觉验证。范围见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。
 
 ## 用途与层级
 
@@ -11,6 +11,10 @@
 [Current Plan](../planning/current.md)维护实际顺位、冻结项与退出条件，[Daily Start](../planning/daily-start.md)提供日常路由。每个子专题有一个主要归属，其他关系为协同；实施切片保留原 ID，任务状态与验收只在下表指定来源维护。本页不复制进度，详细规则见[协作专题](../process/agent-collaboration.md#planning-hierarchy)。
 
 ## 当前阶段包
+
+[主动接带](factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)和扩建并网属于五步主线。[样本工艺](factory-first-journey-guidance-v1.md#并网后的可选样本工艺)与[制剂开路](factory-first-journey-guidance-v1.md#用催化剂打通外矿道)是两次独立选择。恢复依据见[正式项目运行时与存档](../architecture/formal-game-runtime-v1.md#facts)。
+
+## 旧 Demo 阶段包与能力对照
 
 [统一 Demo 与第一轮成长](factory-demo-integration-v1.md)是跨能力整合包，主要归属为生产物流，协同其余五条主线；[切片映射](factory-demo-integration-v1.md#capability-slices)连接 B1 / B2 / C / D1 / D2 / E 与原合同。[R1 镜头与代表场景](factory-camera-and-representative-scene-v1.md)是视觉准备切片，实施状态独立维护。设计方向确认、离线核算、样板、正式玩法、自然新档路径和目标平台验收分别判断。
 
