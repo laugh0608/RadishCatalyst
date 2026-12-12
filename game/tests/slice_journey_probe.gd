@@ -2,7 +2,12 @@ extends "res://tests/slice_scene_probe.gd"
 
 ## Three independent Boot processes. No teleporting, injected materials or
 ## explicit simulation steps. Run the modes in order with a fresh batch name.
+const Codec := preload("res://scripts/save/formal_codec.gd")
+const World := preload("res://scripts/world/slice_world.gd")
+const SITE := Vector2i(-11, -7)
+
 var started_ms := 0
+var checked_resume := false
 
 
 func _run() -> void:
@@ -22,6 +27,8 @@ func _run() -> void:
 	print("execution_mode=headless synthetic_input=true skipped_screenshots=true ", mode, " ", test_root)
 	started_ms = Time.get_ticks_msec()
 	await _enter(mode == "prepare")
+	if mode != "prepare":
+		expect(checked_resume, "checked the restored world before production resumed")
 	if world == null or not world.model is Line or not failures.is_empty():
 		quit(1)
 		return
@@ -45,6 +52,44 @@ func _run() -> void:
 	_record("end")
 	print("Journey %s: %d assertions, %d failures" % [mode, checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+
+func _click(button: Button) -> void:
+	if button == boot.continue_button:
+		var records: Array = boot.store.list_worlds()
+		if records.size() != 1:
+			expect(false, "expected one world in the isolated journey")
+			return
+		# Boot handles this signal first. Inspect the new world synchronously,
+		# before the mouse helper yields and the first belt can advance.
+		button.pressed.connect(_check_resume.bind(records.front()), CONNECT_ONE_SHOT)
+	await super._click(button)
+
+
+func _check_resume(meta: Dictionary) -> void:
+	if boot.menu.visible:
+		return  # _enter reports the Boot error.
+	var resumed := boot.get_child(-1) as World
+	if resumed == null or not resumed.model is Line:
+		expect(false, "continued the first-run world")
+		return
+	var main: String = boot.store.path("autosave.json")
+	expect(meta.get("world_id") == boot.store.current_id() and meta.get("sequence") == boot.store.sequence,
+		"resumed the recorded world and sequence")
+	expect(meta.get("sha256") == FileAccess.get_sha256(main), "main save matches metadata")
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(main))
+	if not saved is Dictionary or not saved.get("state") is Dictionary:
+		expect(false, "readable main save")
+		return
+	var snapshot := Codec.snapshot(resumed.model, boot.store.current_id(), boot.store.title, boot.store.sequence)
+	# JSON numbers are floats on read. Compare both states in that form,
+	# including in-flight cargo, active batches and remaining fuel ticks.
+	var restored: Variant = JSON.parse_string(JSON.stringify(snapshot.state, "", true, true))
+	expect(saved.state == restored, "complete production state restored at tick %d" % snapshot.state.statistics_ticks)
+	var actor: Dictionary = snapshot.state.actor
+	expect(resumed.player.position.is_equal_approx(Vector3(actor.x, 0, actor.z)), "saved player position")
+	expect(not resumed.placement.active and not resumed.completion_panel.visible, "no transient UI on continue")
+	checked_resume = true
 
 
 func _prepare() -> void:
@@ -93,14 +138,25 @@ func _build() -> void:
 	if world.journey.stage != Stage.BUILD or boot.store.sequence != 2 or world.model.kits.refinery != 1:
 		expect(false, "expected prebuild checkpoint")
 		return
+	var kits: Dictionary = world.model.kits.duplicate()
+	expect(world.model.powered() and not world.model.linked(), "independent power before building")
 	await _key(KEY_B)
+	expect(world.placement.active, "preview opened after continue")
 	await _key(KEY_ESCAPE)
-	expect(not world.placement.active and world.model.kits.refinery == 1, "cancel")
+	expect(not world.placement.active and world.model.kits == kits, "cancel retains all kits")
 	await _key(KEY_B)
 	await _key(KEY_LEFT)
 	await _key(KEY_ENTER)
+	kits.refinery -= 1
+	expect(world.journey.stage == Stage.INPUT and world.model.kits == kits,
+		"placing consumes only the furnace")
 	await _key(KEY_F)
+	kits.belt -= SITE.x - Line.INLET.x
+	expect(world.journey.stage == Stage.OUTPUT and world.model.kits == kits
+		and world.model.entity_at(Line.OUTLET).is_empty(), "charge only the input span")
 	await _key(KEY_F)
+	kits.belt -= Line.OUTLET.x - SITE.x - 1
+	expect(world.journey.stage == Stage.SHIP and world.model.kits == kits, "charge only the output span")
 	_record("belts connected")
 	if not await _walk(0, -16.5):
 		return
@@ -116,9 +172,14 @@ func _build() -> void:
 func _resume() -> void:
 	expect(world.journey.stage == Stage.DONE and not world.completion_panel.visible, "no repeated task")
 	expect(boot.store.sequence == 4 and world.model.kits.refinery == 0, "sequence and kit")
-	expect(world.model.entity_at(Vector2i(-11, -7)).get("type") == "refinery" and world.model.linked(), "site and power")
+	expect(world.model.entity_at(SITE).get("type") == "refinery" and world.model.linked(), "site and power")
 	var count: int = world.model.shipped()
-	await _until(func(): return world.model.shipped() > count, 22)
+	var plates: int = world.model.core.items.get("metal_plate", 0)
+	var both_delivered := func(): return world.model.shipped() > count and world.model.core.items.get("metal_plate", 0) > plates
+	if not await _until(both_delivered, 22):
+		return
+	expect(world.journey.stage == Stage.DONE and boot.store.sequence == 4 and not world.completion_panel.visible,
+		"both deliveries continue without another completion or save")
 
 
 func _record(label: String) -> void:
