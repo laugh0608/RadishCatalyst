@@ -38,6 +38,15 @@ done
 
 窗口复用场景探针的定向流程，输出至 `assets/art-intake/<日期>-first-run-preview/<批次>/`。检查按钮和 HUD、设备遮挡、无效和有效选址、进出端方向、投产、并网和完成后继续的原图。人工首玩独立记录。首轮结果见 [W50 周志](../../docs/devlogs/2026-W50.md)。
 
+### 核心北侧入料带遮挡
+
+```bash
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
+"$GODOT" --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
+```
+
+从正式 Boot 新建隔离档，启动采集后定点、显式推进到第四块板进入末格。核对铺带范围、相机遮挡、物料交付和近身取板。无窗口只检查状态。窗口另在同一模拟时刻切换核心的不透明对照材质和正式灰盒材质，核对 16 / 21 / 28 格、人物、屋顶、移远、入仓和小窗口的画面及像素。截图在 `assets/art-intake/<日期>-sightlines-preview/<批次>/`。前台失焦的采样无效，不能当作人工试玩。结果见[消隐样板记录](../../docs/devlogs/2026-W50.md#graybox-sightlines)。
+
 ## 隔离试玩
 
 ```bash

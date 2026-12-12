@@ -74,8 +74,11 @@ func _run() -> void:
 	expect(world.player.position.is_equal_approx(Vector3(-10.5, 0, -8.2)), "position restored")
 	await _key(KEY_B)
 	expect(world.placement.active, "preview")
+	var shell: ShaderMaterial = world.sightlines.material
+	expect(shell.get_shader_parameter(&"site").z > 0 and shell.get_shader_parameter(&"lane").z > 0, "preview coverage")
 	await _key(KEY_ESCAPE)
 	expect(not world.placement.active and world.model.kits.refinery == 1, "cancel retains kit")
+	expect(shell.get_shader_parameter(&"site") == Vector4.ZERO and shell.get_shader_parameter(&"lane") == Vector4.ZERO, "cancel clears preview coverage")
 	await _key(KEY_B)
 	await _point(Vector2i(-6, -7))
 	await _shot("05-invalid")
@@ -96,6 +99,9 @@ func _run() -> void:
 	expect(world.journey.stage == Stage.OUTPUT, "input belt")
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.SHIP, "output belt")
+	var offset := Vector2i.ONE * Line.Rules.MIN_CELL
+	for end in [Line.INLET, Line.OUTLET]:
+		expect(world.sightlines.belt_map.get_pixelv(end - offset).r > 0.5, "new belt mapped at %s" % end)
 	world.model.advance(11)
 	await _shot("08-output")
 	world.model.advance(20)

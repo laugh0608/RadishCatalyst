@@ -5,6 +5,7 @@ const Integrated := preload("res://data/factory/integrated_rules.gd")
 const Journey := preload("res://scripts/world/slice_journey.gd")
 const Stage := Journey.Stage
 const Placement := preload("res://scripts/world/slice_placement.gd")
+const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
 
 const PLAYER_SPEED := 4.0
@@ -34,7 +35,7 @@ var last_revision := -1
 var journey: Journey
 var placement: Placement
 var cargo_lights: Array[Dictionary] = []
-var tall_devices: Array[MeshInstance3D] = []
+var sightlines := Sightlines.new()
 var cargo_materials := {}
 var save_button: Button
 var toast_timer := 0.0
@@ -57,7 +58,7 @@ func _ready() -> void:
 	for item in ["iron_ore", "metal_plate", "porous_carrier", "construction_pack"]:
 		var color: Color = {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
 			"porous_carrier": Color("c099ef"), "construction_pack": Color("65f6b4")}[item]
-		cargo_materials[item] = _material(color)
+		cargo_materials[item] = _visible_material(color)
 	_build_environment()
 	_build_ground()
 	_build_player()
@@ -71,6 +72,7 @@ func _ready() -> void:
 	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
 	last_revision = model.revision
 	_update_camera(0.0, true)
+	sightlines.update(player.global_position, placement)
 	_update_hud(0.0)
 
 
@@ -84,14 +86,14 @@ func _process(delta: float) -> void:
 	_update_quest()
 	if placement != null and placement.active:
 		placement.refresh()
-	_update_cargo()
-	_update_camera(delta, false)
-	_update_occlusion()
-	_update_marker()
-	_update_hud(delta)
 	if model.revision != last_revision:
 		last_revision = model.revision
 		_rebuild_devices()
+	_update_cargo()
+	_update_camera(delta, false)
+	sightlines.update(player.global_position, placement)
+	_update_marker()
+	_update_hud(delta)
 
 
 func _notification(what: int) -> void:
@@ -188,7 +190,7 @@ func _build_player() -> void:
 	mesh.height = 1.5
 	body.mesh = mesh
 	body.position = Vector3(0, 0.75, 0)
-	body.material_override = _material(Color(0.75, 0.82, 0.9))
+	body.material_override = _visible_material(Color(0.75, 0.82, 0.9))
 	player.add_child(body)
 	add_child(player)
 
@@ -217,7 +219,7 @@ func _rebuild_devices() -> void:
 		child.queue_free()
 	device_nodes.clear()
 	cargo_lights.clear()
-	tall_devices.clear()
+	sightlines.rebuild(model.entities)
 	for entity in model.entities:
 		var node := Node3D.new()
 		node.name = "%s_%d" % [entity.type, entity.id]
@@ -230,9 +232,10 @@ func _rebuild_devices() -> void:
 		mesh.size = Vector3(width, height, depth)
 		body.mesh = mesh
 		body.position = Vector3(width * 0.5, height * 0.5, depth * 0.5)
-		body.material_override = _material(_type_color(entity.type))
 		if height > 1.0:
-			tall_devices.append(body)
+			sightlines.bind_shell(body, _type_color(entity.type))
+		else:
+			body.material_override = _material(_type_color(entity.type))
 		node.position = Vector3(entity.x, 0.0, entity.z)
 		node.add_child(body)
 		if entity.has("cargo"):
@@ -255,7 +258,7 @@ func _rebuild_devices() -> void:
 			label.modulate = Color(0.9, 0.95, 1.0)
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			label.no_depth_test = true
-			label.position = Vector3(width * 0.5, height + 0.9, depth * 0.5)
+			label.position = _label_anchor(entity.type, shape)
 			node.add_child(label)
 		devices_root.add_child(node)
 		device_nodes[entity.id] = node
@@ -424,6 +427,24 @@ func _material(color: Color, transparent := false) -> StandardMaterial3D:
 	return material
 
 
+func _visible_material(color: Color) -> StandardMaterial3D:
+	# A faded shell still casts a shadow on the belt. Preserve the contrast
+	# of the small items and actor while keeping their directional shading.
+	var material := _material(color)
+	material.disable_receive_shadows = true
+	return material
+
+
+func _label_anchor(type: String, shape: Dictionary) -> Vector3:
+	var center := Vector3(shape.w * 0.5, _type_height(type), shape.d * 0.5)
+	# The north edge of both roofs reveals incoming traffic in the C2 view.
+	if type == Integrated.CORE:
+		return center + Vector3(0, 0.35, 0.8)
+	if type == "assembler":
+		return center + Vector3(0, 0.18, 0.8)
+	return center + Vector3.UP * 0.9
+
+
 func _type_height(type: String) -> float:
 	match type:
 		Integrated.CORE: return 2.8
@@ -434,7 +455,7 @@ func _type_height(type: String) -> float:
 		"cell_generator": return 2.0
 		"power_source": return 1.4
 		"power_junction": return 0.7
-		"belt": return 0.15
+		"belt": return Sightlines.BELT_HEIGHT
 		"splitter", "merger", "admission_gate": return 0.6
 		_: return 1.0
 
@@ -462,13 +483,6 @@ func _type_label(type: String) -> String:
 		"storage": return "北线终端仓"
 		"cell_generator": return "发电机"
 		_: return ""
-
-
-func _update_occlusion() -> void:
-	var waist := player.global_position + Vector3.UP * 0.6
-	for body in tall_devices:
-		var bounds: AABB = body.global_transform * body.get_aabb()
-		body.transparency = 0.62 if bounds.intersects_segment(camera.global_position, waist) != null else 0.0
 
 
 func _update_cargo() -> void:
@@ -542,8 +556,12 @@ func _update_marker() -> void:
 	if not marker.visible:
 		return
 	var shape: Dictionary = model.CATALOG[goal.type]
-	var height := 0.5 if journey.stage == Stage.LINK else _type_height(goal.type) + 1.8
-	marker.position = Vector3(goal.x + shape.w * 0.5, height + sin(elapsed * 3.0) * 0.18, goal.z + shape.d * 0.5)
+	var anchor := _label_anchor(goal.type, shape) + Vector3.UP * 0.9
+	if journey.stage == Stage.LINK:
+		anchor.y = 0.5
+	elif goal.type == "assembler":
+		anchor += Vector3(-1.0, -0.55, 0)
+	marker.position = Vector3(goal.x, sin(elapsed * 3.0) * 0.18, goal.z) + anchor
 
 
 func _update_hud(delta: float) -> void:
