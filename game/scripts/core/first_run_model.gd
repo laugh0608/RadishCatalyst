@@ -1,0 +1,232 @@
+extends "res://scripts/core/integrated_model.gd"
+
+## Fixed starter supply. The new lane uses the normal grid, recipes and kits.
+const SUPPLY := "factory_first_run_v1"
+const MINE := Vector2i(-28, -12)
+const PRIMARY := Vector2i(-24, 4)
+const PRESS := Vector2i(-15, 24)
+const FORK := Vector2i(-26, -7)
+const GENERATOR := Vector2i(-10, -11)
+const TERMINAL := Vector2i(-3, -8)
+const LINK := Vector2i(-17, -10)
+const INLET := Vector2i(-14, -7)
+const OUTLET := Vector2i(-4, -7)
+const DEFAULT_SITE := Vector2i(-10, -7)
+const CELL_COUNT := 5
+const PACKS: int = Expansion.ASSEMBLY_COST.refinery
+const PLATES: int = Expansion.RECIPES.construction_assembly.input.metal_plate * PACKS
+
+
+func _init() -> void:
+	super()
+	supply_id = SUPPLY
+	kits[Energy.GENERATOR] = 1
+	starting_items = Progression.NODES[Progression.ASSEMBLY].cost.duplicate()
+	Items.add(starting_items, "porous_carrier", PACKS * Expansion.RECIPES.construction_assembly.input.porous_carrier)
+	Items.add(starting_items, Energy.CELL, CELL_COUNT)
+
+
+func device_unlocked(type: String) -> bool:
+	# The single preinstalled unit grants neither research nor extra kits.
+	if type == Energy.GENERATOR:
+		return kits[type] == 1 and entity_at(GENERATOR).is_empty()
+	return super.device_unlocked(type)
+
+
+func placement(type: String, cell: Vector2i, player: Variant = null) -> Dictionary:
+	if type == Energy.GENERATOR and cell != GENERATOR:
+		return failure("首程发电机仅可安装在北线机位")
+	return super.placement(type, cell, player)
+
+
+func check_restored_line() -> Dictionary:
+	if completed_by_recipe.size() != recipes.size() or assembly_counts.size() != assembly_costs.size():
+		return failure("首程配方或装配计数不完整")
+	if kits.size() != Integrated.SUPPLY.size() + 1 or not kits.has(Energy.GENERATOR):
+		return failure("首程构件清单不完整")
+	for spec in [[MINE, "collector"], [PRIMARY, "refinery"], [PRESS, "assembler"],
+			[FORK, "splitter"], [GENERATOR, Energy.GENERATOR], [TERMINAL, "storage"]]:
+		var unit := entity_at(spec[0])
+		if unit.get("type") != spec[1] or Vector2i(unit.x, unit.z) != spec[0]:
+			return failure("首程预置设备缺失或移位")
+		if spec[1] in ["collector", "assembler", "refinery"] and not unit.get("enabled") is bool:
+			return failure("首程设备开关无效")
+	if not automatic_power or not researched.has(Progression.ASSEMBLY):
+		return failure("首程供给与电网或研究不符")
+	if entity_at(PRESS).recipe_id != "construction_assembly" or entity_at(PRIMARY).recipe_id != "direct_refining":
+		return failure("首程预置设备配方无效")
+	if (started() and core.outputs.OUT_W0.item != "porous_carrier") or (entity_at(MINE).enabled and not started()):
+		return failure("载体输送或采集状态无效")
+	var generator := entity_at(GENERATOR)
+	if not generator.fuel.is_empty() and (generator.fuel.size() != 1 or not generator.fuel.has(Energy.CELL)
+			or generator.fuel[Energy.CELL] < 1 or generator.fuel[Energy.CELL] > CELL_COUNT):
+		return failure("首程发电机燃料无效")
+	# No cell production, transfers or salvage on this supply. The sealed
+	# magazine and remaining ticks determine the lifetime fuel debit.
+	var activated: int = CELL_COUNT - generator.fuel.get(Energy.CELL, 0)
+	var ticks_spent: int = activated * Integrated.BURN_TICKS - generator.burn_remaining_ticks
+	if ticks_spent < 0 or ticks_spent > statistics.ticks:
+		return failure("发电机余时与已消耗电芯不符")
+	statistics.totals.cells_activated = activated
+	statistics.totals.fuel_released_kj = ticks_spent * STEP * Energy.GENERATOR_KW
+	var extra := second_furnace()
+	var made: int = assembly_counts.refinery
+	if made > 1 or first_expansion_placed != (not extra.is_empty()) or kits.refinery + int(first_expansion_placed) != made:
+		return failure("首程装配记录与精炼炉数量不符")
+	if not extra.is_empty() and (not extra.get("enabled") is bool or extra.recipe_id != "direct_refining"
+			or not on_lane(Vector2i(extra.x, extra.z))):
+		return failure("北线精炼炉状态无效")
+	if not _valid_lane(extra):
+		return failure("北线设备、传送带或并网状态不符")
+	if not material_balance().balanced:
+		return failure("首程原料、在制品与成品不守恒")
+	return success()
+
+
+func _valid_lane(extra: Dictionary) -> bool:
+	var has_input := not entity_at(INLET).is_empty()
+	var has_output := not entity_at(OUTLET).is_empty()
+	if (has_input and extra.is_empty()) or (has_output and not has_input) or (shipped() > 0 and not has_output):
+		return false
+	if linked() and (grid.membership[core.id] != grid.membership[entity_at(GENERATOR).id] or (shipped() == 0 and seconds_left() > 0)):
+		return false
+	var furnaces := 0
+	for e in entities:
+		if e.type == "refinery":
+			furnaces += 1
+	if furnaces != 1 + int(first_expansion_placed):
+		return false
+	for x in range(INLET.x, OUTLET.x + 1):
+		var e := entity_at(Vector2i(x, INLET.y))
+		if not extra.is_empty() and x in [extra.x, extra.x + 1]:
+			continue
+		var needs_belt: bool = not extra.is_empty() and (has_input if x < extra.x else has_output)
+		if needs_belt:
+			if e.get("type") != "belt" or e.dir != DIRS.find(Vector2i.RIGHT):
+				return false
+		elif not e.is_empty():
+			return false
+	return true
+
+
+func second_furnace() -> Dictionary:
+	for e in entities:
+		if e.type == "refinery" and Vector2i(e.x, e.z) != PRIMARY:
+			return e
+	return {}
+
+
+func started() -> bool:
+	return core.outputs.OUT_W0.enabled
+
+
+func start_feed() -> Dictionary:
+	if started():
+		return failure("载体输送已启动")
+	return configure_output(core.id, "OUT_W0", "porous_carrier", true)
+
+
+func collect_plates() -> Dictionary:
+	if not started() or not near_entity(core):
+		return failure("请靠近已启动的基地核心")
+	if bag.get("metal_plate", 0) > 0 or packs_in_progress():
+		return failure("本次装配已领料")
+	if core.items.get("metal_plate", 0) < PLATES or Items.count(bag) + PLATES > 200:
+		return failure("需要 %d 块金属板和足够的背包空间" % PLATES)
+	Items.add(core.items, "metal_plate", -PLATES)
+	Items.add(bag, "metal_plate", PLATES)
+	revision += 1
+	return success()
+
+
+func packs_in_progress() -> bool:
+	var press := entity_at(PRESS)
+	return press.input.has("metal_plate") or press.processing or completed_by_recipe.construction_assembly > 0
+
+
+func build_kit() -> Dictionary:
+	if assembly_counts.refinery > 0:
+		return failure("第二台精炼炉已装配")
+	return assemble("refinery")
+
+
+func linked() -> bool:
+	return entity_at(LINK).get("type") == "power_junction"
+
+
+func shipped() -> int:
+	return entity_at(TERMINAL).items.get("metal_plate", 0)
+
+
+func seconds_left() -> float:
+	var generator := entity_at(GENERATOR)
+	return (generator.burn_remaining_ticks + generator.fuel.get(Energy.CELL, 0) * Integrated.BURN_TICKS) * STEP
+
+
+func bridge_grid() -> Dictionary:
+	if linked() or (shipped() == 0 and seconds_left() > 0):
+		return failure("北线首板入仓或燃料耗尽后才能并网")
+	if Vector2(actor.x, actor.z).distance_to(Vector2(LINK) + Vector2(0.5, 0.5)) > 2.5:
+		return failure("请靠近联络点")
+	return place("power_junction", LINK, 0, actor)
+
+
+func powered() -> bool:
+	return linked() or (entity_at(GENERATOR).enabled and seconds_left() > 0)
+
+
+static func on_lane(cell: Vector2i) -> bool:
+	return cell.y == INLET.y and cell.x > INLET.x and cell.x + 2 <= OUTLET.x
+
+
+func site_status(cell: Vector2i) -> Dictionary:
+	if not second_furnace().is_empty():
+		return failure("北线精炼炉已建成")
+	var status := placement("refinery", cell, actor)
+	if not status.ok:
+		return status
+	if not on_lane(cell):
+		return failure("对准北线东西向矿带，两端各留一格接带")
+	if not powered():
+		return failure("北线无电，请启动发电机或恢复并网")
+	var target := {"type": "refinery", "x": cell.x, "z": cell.y}
+	if not Grid.reachability(entity_at(GENERATOR), target, discovery.passages, map_id).ok:
+		return failure("超出北线供电范围，请移近发电机")
+	if not near_entity(entity_at(GENERATOR)) and not near_entity(target):
+		return failure("请靠近发电机或预选炉位再施工")
+	if kits.belt < OUTLET.x - INLET.x - 1:
+		return failure("传送带不足，无法接入两端")
+	for x in range(INLET.x, OUTLET.x + 1):
+		if not entity_at(Vector2i(x, INLET.y)).is_empty():
+			return failure("北线接带通道被占用")
+	return success()
+
+
+func build_furnace(cell: Vector2i) -> Dictionary:
+	var status := site_status(cell)
+	if not status.ok:
+		return status
+	return place("refinery", cell, 0, actor)
+
+
+func next_belt(furnace: Dictionary) -> Array[Vector2i]:
+	var path: Array[Vector2i] = []
+	if furnace.is_empty():
+		return path
+	if entity_at(INLET).is_empty():
+		for x in range(INLET.x, furnace.x):
+			path.append(Vector2i(x, INLET.y))
+	elif entity_at(OUTLET).is_empty():
+		for x in range(furnace.x + 2, OUTLET.x + 1):
+			path.append(Vector2i(x, OUTLET.y))
+	return path
+
+
+func connect_furnace() -> Dictionary:
+	var furnace := second_furnace()
+	if furnace.is_empty() or not near_entity(furnace):
+		return failure("请靠近北线精炼炉")
+	var path := next_belt(furnace)
+	if path.is_empty():
+		return failure("两侧传送带已接通")
+	return place_path(path, DIRS.find(Vector2i.RIGHT))

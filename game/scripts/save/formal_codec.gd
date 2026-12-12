@@ -1,6 +1,7 @@
 extends RefCounted
 
 const IntegratedModel := preload("res://scripts/core/integrated_model.gd")
+const FirstRun := preload("res://scripts/core/first_run_model.gd")
 const Items := preload("res://scripts/core/items.gd")
 const Integrated := preload("res://data/factory/integrated_rules.gd")
 const Progression := preload("res://data/factory/integrated_progression.gd")
@@ -37,7 +38,7 @@ static func snapshot(model: RefCounted, id: String, title: String, sequence: int
 		"saved_at": Time.get_datetime_string_from_system(true),
 		"ruleset_id": Integrated.RULESET_ID,
 		"map_id": Integrated.MAP_ID,
-		"supply_id": Integrated.SUPPLY_ID,
+		"supply_id": model.supply_id,
 		"state": {
 			"time": model.time,
 			"remainder": model.remainder,
@@ -70,7 +71,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 		return failure("存档必须是对象。")
 	if value.get("world_kind") != KIND or value.get("save_schema_version") != VERSION:
 		return failure("不支持的正式存档版本。")
-	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID or value.get("supply_id") != Integrated.SUPPLY_ID:
+	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID or value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.SUPPLY]:
 		return failure("规则身份不匹配。")
 	if not _valid_id(value.get("world_id")) or value.world_id != expected_id:
 		return failure("世界身份无效。")
@@ -81,7 +82,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	var state: Variant = value.get("state")
 	if not state is Dictionary:
 		return failure("存档状态缺失。")
-	var model := IntegratedModel.new()
+	var model: IntegratedModel = FirstRun.new() if value.supply_id == FirstRun.SUPPLY else IntegratedModel.new()
 	var loaded := _load_state(model, state)
 	if not loaded.ok:
 		return loaded
@@ -228,6 +229,8 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	model._refresh_automatic_power()
 	if model.blocked_for_actor(model.actor.x, model.actor.z):
 		return failure("人物位于阻挡中。")
+	if model is FirstRun:
+		return model.check_restored_line()
 	return success()
 
 

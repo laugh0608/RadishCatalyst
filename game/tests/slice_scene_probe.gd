@@ -1,10 +1,15 @@
 extends SceneTree
 
 const BootScene := preload("res://scenes/boot/Boot.tscn")
-
+const Stage := preload("res://scripts/world/slice_journey.gd").Stage
+const Line := preload("res://scripts/core/first_run_model.gd")
+const Paths := preload("res://tests/probe_paths.gd")
 var failures: Array[String] = []
 var checks := 0
 var test_root := ""
+var shots := ""
+var boot
+var world
 
 
 func _init() -> void:
@@ -19,77 +24,206 @@ func expect(condition: bool, label: String) -> void:
 
 
 func _run() -> void:
-	test_root = "user://slice-scene-probe/%d" % Time.get_unix_time_from_system()
-	var boot = BootScene.instantiate()
-	boot.save_root = test_root
-	root.add_child(boot)
-	await process_frame
-	expect(boot.menu != null, "boot menu built")
-	expect(boot.continue_button.disabled, "continue disabled on empty save")
-	boot._new_game()
-	await process_frame
-	await process_frame
-	var world = _find_world(boot)
-	expect(world != null, "world created")
+	test_root = Paths.batch("slice_scene")
+	print("Probe saves: ", test_root)
+	create_timer(50).timeout.connect(func():
+		push_error("Scene probe timed out")
+		quit(2)
+	)
+	await _enter(true)
 	if world == null:
-		_finish()
+		quit(1)
 		return
-	expect(world.model != null, "world model")
-	expect(world.player != null, "world player")
-	expect(world.hud != null, "world hud")
-	expect(world.device_nodes.size() == world.model.entities.size(), "device nodes match entities")
-	expect(world.quest_step == 0, "fresh quest starts at core")
-	world._interact()
-	expect(world.quest_step == 1, "core interaction advances quest")
-	world.player.position = Vector3(-29.0, 0.0, -11.0)
-	world.model.actor.x = -29.0
-	world.model.actor.z = -11.0
-	world._interact()
-	expect(world.quest_step == 2, "collector interaction advances quest")
-	expect(bool(world.model.entity_at(Vector2i(-28, -12)).get("enabled", false)), "collector enabled")
-	world.model.advance(180.0, 4000)
-	world._update_quest()
-	expect(world.quest_step >= 4, "production advances quest")
-	world.player.position = Vector3(-8.0, 0.0, 20.0)
-	world.model.actor.x = -8.0
-	world.model.actor.z = 20.0
-	world._interact()
-	expect(world.quest_step == 5, "core completion")
-	expect(world.completion_panel.visible, "completion panel visible")
+	expect(world.model != null and world.player != null and world.hud != null, "model, player and hud")
+	expect(world.device_nodes.size() == world.model.entities.size(), "node count")
+	expect(world.journey.stage == Stage.FEED, "initial core objective")
+	await _shot("01-core")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.MINE, "feed opened")
+	await _move(-29, -11)
+	await _shot("02-mine")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.PLATES, "mine enabled")
+	expect(world.model.entity_at(Line.MINE).enabled, "collector state")
+	world.model.advance(105)
+	await _move(-23, 3)
+	await _shot("03-iron")
+	await _move(-10, 21)
+	expect(world.model.core.items.get("metal_plate", 0) >= 4, "four plates available")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.CARRY, "withdraw exactly four")
+	await _move(-14, 23)
+	await _shot("04-press")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.PROCESS, "assembly started")
+	world.model.advance(25)
+	await _move(-10, 21)
+	expect(world.journey.stage == Stage.ASSEMBLE, "packs delivered")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.START and world.model.kits.refinery == 1, "kit paid")
+	await _move(-10.5, -8.2)
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.BUILD, "generator enabled")
+	await _key(KEY_F5)
+	expect(boot.store.sequence == 2, "saved before expansion")
+	await _enter(false)
+	if world == null:
+		quit(1)
+		return
+	expect(world.journey.stage == Stage.BUILD and world.model.kits.refinery == 1, "continue before expansion")
+	expect(world.player.position.is_equal_approx(Vector3(-10.5, 0, -8.2)), "position restored")
+	await _key(KEY_B)
+	expect(world.placement.active, "preview")
+	await _key(KEY_ESCAPE)
+	expect(not world.placement.active and world.model.kits.refinery == 1, "cancel retains kit")
+	await _key(KEY_B)
+	await _point(Vector2i(-6, -7))
+	await _shot("05-invalid")
+	await _point(Vector2i(-6, -7), true)
+	expect(world.model.kits.refinery == 1 and not world.model.first_expansion_placed, "invalid click")
+	await _point(Line.DEFAULT_SITE)
+	await _key(KEY_LEFT)
+	expect(world.placement.cell == Vector2i(-11, -7), "keyboard adjustment")
+	await _shot("06-preview")
+	await _point(Vector2i(-11, -7), true)
+	expect(world.journey.stage == Stage.INPUT and world.model.first_expansion_placed, "mouse placement: %s / %s" % [world.placement.cell, world.toast_label.text])
+	if not world.model.first_expansion_placed:
+		quit(1)
+		return
+	expect(world.model.kits.refinery == 0, "placed once")
+	await _shot("07-install")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.OUTPUT, "input belt")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.SHIP, "output belt")
+	world.model.advance(11)
+	await _shot("08-output")
+	world.model.advance(20)
+	await _move(-16.5, -8.2)
+	expect(world.journey.stage == Stage.LINK and world.model.shipped() > 0, "independent shipment")
+	await _shot("09-link")
+	await _key(KEY_F)
+	expect(world.journey.stage == Stage.DONE, "completion")
+	expect(world.completion_panel.visible and boot.store.sequence == 3, "completion panel and autosave")
+	await _shot("10-done")
+	await _click(world.save_button)
+	expect(not world.completion_panel.visible and boot.store.sequence == 4, "save and continue")
+	var count: int = world.model.shipped()
+	await _enter(false)
+	if world == null:
+		quit(1)
+		return
+	expect(world.journey.stage == Stage.DONE and not world.completion_panel.visible, "no repeated objective")
+	expect(world.model.linked() and world.model.kits.refinery == 0, "no second charge")
+	expect(world.model.entity_at(Vector2i(-11, -7)).get("type") == "refinery", "installed device restored")
+	world.model.advance(20)
+	expect(world.model.shipped() > count and world.model.material_balance().balanced, "north line still operating")
+	await _shot("11-continue")
+	await _move(-11, -10)
+	await _key(KEY_F)
+	expect(not world.model.entity_at(Line.GENERATOR).enabled and world.target_label.text.contains("由核心供电"), "switched to core")
+	expect(world.prompt_label.text.contains("启动发电"), "idle generator can restart")
+	await _key(KEY_F)
+	expect(world.target_label.text.contains("可关闭发电机"), "active generator can conserve fuel")
+	world.model.advance(310, 6400)
 	await process_frame
-	_finish()
-
-
-func _find_world(node: Node) -> Node:
-	for child in node.get_children():
-		if child.get_script() == preload("res://scripts/world/slice_world.gd"):
-			return child
-		var found := _find_world(child)
-		if found != null:
-			return found
-	return null
-
-
-func _finish() -> void:
+	await process_frame
+	expect(world.model.seconds_left() == 0 and world.target_label.text.contains("由核心供电"), "empty generator on core power")
+	expect(world.prompt_label.text.contains("电芯耗尽"), "no switch for depleted cells")
+	await _shot("12-depleted")
 	print("Slice scene probe: %d assertions, %d failures" % [checks, failures.size()])
-	for failure in failures:
-		push_error(failure)
-	_remove_dir(test_root)
 	quit(0 if failures.is_empty() else 1)
 
 
-func _remove_dir(path: String) -> void:
-	var dir := DirAccess.open(path)
-	if dir == null:
+func _enter(fresh: bool) -> void:
+	if boot != null:
+		boot.free()
+		await process_frame
+	boot = BootScene.instantiate()
+	boot.save_root = test_root
+	root.add_child(boot)
+	await process_frame
+	await process_frame
+	expect(boot.menu != null and boot.continue_button.disabled == fresh, "menu enabled state")
+	if fresh:
+		await _shot("00-menu")
+	for button in boot.menu.find_children("*", "Button", true, false):
+		if button.text == ("新游戏" if fresh else "继续"):
+			await _click(button)
+	await process_frame
+	world = null if boot.menu.visible else boot.get_child(-1)
+	expect(world != null, "Boot entered world: " + boot.status_label.text)
+
+
+func _move(x: float, z: float) -> void:
+	expect(not world.model.blocked_for_actor(x, z), "test position")
+	world.player.position = Vector3(x, 0, z)
+	await process_frame
+	await process_frame
+
+
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = down
+		root.push_input(event, true)
+		await process_frame
+
+
+func _point(cell: Vector2i, confirm := false) -> void:
+	var pos: Vector2 = world.camera.unproject_position(Vector3(cell.x + 1, 0, cell.y + 1.5))
+	if confirm:
+		await _mouse(pos)
+	else:
+		var motion := InputEventMouseMotion.new()
+		motion.position = pos
+		root.push_input(motion, true)
+		await process_frame
+
+
+func _click(button: Button) -> void:
+	if not shots.is_empty():
+		await RenderingServer.frame_post_draw
+		if not root.has_focus():
+			push_error("Window lost focus before click")
+			quit(2)
+			return
+	var activations := [0]
+	var observe := func(): activations[0] += 1
+	button.pressed.connect(observe)
+	await _mouse(button.get_global_transform_with_canvas() * (button.size * 0.5))
+	button.pressed.disconnect(observe)
+	expect(activations[0] == 1, "single click activation: " + button.text)
+
+
+func _mouse(pos: Vector2) -> void:
+	# A single gesture must not interleave with a physical pointer move.
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	motion.window_id = root.get_window_id()
+	root.push_input(motion, true)
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.window_id = root.get_window_id()
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		event.position = pos
+		event.pressed = down
+		root.push_input(event, true)
+	await process_frame
+	await process_frame
+
+
+func _shot(id: String) -> void:
+	if shots.is_empty():
 		return
-	dir.list_dir_begin()
-	var name := dir.get_next()
-	while not name.is_empty():
-		var child := path.path_join(name)
-		if dir.current_is_dir():
-			_remove_dir(child)
-		else:
-			DirAccess.remove_absolute(child)
-		name = dir.get_next()
-	dir.list_dir_end()
-	DirAccess.remove_absolute(path)
+	await create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+	if not root.has_focus():
+		push_error("Window lost focus")
+		quit(2)
+		return
+	var image := root.get_texture().get_image()
+	expect(image.save_png(shots.path_join(id + ".png")) == OK, "screenshot " + id)

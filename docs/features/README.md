@@ -1,8 +1,8 @@
 # Feature Development Docs
 
-更新时间：2026-11-01
+更新时间：2026-12-12
 
-2026-12-02 口径：正式项目已从 Demo 层重置，当前入口见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。本页保留旧 Demo 的能力地图，作为内核吸收与历史证据，不再定义正式项目的实施顺位。
+2026-12-02 口径：正式项目已从 Demo 层重置，当前入口见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。正式项目的[灰盒首程](factory-first-journey-guidance-v1.md#正式项目灰盒首程)归属生产物流，协同能源、设备交互与存档。下方保留旧 Demo 的能力地图，作为内核吸收与历史证据。
 
 ## 用途与层级
 

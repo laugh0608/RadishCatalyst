@@ -1,19 +1,19 @@
 extends Node3D
 
-const SliceSetup := preload("res://scripts/world/slice_setup.gd")
-const Store := preload("res://scripts/save/store.gd")
 const Integrated := preload("res://data/factory/integrated_rules.gd")
+
+const Journey := preload("res://scripts/world/slice_journey.gd")
+const Stage := Journey.Stage
+const Placement := preload("res://scripts/world/slice_placement.gd")
+const Line := preload("res://scripts/core/first_run_model.gd")
 
 const PLAYER_SPEED := 4.0
 const INTERACT_RANGE := 2.0
-const PROMPT_RANGE := 2.6
 const MAP_MIN := -31.0
 const MAP_MAX := 31.0
 
 var model: RefCounted
 var store: RefCounted
-var fresh := false
-var world_title := "灰盒首程"
 
 var player: Node3D
 var camera: Camera3D
@@ -31,8 +31,12 @@ var completion_label: Label
 var camera_distance := 21.0
 var device_nodes := {}
 var last_revision := -1
-var quest_step := 0
-var completed := false
+var journey: Journey
+var placement: Placement
+var cargo_lights: Array[Dictionary] = []
+var tall_devices: Array[MeshInstance3D] = []
+var cargo_materials := {}
+var save_button: Button
 var toast_timer := 0.0
 var elapsed := 0.0
 var font: SystemFont
@@ -42,14 +46,18 @@ func _ready() -> void:
 	font = SystemFont.new()
 	font.font_names = PackedStringArray(["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "sans-serif"])
 	if model == null:
-		var built := SliceSetup.build()
-		if not built.ok:
-			push_error("Slice setup failed: " + str(built.get("reason", "")))
-			return
-		model = built.model
-		var save := Store.new()
-		save.create(model, world_title)
-		store = save
+		push_error("灰盒世界需要由 Boot 提供模型与存档。")
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
+	journey = Journey.new(model)
+	if journey.expanded:
+		placement = Placement.new(model, font)
+		add_child(placement)
+	for item in ["iron_ore", "metal_plate", "porous_carrier", "construction_pack"]:
+		var color: Color = {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
+			"porous_carrier": Color("c099ef"), "construction_pack": Color("65f6b4")}[item]
+		cargo_materials[item] = _material(color)
 	_build_environment()
 	_build_ground()
 	_build_player()
@@ -60,7 +68,6 @@ func _ready() -> void:
 	_rebuild_devices()
 	_build_marker()
 	_build_hud()
-	_derive_quest()
 	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
 	last_revision = model.revision
 	_update_camera(0.0, true)
@@ -71,10 +78,15 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	if model == null:
 		return
-	_handle_movement(delta)
+	if not completion_panel.visible:
+		_handle_movement(delta)
 	model.advance(minf(delta, 0.1))
 	_update_quest()
+	if placement != null and placement.active:
+		placement.refresh()
+	_update_cargo()
 	_update_camera(delta, false)
+	_update_occlusion()
 	_update_marker()
 	_update_hud(delta)
 	if model.revision != last_revision:
@@ -82,17 +94,60 @@ func _process(delta: float) -> void:
 		_rebuild_devices()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and placement != null:
+		placement.cancel()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_F5:
+			_save()
+			return
+		if completion_panel.visible:
+			if event.physical_keycode == KEY_ESCAPE:
+				completion_panel.visible = false
+			return
+		if placement != null and placement.active:
+			match event.physical_keycode:
+				KEY_ESCAPE, KEY_B:
+					placement.cancel()
+				KEY_LEFT, KEY_RIGHT:
+					placement.cell.x = clampi(placement.cell.x + (1 if event.physical_keycode == KEY_RIGHT else -1), Line.INLET.x, Line.OUTLET.x)
+					placement.refresh()
+				KEY_ENTER, KEY_F: _confirm_build()
+			return
+		match event.physical_keycode:
+			KEY_F: _interact()
+			KEY_B:
+				if journey.stage == Stage.BUILD:
+					toast_label.visible = false
+					placement.begin()
+				else:
+					_toast(journey.objective())
+	elif event is InputEventMouseMotion and placement != null and placement.active:
+		placement.point_at(camera, event.position)
+	elif event is InputEventMouseButton and event.pressed and not completion_panel.visible:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera_distance = clampf(camera_distance - 1.0, 16.0, 28.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_distance = clampf(camera_distance + 1.0, 16.0, 28.0)
-	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_F:
-			_interact()
-		elif event.physical_keycode == KEY_F5:
-			_save()
+		elif placement != null and placement.active:
+			if event.button_index == MOUSE_BUTTON_RIGHT:
+				placement.cancel()
+			elif event.button_index == MOUSE_BUTTON_LEFT:
+				placement.point_at(camera, event.position)
+				_confirm_build()
+
+
+func _confirm_build() -> void:
+	var result: Dictionary = model.build_furnace(placement.cell)
+	if not result.ok:
+		# The live placement hint already shows the current rejection reason.
+		placement.refresh()
+		return
+	placement.cancel()
+	_update_quest()
 
 
 func _build_environment() -> void:
@@ -149,10 +204,10 @@ func _build_marker() -> void:
 	marker = MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.28
-	mesh.bottom_radius = 0.28
-	mesh.height = 3.0
+	mesh.height = 0.65
+	mesh.bottom_radius = 0.0
 	marker.mesh = mesh
-	marker.material_override = _material(Color(1.0, 0.72, 0.2, 0.45), true)
+	marker.material_override = _material(Color(1.0, 0.72, 0.2, 0.68), true)
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(marker)
 
@@ -161,6 +216,8 @@ func _rebuild_devices() -> void:
 	for child in devices_root.get_children():
 		child.queue_free()
 	device_nodes.clear()
+	cargo_lights.clear()
+	tall_devices.clear()
 	for entity in model.entities:
 		var node := Node3D.new()
 		node.name = "%s_%d" % [entity.type, entity.id]
@@ -174,9 +231,21 @@ func _rebuild_devices() -> void:
 		body.mesh = mesh
 		body.position = Vector3(width * 0.5, height * 0.5, depth * 0.5)
 		body.material_override = _material(_type_color(entity.type))
+		if height > 1.0:
+			tall_devices.append(body)
 		node.position = Vector3(entity.x, 0.0, entity.z)
 		node.add_child(body)
+		if entity.has("cargo"):
+			var light := MeshInstance3D.new()
+			var cargo_mesh := BoxMesh.new()
+			cargo_mesh.size = Vector3(0.42, 0.18, 0.42)
+			light.mesh = cargo_mesh
+			light.visible = false
+			node.add_child(light)
+			cargo_lights.append({"light": light, "entity": entity})
 		var label_text := _type_label(entity.type)
+		if entity.type == "refinery" and entity.x != Line.PRIMARY.x:
+			label_text = "北线精炼炉"
 		if not label_text.is_empty():
 			var label := Label3D.new()
 			label.text = label_text
@@ -211,6 +280,7 @@ func _build_hud() -> void:
 
 	target_label = Label.new()
 	_style_label(target_label, 24)
+	target_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var target_panel := _panel()
 	target_panel.add_child(target_label)
@@ -219,7 +289,7 @@ func _build_hud() -> void:
 	target_panel.offset_left = -380
 	target_panel.offset_right = 380
 	target_panel.offset_top = 20
-	target_panel.offset_bottom = 92
+	target_panel.offset_bottom = 122
 	hud.add_child(target_panel)
 
 	inventory_label = Label.new()
@@ -230,7 +300,7 @@ func _build_hud() -> void:
 	inventory_panel.offset_left = 24
 	inventory_panel.offset_top = 24
 	inventory_panel.offset_right = 300
-	inventory_panel.offset_bottom = 210
+	inventory_panel.offset_bottom = 265
 	hud.add_child(inventory_panel)
 
 	power_label = Label.new()
@@ -243,7 +313,7 @@ func _build_hud() -> void:
 	power_panel.offset_left = -320
 	power_panel.offset_right = -24
 	power_panel.offset_top = 24
-	power_panel.offset_bottom = 140
+	power_panel.offset_bottom = 222
 	hud.add_child(power_panel)
 
 	prompt_label = Label.new()
@@ -275,13 +345,13 @@ func _build_hud() -> void:
 
 	var hint := Label.new()
 	_style_label(hint, 16)
-	hint.text = "WASD 移动 · 滚轮缩放 · F 交互 · F5 保存"
+	hint.text = "WASD 移动 · 滚轮缩放 · F 交互 · B 建造 · F5 保存"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.anchor_left = 1.0
 	hint.anchor_right = 1.0
 	hint.anchor_top = 1.0
 	hint.anchor_bottom = 1.0
-	hint.offset_left = -360
+	hint.offset_left = -470
 	hint.offset_right = -24
 	hint.offset_top = -42
 	hint.offset_bottom = -14
@@ -305,13 +375,13 @@ func _build_hud() -> void:
 	completion_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	completion_label.text = "首程完成"
 	box.add_child(completion_label)
-	var save_button := Button.new()
+	save_button = Button.new()
 	save_button.text = "保存并继续"
 	save_button.add_theme_font_override("font", font)
 	save_button.add_theme_font_size_override("font_size", 20)
 	save_button.pressed.connect(func() -> void:
-		_save()
-		completion_panel.visible = false
+		if _save():
+			completion_panel.visible = false
 	)
 	box.add_child(save_button)
 	completion_panel.add_child(box)
@@ -359,6 +429,7 @@ func _type_height(type: String) -> float:
 		Integrated.CORE: return 2.8
 		"collector": return 1.6
 		"refinery": return 2.4
+		"assembler": return 1.9
 		"storage": return 1.8
 		"cell_generator": return 2.0
 		"power_source": return 1.4
@@ -373,6 +444,7 @@ func _type_color(type: String) -> Color:
 		Integrated.CORE: return Color(0.32, 0.42, 0.58)
 		"collector": return Color(0.22, 0.55, 0.38)
 		"refinery": return Color(0.62, 0.38, 0.18)
+		"assembler": return Color(0.35, 0.3, 0.62)
 		"storage": return Color(0.3, 0.32, 0.36)
 		"cell_generator": return Color(0.6, 0.3, 0.25)
 		"power_source": return Color(0.35, 0.7, 0.45)
@@ -386,62 +458,43 @@ func _type_label(type: String) -> String:
 		Integrated.CORE: return "基地核心"
 		"collector": return "铁采集器"
 		"refinery": return "精炼炉"
-		"storage": return "终端仓"
+		"assembler": return "组装机"
+		"storage": return "北线终端仓"
 		"cell_generator": return "发电机"
 		_: return ""
 
 
-func _derive_quest() -> void:
-	if fresh:
-		quest_step = 0
-		return
-	if int(model.core.items.get("metal_plate", 0)) > 0:
-		quest_step = 4
-	elif int(model.completed_by_recipe.get("direct_refining", 0)) > 0:
-		quest_step = 3
-	elif _collector_enabled():
-		quest_step = 2
-	else:
-		quest_step = 1
+func _update_occlusion() -> void:
+	var waist := player.global_position + Vector3.UP * 0.6
+	for body in tall_devices:
+		var bounds: AABB = body.global_transform * body.get_aabb()
+		body.transparency = 0.62 if bounds.intersects_segment(camera.global_position, waist) != null else 0.0
 
 
-func _collector_enabled() -> bool:
-	var collector := _find_entity("collector")
-	return not collector.is_empty() and bool(collector.get("enabled", false))
-
-
-func _quest_text() -> String:
-	match quest_step:
-		0: return "目标 1/5：走到基地核心，按 F 查看库存"
-		1: return "目标 2/5：走到矿点采集器，按 F 启用采集"
-		2: return "目标 3/5：等待精炼炉产出第一批金属板"
-		3: return "目标 4/5：等待金属板经传送带进入核心"
-		4: return "目标 5/5：回到基地核心，按 F 完成首程"
-		_: return "首程完成：可继续观察产线，F5 保存"
-
-
-func _target_type() -> String:
-	match quest_step:
-		0, 3, 4: return Integrated.CORE
-		1: return "collector"
-		2: return "refinery"
-		_: return ""
-
-
-func _find_entity(type: String) -> Dictionary:
-	for entity in model.entities:
-		if entity.type == type:
-			return entity
-	return {}
+func _update_cargo() -> void:
+	for pair in cargo_lights:
+		var e: Dictionary = pair.entity
+		var light: MeshInstance3D = pair.light
+		light.visible = cargo_materials.has(e.cargo)
+		if not light.visible:
+			continue
+		light.material_override = cargo_materials[e.cargo]
+		var side: Vector2i = e.entry if e.progress < 0.5 else model.DIRS[e.dir]
+		var offset := Vector2(side) * absf(e.progress - 0.5)
+		light.position = Vector3(0.5 + offset.x, 0.25, 0.5 + offset.y)
 
 
 func _update_quest() -> void:
-	if quest_step == 2 and int(model.completed_by_recipe.get("direct_refining", 0)) >= 1:
-		quest_step = 3
-		_toast("精炼炉已产出第一批金属板。")
-	if quest_step == 3 and int(model.core.items.get("metal_plate", 0)) >= 1:
-		quest_step = 4
-		_toast("金属板已进入核心。回到核心完成首程。")
+	var previous := journey.stage
+	journey.refresh()
+	if previous == journey.stage:
+		return
+	toast_label.visible = false
+	if placement != null and journey.stage != Stage.BUILD:
+		placement.cancel()
+	if journey.stage == Stage.DONE:
+		completion_panel.visible = true
+		_save()
 
 
 func _handle_movement(delta: float) -> void:
@@ -484,39 +537,51 @@ func _update_camera(delta: float, snap: bool) -> void:
 
 
 func _update_marker() -> void:
-	if completed or quest_step > 4:
-		marker.visible = false
+	var goal := journey.target()
+	marker.visible = not goal.is_empty() and not (placement != null and placement.active)
+	if not marker.visible:
 		return
-	var target := _find_entity(_target_type())
-	if target.is_empty():
-		marker.visible = false
-		return
-	var shape: Dictionary = model.CATALOG[target.type]
-	marker.visible = true
-	marker.position = Vector3(
-		target.x + int(shape.w) * 0.5,
-		3.4 + sin(elapsed * 2.0) * 0.25,
-		target.z + int(shape.d) * 0.5
-	)
+	var shape: Dictionary = model.CATALOG[goal.type]
+	var height := 0.5 if journey.stage == Stage.LINK else _type_height(goal.type) + 1.8
+	marker.position = Vector3(goal.x + shape.w * 0.5, height + sin(elapsed * 3.0) * 0.18, goal.z + shape.d * 0.5)
 
 
 func _update_hud(delta: float) -> void:
-	target_label.text = _quest_text()
-	inventory_label.text = "核心库存\n金属板 %d\n多孔载体 %d\n晶体 %d\n催化剂 %d" % [
-		int(model.core.items.get("metal_plate", 0)),
-		int(model.core.items.get("porous_carrier", 0)),
-		int(model.core.items.get("crystal", 0)),
-		int(model.core.items.get("catalyst", 0)),
-	]
+	var building := placement != null and placement.active
+	target_label.text = journey.objective()
+	var direction := journey.direction()
+	if not direction.is_empty():
+		target_label.text += "\n" + direction
+	inventory_label.text = "核心库存\n金属板  %d" % model.core.items.get("metal_plate", 0)
 	var state: Dictionary = model.power_state()
-	power_label.text = "核心供电 %.0f kW\n请求 %.0f kW · 可用 %.0f kW\n缺口 %.0f kW" % [
-		Integrated.BASE_KW,
-		float(state.get("request_kw", 0.0)),
-		float(state.get("available_kw", 0.0)),
-		float(state.get("deficit_kw", 0.0)),
-	]
-	var near := _nearest_entity(PROMPT_RANGE)
-	prompt_label.text = _prompt_text(near)
+	power_label.text = "电网  ·  kW\n负载 %.0f   可用 %.0f\n余量 %.0f   缺口 %.0f" % [
+		state.request_kw, state.available_kw, state.available_kw - state.supplied_kw, state.deficit_kw]
+	if journey.expanded:
+		inventory_label.text += "\n构件包  %d\n背包板材  %d" % [
+			model.core.items.get("construction_pack", 0), model.bag.get("metal_plate", 0)]
+		if journey.stage <= Stage.PROCESS:
+			var press: Dictionary = model.entity_at(Line.PRESS)
+			inventory_label.text += "\n组装机载体  %d\n主炉已产板  %d" % [
+				press.input.get("porous_carrier", 0), model.completed_by_recipe.direct_refining]
+			if journey.stage == Stage.PROCESS and press.processing:
+				inventory_label.text += "\n组装剩余  %d 秒" % ceili(model.recipes[press.recipe_id].seconds - press.progress)
+			elif journey.stage == Stage.PLATES:
+				var primary: Dictionary = model.entity_at(Line.PRIMARY)
+				inventory_label.text += "\n精炼余 %d 秒" % ceili(model.recipes[primary.recipe_id].seconds - primary.progress) if primary.processing else "\n主炉等待铁矿"
+		else:
+			inventory_label.text += "\n待建炉  %d\n北仓板材  %d" % [model.kits.refinery, model.shipped()]
+		var gen: Dictionary = model.entity_at(Line.GENERATOR)
+		power_label.text += "\n北线  ·  %s\n发电 %.0f   余 %d 秒" % [
+			"已并网" if model.linked() else "独立", state.sources[gen.id], ceili(model.seconds_left())]
+		if not journey.furnace.is_empty():
+			power_label.text += "\n新炉  " + model.feedback(journey.furnace).label
+	if building:
+		target_label.text = "4/5   北线选址   ·   移动鼠标或按 ← →\n" + placement.hint()
+		prompt_label.text = "左键 / Enter 放置    ·    右键 / Esc 取消"
+	elif not journey.action().is_empty() and journey.in_range():
+		prompt_label.text = journey.action()
+	else:
+		prompt_label.text = _prompt_text(_nearest_entity(INTERACT_RANGE))
 	if toast_timer > 0.0:
 		toast_timer -= delta
 		if toast_timer <= 0.0:
@@ -548,64 +613,57 @@ func _distance_to(entity: Dictionary) -> float:
 func _prompt_text(entity: Dictionary) -> String:
 	if entity.is_empty():
 		return ""
-	match entity.type:
-		Integrated.CORE: return "F 查看基地核心"
-		"collector": return "F 启用 / 查看采集器"
-		"refinery": return "F 查看精炼炉"
-		"storage": return "F 查看终端仓"
-		"cell_generator": return "F 查看发电机"
-		_: return "F 查看"
+	if entity.type == "cell_generator" and model.assembly_counts.refinery > 0:
+		if model.seconds_left() <= 0:
+			return "F  查看发电机（电芯耗尽）"
+		return "F  停止发电" if entity.enabled else "F  启动发电"
+	return "F  查看" + _type_label(entity.type)
 
 
 func _interact() -> void:
+	if not journey.action().is_empty() and journey.in_range():
+		var result := journey.interact()
+		if result.ok:
+			_update_quest()
+		else:
+			_toast(result.reason)
+		return
 	var entity := _nearest_entity(INTERACT_RANGE)
 	if entity.is_empty():
 		_toast("靠近设备后再按 F。")
 		return
-	if entity.type == Integrated.CORE:
-		if quest_step == 0:
-			quest_step = 1
-			_toast("核心库存已确认。去矿点采集器启用采集。")
-		elif quest_step == 4:
-			_complete()
-		else:
-			_toast("核心库存：金属板 %d" % int(model.core.items.get("metal_plate", 0)))
-	elif entity.type == "collector":
-		if quest_step == 1:
-			if not model.near_entity(entity):
-				_toast("再靠近采集器一点。")
-				return
-			var result: Dictionary = model.set_device_enabled(entity.id, true)
-			if result.ok:
-				quest_step = 2
-				_toast("采集器已启用。等待精炼炉产出。")
+	match entity.type:
+		Integrated.CORE:
+			_toast("核心库存  ·  " + model.Items.describe(model.core.items))
+		"cell_generator":
+			if model.assembly_counts.refinery == 0:
+				_toast("北线独立供电。请先在核心装配精炼炉。")
+			elif model.seconds_left() <= 0:
+				_toast("电芯已用完。" + ("北线由核心供电。" if model.linked() else "请到联络点并网。"))
 			else:
-				_toast(str(result.get("reason", "启用失败")))
-		else:
-			_toast("采集器：%s" % ("运行中" if bool(entity.get("enabled", false)) else "已停用"))
-	elif entity.type == "refinery":
-		_toast("精炼炉：%s" % ("加工中" if bool(entity.get("processing", false)) else "等待来料"))
-	else:
-		_toast("这里暂时没有可执行操作。")
+				var changed: Dictionary = model.set_device_enabled(entity.id, not entity.enabled)
+				if not changed.ok:
+					_toast(changed.reason)
+				_update_quest()
+		"storage":
+			_toast("北仓库存  ·  " + model.Items.describe(entity.items))
+		_:
+			_toast(_type_label(entity.type) + "  ·  " + model.feedback(entity).label)
 
 
-func _complete() -> void:
-	completed = true
-	quest_step = 5
-	_save()
-	completion_label.text = "首程完成\n铁矿石已变成金属板并进入核心。\n可继续观察产线，或保存后返回。"
-	completion_panel.visible = true
-
-
-func _save() -> void:
-	if store == null:
-		_toast("存档未初始化。")
-		return
+func _save() -> bool:
 	var result: Dictionary = store.save(model)
-	if result.ok:
-		_toast("已保存（序号 %d）。" % int(result.get("sequence", 0)))
-	else:
-		_toast("保存失败：" + str(result.get("reason", "")))
+	var message: String = result.get("warning", "")
+	if not result.ok:
+		message = "保存失败：" + result.reason
+	elif message.is_empty():
+		message = "已保存（序号 %d）。" % result.sequence
+	_toast(message)
+	if completion_panel.visible:
+		var summary := "北线已并网，第二台精炼炉已向北仓交付金属板。" if journey.expanded else "预置线已产板。新游戏可体验主动扩建。"
+		completion_label.text = "首程完成\n%s\n%s" % [summary, message]
+		save_button.text = "保存并继续" if result.ok else "重试保存"
+	return result.ok
 
 
 func _toast(message: String) -> void:

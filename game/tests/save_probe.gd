@@ -22,7 +22,7 @@ func expect(condition: bool, label: String) -> void:
 
 
 func _run() -> void:
-	test_root = "user://formal-save-probe/%d" % Time.get_unix_time_from_system()
+	test_root = preload("res://tests/probe_paths.gd").batch("save")
 	DirAccess.make_dir_recursive_absolute(test_root)
 	var model := IntegratedModel.new()
 	var site: Vector2i = model.ore_sites()[0]
@@ -104,22 +104,4 @@ func _finish() -> void:
 	print("Save probe: %d assertions, %d failures" % [checks, failures.size()])
 	for failure in failures:
 		push_error(failure)
-	_remove_dir(test_root)
 	quit(0 if failures.is_empty() else 1)
-
-
-func _remove_dir(path: String) -> void:
-	var dir := DirAccess.open(path)
-	if dir == null:
-		return
-	dir.list_dir_begin()
-	var name := dir.get_next()
-	while not name.is_empty():
-		var child := path.path_join(name)
-		if dir.current_is_dir():
-			_remove_dir(child)
-		else:
-			DirAccess.remove_absolute(child)
-		name = dir.get_next()
-	dir.list_dir_end()
-	DirAccess.remove_absolute(path)

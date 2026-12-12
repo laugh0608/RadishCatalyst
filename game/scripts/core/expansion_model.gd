@@ -8,6 +8,8 @@ var assembly_counts := {}
 var assembly_costs := Expansion.ASSEMBLY_COST.duplicate()
 var batch_recipes := {}
 var first_expansion_placed := false
+## Stock supplied by the scenario, independent of extraction and production.
+var starting_items := {}
 
 
 func _init() -> void:
@@ -137,6 +139,7 @@ func material_balance() -> Dictionary:
 	var held := bag.duplicate()
 	for e in entities: Items.merge(held, Items.contents(e))
 	var expected := extracted_by_item.duplicate()
+	Items.merge(expected, starting_items)
 	if discovery.sample_taken: expected.crust_sample = 1
 	for recipe_id in recipes:
 		var n: int = completed_by_recipe[recipe_id]

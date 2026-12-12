@@ -32,7 +32,7 @@ func _build_menu() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu.add_child(center)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(420, 0)
+	box.custom_minimum_size = Vector2(520, 0)
 	box.add_theme_constant_override("separation", 16)
 	center.add_child(box)
 	var title := Label.new()
@@ -65,7 +65,7 @@ func _build_menu() -> void:
 	_style_label(status_label, 18)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.text = "WASD 移动 · 滚轮缩放 · F 交互 · F5 保存"
+	status_label.text = "WASD 移动 · 滚轮缩放 · F 交互 · B 建造 · F5 保存"
 	box.add_child(status_label)
 
 
@@ -97,7 +97,7 @@ func _new_game() -> void:
 	if not created.ok:
 		status_label.text = "创建存档失败：" + str(created.get("reason", ""))
 		return
-	_start_world(built.model, true)
+	_start_world(built.model)
 
 
 func _continue() -> void:
@@ -108,13 +108,14 @@ func _continue() -> void:
 	if not loaded.ok:
 		status_label.text = "读取失败：" + str(loaded.get("reason", ""))
 		return
-	_start_world(loaded.model, false)
+	_start_world(loaded.model)
 
 
-func _start_world(model: RefCounted, fresh: bool) -> void:
+func _start_world(model: RefCounted) -> void:
 	menu.visible = false
+	# Leave world clicks to the 3D scene once the full-screen menu closes.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var world = SliceWorldScene.instantiate()
 	world.set("model", model)
 	world.set("store", store)
-	world.set("fresh", fresh)
 	add_child(world)

@@ -8,18 +8,14 @@
 
 ## 当前交接
 
-Step 1 / 2 的工程骨架已完成：内核 13 文件、schema v1 / store、灰盒 3D 首程（Boot 新游戏 / 继续、预置铁矿线、C2 相机、中文 HUD、5 步任务、F5 保存）。headless setup 7/0、scene 14/0、kernel 20/0、save 18/0；窗口截图在 `assets/art-intake/2026-12-02-graybox/`。证据见 [W49 周志](../devlogs/2026-W49.md)。
-
-先读[当前顺位](current.md#当前顺位)和[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)。从现有完成面板保存后进入新进程点「继续」，先确认任务提示，再查扩建前后的库存、电力与物流。灰盒优先验证玩家能否主动改变产线。
+先读[当前顺位](current.md#当前顺位)、[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)和 [W50 周志](../devlogs/2026-W50.md)。正式 `game/` 已接通核心送载体、启矿、板材装配、北线发电、玩家建炉、接带和并网。旧预置档保留原布局，体验扩建要从新游戏开始。
 
 ## Step 2 顺序
 
-1. 已通过：`game/tests/kernel_probe.gd` 的 base / integrated / codec headless 探针（20 项）。
-2. 已收窄：运行时内核在 `game/scripts/core/`（13 个文件）；旧 codec 只留 V1 / V9 与必要 validator，作为 `tests/legacy_save/` 测试夹具。
-3. 已通过：`game/tests/save_probe.gd` 的正式 schema v1 + store（18 项），覆盖创建、保存、读回、继续与备份恢复。
-4. 已通过：灰盒 3D 首程（`slice_setup_probe` 7/0、`slice_scene_probe` 14/0、6 张窗口截图）。
-5. 待验的是玩家亲自发电与扩建、退出重进后接续，以及与旧内核对照。现有场景探针只走到完成面板。
-6. [美术小样](../design/formal-art-proof-plan-v1.md)沿用 Gate 1 的精细度与两屏验证要求。灰盒试玩无需等待贴图定稿。
+1. 工程骨架、内核提取、正式 schema v1 和早期灰盒记录见 [W49 周志](../devlogs/2026-W49.md)。旧 codec 只作测试夹具。
+2. [主动扩建与双续档](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已取得定向、窗口和按自然时钟行走的合成输入证据。单线对照覆盖 180 秒，中途分别通过两版存档恢复。
+3. 下一次重点做人工首玩，观察能否独立看懂载体去向、扩建成本、独立供电与并网，分开记录操作、等料和迷路时长。在扩建前与完成后各做一次新进程继续。暂不判定 Step 2 退出。
+4. [美术小样](../design/formal-art-proof-plan-v1.md)沿用 Gate 1 要求。灰盒继续优先处理影响操作与辨识的问题。
 
 ## 边界与验证
 
@@ -27,7 +23,7 @@ Step 1 / 2 的工程骨架已完成：内核 13 文件、schema v1 / store、灰
 - `client/` 在 Step 2 通过前不移动；旧 schema 只作测试夹具。
 - 启动 Godot、安装依赖、打包、推送和发布仍须另行授权。
 - 文档执行 `./scripts/check-docs.sh`、`./scripts/check-repo.sh` 和 `git diff --check`；Step 2 起增加 `game/` 的静态与 headless 检查。
-- 探针命令：`/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/kernel_probe.gd`；同目录还有 `save_probe.gd`、`slice_setup_probe.gd`、`slice_scene_probe.gd`。窗口截图用 `slice_window_probe.gd`，启动窗口前先告知。结果见 [W49 周志](../devlogs/2026-W49.md)。
+- `game/` 的模型、场景、窗口及三进程探针见 [Game Probes](../../game/tests/README.md)，启动 Godot 前先告知。新批次使用仓库内隔离存档。
 - 旧 Demo 的玩家体验证据仍以 [W48 周志](../devlogs/2026-W48.md) 为准；正式项目的第一份玩家证据来自新切片试玩。
 
 ## 回查
