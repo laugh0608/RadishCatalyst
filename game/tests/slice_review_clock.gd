@@ -1,0 +1,90 @@
+extends Node
+
+## Test-only wall clock. Observe the Boot world after simulation. Do not
+## infer player intent from time spent standing still or record raw input.
+const Line := preload("res://scripts/core/first_run_model.gd")
+const Stage := preload("res://scripts/world/slice_journey.gd").Stage
+
+var boot: Control
+var world: Node3D
+var headless := false
+var previous_ms := -1
+var previous_position := Vector3.ZERO
+var previous_bucket := ""
+var last_event := []
+var north_threshold := 2
+var elapsed_ms := 0
+var totals := {"walk": 0, "plates_near_core": 0, "plates_elsewhere": 0, "packs": 0, "shipment": 0, "other": 0}
+
+
+func _init(menu: Control) -> void:
+	boot = menu
+	process_priority = 1
+	headless = DisplayServer.get_name() == "headless"
+
+
+func _ready() -> void:
+	if not headless:
+		get_window().focus_exited.connect(_pause)
+
+
+func _pause() -> void:
+	if previous_ms >= 0:
+		_report("focus_out")
+		previous_ms = -1
+
+
+func _process(_delta: float) -> void:
+	if boot.menu.visible or (not headless and not get_window().has_focus()):
+		return
+	if world == null:
+		world = boot.get_child(-1)
+		if not world.model is Line:
+			print("Review clock skipped for previous supply")
+			set_process(false)
+			return
+		# A resumed, completed world can already have more than two plates.
+		# Report the next delivery once, without streaming every later batch.
+		north_threshold = maxi(2, world.model.shipped() + 1)
+		world.tree_exiting.connect(_finish)
+	var now := Time.get_ticks_msec()
+	var pos: Vector3 = world.player.position
+	var model: Line = world.model
+	var stage: int = world.journey.stage
+	if previous_ms >= 0:
+		var bucket := previous_bucket if pos.is_equal_approx(previous_position) else "walk"
+		totals[bucket] += now - previous_ms
+		elapsed_ms += now - previous_ms
+	var plates: int = model.core.items.get("metal_plate", 0)
+	var event := [stage, boot.store.sequence, world.placement.active, world.completion_panel.visible,
+		mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked()]
+	if previous_ms < 0 or event != last_event:
+		_report("start_or_resume" if previous_ms < 0 else "change")
+		last_event = event
+	previous_ms = now
+	previous_position = pos
+	previous_bucket = "other"
+	if stage == Stage.PLATES and plates < Line.PLATES:
+		previous_bucket = "plates_near_core" if model.near_entity(model.core) else "plates_elsewhere"
+	elif stage == Stage.PROCESS:
+		previous_bucket = "packs"
+	elif stage == Stage.SHIP:
+		previous_bucket = "shipment"
+
+
+func _finish() -> void:
+	if previous_ms >= 0:
+		_report("exit")
+
+
+func _report(event: String) -> void:
+	var model: Line = world.model
+	print("review ", JSON.stringify({
+		"event": event, "mode": "synthetic" if headless else "manual",
+		"elapsed_ms": elapsed_ms, "totals_ms": totals,
+		"stage": Stage.keys()[world.journey.stage], "model_s": snappedf(model.time, 0.05),
+		"sequence": boot.store.sequence, "preview": world.placement.active,
+		"panel": world.completion_panel.visible, "linked": model.linked(),
+		"plates": model.core.items.get("metal_plate", 0), "kit": model.kits.refinery,
+		"north": model.shipped(), "kw": model.power_state().available_kw
+	}))

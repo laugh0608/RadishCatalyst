@@ -25,12 +25,21 @@ func _run() -> void:
 	if world == null or not world.model is Line or not failures.is_empty():
 		quit(1)
 		return
+	var clock := preload("res://tests/slice_review_clock.gd").new(boot)
+	root.add_child(clock)
+	await process_frame
 	_record("Boot")
 	match mode:
 		"prepare": await _prepare()
 		"build": await _build()
 		"continue": await _resume()
 	expect(world.model.material_balance().balanced, "stock balanced")
+	var measured := 0
+	for amount in clock.totals.values():
+		measured += amount
+	expect(measured == clock.elapsed_ms and measured > 0, "disjoint timing buckets")
+	if mode == "prepare":
+		expect(clock.totals.walk > 0 and clock.totals.plates_near_core > 0, "walk and stationary pre-delivery time")
 	_record("end")
 	print("Journey %s: %d assertions, %d failures" % [mode, checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
