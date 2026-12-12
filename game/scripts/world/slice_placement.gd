@@ -97,16 +97,14 @@ func begin_chemistry(goal: Chemistry) -> void:
 
 
 func claiming() -> bool:
-	return chemistry != null and chemistry.step == Step.OFFER
+	return chemistry != null and chemistry.confirmation()
 
 
 func commit() -> Dictionary:
 	if routing:
 		return model.connect_return(route.corner)
-	if claiming():
-		return chemistry.line.claim()
 	if chemistry != null:
-		return chemistry.line.build(_device, cell)
+		return chemistry.commit(_device, cell)
 	return model.build_furnace(cell)
 
 
@@ -122,8 +120,8 @@ func adjust(step: Vector2i) -> void:
 	if routing:
 		route.adjust(step)
 	elif chemistry != null:
-		if chemistry.step == Step.REACTOR and step.x != 0:
-			cell.x = clampi(cell.x + step.x, Line.Catalyst.first_site(chemistry.ore).x, Line.Catalyst.last_site(chemistry.ore).x)
+		if chemistry.sliding() and step.x != 0:
+			cell.x = clampi(cell.x + step.x, chemistry.first_x(), chemistry.last_x())
 			refresh()
 	elif step.x != 0:
 		cell.x = clampi(cell.x + step.x, Line.INLET.x, Line.OUTLET.x)
@@ -141,9 +139,9 @@ func point_at(camera: Camera3D, cursor: Vector2) -> bool:
 		var shape: Dictionary = model.CATALOG[_device]
 		if hit.z < cell.y - 0.5 or hit.z > cell.y + shape.d + 0.5:
 			return false
-		if chemistry.step == Step.REACTOR:
-			var left := Line.Catalyst.first_site(chemistry.ore).x
-			var right := Line.Catalyst.last_site(chemistry.ore).x
+		if chemistry.sliding():
+			var left := chemistry.first_x()
+			var right := chemistry.last_x()
 			if hit.x < left or hit.x > right + shape.w:
 				return false
 			cell.x = clampi(roundi(hit.x - shape.w * 0.5), left, right)
@@ -184,14 +182,15 @@ func refresh() -> void:
 
 func _refresh_chemistry() -> void:
 	if claiming():
-		_status = chemistry.line.claim_status()
+		_status = chemistry.confirmation_status()
 		return
-	_status = chemistry.line.build_status(_device, cell)
+	_status = chemistry.build_status(_device, cell)
 	var shape: Dictionary = model.CATALOG[_device]
 	furnace.position = Vector3(cell.x, 0, cell.y)
-	# The south store sits directly in front of the main return. Keep the
-	# highlight on the ground there, and under the actor for invalid sites.
-	var height := 0.18 if chemistry.step == Step.STORE or not _status.ok else 1.1
+	# A raised ghost covers the south return or the engineer in the narrow
+	# service aisle. Keep those footprints and all invalid sites on the floor.
+	var low := chemistry.step == Step.STORE or chemistry.passage.phase == Chemistry.Phase.BUILD
+	var height := 0.18 if low or not _status.ok else 1.1
 	preview.position = Vector3(shape.w * 0.5, height * 0.5, shape.d * 0.5)
 	preview.scale = Vector3(shape.w, height, shape.d)
 	site_material.albedo_color = GOOD if _status.ok else BAD

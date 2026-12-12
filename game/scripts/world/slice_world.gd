@@ -9,6 +9,7 @@ const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
 const Graybox := preload("res://scripts/world/slice_graybox.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
 const ChemStep := Line.Catalyst.Step
+const Phase := Line.Passage.Step
 
 const PLAYER_SPEED := 4.0
 const INTERACT_RANGE := 2.0
@@ -43,6 +44,7 @@ var graybox := Graybox.new(sightlines)
 var cargo_materials := {}
 var save_button: Button
 var toast_timer := 0.0
+var _until_in_range := false
 var elapsed := 0.0
 var font: SystemFont
 
@@ -182,10 +184,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _begin_chemistry() -> void:
 	if not journey.in_range():
-		_toast("请先靠近金色标记。")
+		_toast("请先靠近金色标记。", true)
 		return
-	if journey.chemistry.step == ChemStep.OFFER:
-		var status := journey.chemistry.line.claim_status()
+	if journey.chemistry.confirmation():
+		var status := journey.chemistry.confirmation_status()
 		if not status.ok:
 			_toast(status.reason)
 			return
@@ -272,6 +274,9 @@ func _rebuild_devices() -> void:
 	device_nodes.clear()
 	cargo_lights.clear()
 	sightlines.begin_layout()
+	var passage: bool = model.supply_id == Line.PASSAGE_SUPPLY
+	if passage:
+		graybox.update_passage(self, model.discovery.passages.outer, model.extracted_by_item.rich_crystal > 0)
 	for entity in model.entities:
 		var node := Node3D.new()
 		node.name = "%s_%d" % [entity.type, entity.id]
@@ -281,8 +286,11 @@ func _rebuild_devices() -> void:
 		var height := _type_height(entity.type)
 		node.position = Vector3(entity.x, 0.0, entity.z)
 		var catalyst_store := _is_catalyst_store(entity)
+		var manual := _is_solvent_reactor(entity)
 		if catalyst_store:
 			graybox.build_catalyst_store(node, _type_color(entity.type))
+		elif manual:
+			graybox.build_solvent_reactor(node, entity)
 		else:
 			graybox.build(node, entity, Vector3(width, height, depth), _type_color(entity.type))
 		if entity.has("cargo"):
@@ -305,11 +313,17 @@ func _rebuild_devices() -> void:
 			label.modulate = Color(0.9, 0.95, 1.0)
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			label.no_depth_test = true
-			label.position = Vector3(1, 1.05, 1.73) if catalyst_store else _label_anchor(entity.type, shape)
+			label.position = _label_anchor(entity.type, shape)
+			if catalyst_store:
+				label.position = Vector3(1, 1.05, 1.73)
+			elif manual:
+				label.position = Vector3(1.5, 1.03, 2.65)
 			node.add_child(label)
 		devices_root.add_child(node)
 		device_nodes[entity.id] = node
 	for cell in model.ore_sites():
+		if passage and cell.x >= Line.Passage.GATE.x:
+			continue
 		if model.entity_at(cell).is_empty():
 			_deposit(Vector2(cell) + Vector2(0.5, 0.5), Color(0.2, 0.85, 0.9))
 	if journey.expanded and journey.chemistry.step == ChemStep.SAMPLE:
@@ -535,7 +549,11 @@ func _type_color(type: String) -> Color:
 
 
 func _is_catalyst_store(entity: Dictionary) -> bool:
-	return entity.type == "storage" and model.supply_id == Line.CATALYST_SUPPLY and Vector2i(entity.x, entity.z) != Line.TERMINAL
+	return entity.type == "storage" and journey.expanded and model.has_catalyst_line() and Vector2i(entity.x, entity.z) != Line.TERMINAL
+
+
+func _is_solvent_reactor(entity: Dictionary) -> bool:
+	return entity.type == "reactor" and model.supply_id == Line.PASSAGE_SUPPLY and entity.recipe_id != "basic_catalyst"
 
 
 func _device_label(entity: Dictionary) -> String:
@@ -543,7 +561,7 @@ func _device_label(entity: Dictionary) -> String:
 		Integrated.CORE: return "基地核心"
 		"collector": return "晶矿采集器" if entity.mineral == "crystal" else "铁采集器"
 		"refinery": return "北线精炼炉" if entity.x != Line.PRIMARY.x else "精炼炉"
-		"reactor": return "反应器"
+		"reactor": return "制剂机" if _is_solvent_reactor(entity) else "反应器"
 		"assembler": return "组装机"
 		"storage": return "催化剂仓" if _is_catalyst_store(entity) else "北线终端仓"
 		"cell_generator": return "发电机"
@@ -566,8 +584,9 @@ func _update_cargo() -> void:
 func _update_quest() -> void:
 	var previous := journey.stage
 	var chemistry := journey.chemistry.step if journey.expanded else ChemStep.LOCKED
+	var phase := journey.chemistry.passage.phase if journey.expanded else Phase.LOCKED
 	journey.refresh()
-	if journey.expanded and chemistry != journey.chemistry.step:
+	if journey.expanded and (chemistry != journey.chemistry.step or phase != journey.chemistry.passage.phase):
 		toast_label.visible = false
 	if previous == journey.stage:
 		return
@@ -635,7 +654,9 @@ func _update_marker() -> void:
 		return
 	var shape: Dictionary = model.CATALOG[goal.type]
 	var anchor := _label_anchor(goal.type, shape) + Vector3.UP * 0.9
-	if journey.expanded and journey.chemistry.step == ChemStep.STORE:
+	if journey.expanded and journey.chemistry.passage.phase in [Phase.BUILD, Phase.FEED, Phase.WORK, Phase.COLLECT] and goal.type == "reactor":
+		anchor = Vector3(1.5, 2.18, 1.5)
+	elif journey.expanded and (journey.chemistry.step == ChemStep.STORE or journey.chemistry.passage.phase == Phase.PICKUP):
 		anchor = Vector3(1, 0.85, 1.54)
 	elif journey.expanded and journey.chemistry.step in [ChemStep.SAMPLE, ChemStep.COLLECTOR, ChemStep.REACTOR]:
 		anchor = Vector3(shape.w * 0.5, 1.1, shape.d * 0.5)
@@ -691,7 +712,11 @@ func _update_hud(delta: float) -> void:
 			inventory_label.text = journey.chemistry.inventory()
 	if building and placement.chemistry != null:
 		target_label.text = placement.chemistry.preview_title() + "\n" + placement.hint()
-		prompt_label.text = "Enter 确认领板    ·    Esc 取消" if placement.claiming() else "左键 / Enter 放置    ·    右键 / Esc 取消"
+		if placement.claiming():
+			var verb := "改装" if placement.chemistry.passage.phase == Phase.OFFER else "领板"
+			prompt_label.text = "Enter 确认%s    ·    Esc 取消" % verb
+		else:
+			prompt_label.text = "左键 / Enter 放置    ·    右键 / Esc 取消"
 	elif building and placement.routing:
 		target_label.text = "2/5   回程接带   ·   ← → 选入口，↑ ↓ 选拐点\n" + placement.hint()
 		prompt_label.text = "左键 / Enter 铺设    ·    右键 / Esc 取消"
@@ -704,7 +729,7 @@ func _update_hud(delta: float) -> void:
 		prompt_label.text = _prompt_text(_nearest_entity(INTERACT_RANGE))
 	if toast_timer > 0.0:
 		toast_timer -= delta
-		if toast_timer <= 0.0:
+		if toast_timer <= 0.0 or (_until_in_range and journey.in_range()):
 			toast_label.visible = false
 
 
@@ -741,7 +766,7 @@ func _prompt_text(entity: Dictionary) -> String:
 
 
 func _interact() -> void:
-	var offer := journey.expanded and journey.chemistry.step == ChemStep.OFFER
+	var offer := journey.expanded and journey.chemistry.confirmation()
 	if not offer and not journey.action().is_empty() and journey.in_range():
 		var result := journey.interact()
 		if result.ok:
@@ -751,7 +776,12 @@ func _interact() -> void:
 		return
 	var entity := _nearest_entity(INTERACT_RANGE)
 	if entity.is_empty():
-		_toast("靠近设备后再按 F。")
+		if journey.expanded and journey.chemistry.passage.phase == Phase.HARVEST:
+			_toast("请靠近紫色富晶后再按 F。", true)
+		elif journey.expanded and journey.chemistry.passage.phase == Phase.OPEN:
+			_toast("请靠近外矿道西侧入口。", true)
+		else:
+			_toast("靠近设备后再按 F。", true)
 		return
 	match entity.type:
 		Integrated.CORE:
@@ -787,7 +817,8 @@ func _save() -> bool:
 	return result.ok
 
 
-func _toast(message: String) -> void:
+func _toast(message: String, until_in_range := false) -> void:
+	_until_in_range = until_in_range
 	toast_label.text = message
 	toast_label.visible = true
 	toast_timer = 3.0

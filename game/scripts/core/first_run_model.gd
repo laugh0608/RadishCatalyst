@@ -4,6 +4,8 @@ extends "res://scripts/core/integrated_model.gd"
 const PREWIRED_SUPPLY := "factory_first_run_v1"
 const SUPPLY := "factory_first_run_v2"
 const CATALYST_SUPPLY := "factory_first_run_v3"
+const PASSAGE_SUPPLY := "factory_first_run_v4"
+const Passage := preload("res://scripts/core/first_passage.gd")
 const Catalyst := preload("res://scripts/core/first_catalyst_line.gd")
 const MINE := Vector2i(-28, -12)
 const PRIMARY := Vector2i(-24, 4)
@@ -60,13 +62,58 @@ func research_status(id: String) -> Dictionary:
 	return super.research_status(id)
 
 
+func has_catalyst_line() -> bool:
+	return supply_id in [CATALYST_SUPPLY, PASSAGE_SUPPLY]
+
+
 func recipe_available(id: String) -> bool:
+	if supply_id == PASSAGE_SUPPLY and researched.has(Progression.SAMPLE):
+		match id:
+			"solvent_trial": return discovery.sample_taken and not discovery.trial_completed
+			"crust_solvent": return discovery.trial_completed and completed_by_recipe.crust_solvent < Passage.DOSES - 1
+			"rich_catalyst":
+				# One field sample, without unlocking the inner mine's industrial recipe.
+				return discovery.passages.outer and extracted_by_item.rich_crystal == 1 and completed_by_recipe.rich_catalyst == 0
 	if id in Progression.NODES[Progression.SAMPLE].recipes and id != "basic_catalyst":
 		return false
 	return super.recipe_available(id)
 
 
+func feedback(e: Dictionary) -> Dictionary:
+	var state := super.feedback(e)
+	if supply_id != PASSAGE_SUPPLY or e.type != "reactor" or e.recipe_id == "basic_catalyst":
+		return state
+	if e.processing or not e.input.is_empty() or not e.output.is_empty():
+		return state
+	# This reactor selects its own next charge. Never ask for the manual
+	# recipe switch offered in free construction worlds.
+	var detail := "试制需要矿壳样本和 2 份催化剂"
+	if completed_by_recipe.rich_catalyst == 1:
+		detail = "富晶加工完成，已取走 3 份催化剂"
+	elif completed_by_recipe.solvent_trial + completed_by_recipe.crust_solvent == Passage.DOSES:
+		detail = "等待带回 1 份富集晶体"
+	elif discovery.trial_completed:
+		detail = "下一批需要 2 份催化剂"
+	state.label = detail
+	state.production = detail
+	return state
+
+
+func change_recipe(id: int, recipe_id: String) -> Dictionary:
+	if supply_id == PASSAGE_SUPPLY:
+		return failure("首程反应器按各自产线的工艺运行")
+	return super.change_recipe(id, recipe_id)
+
+
+func cancel_batch(id: int) -> Dictionary:
+	if supply_id == PASSAGE_SUPPLY:
+		return failure("首程加工中的批次不可取消")
+	return super.cancel_batch(id)
+
+
 func transfer(id: int, item: String, putting: bool, all_items: bool) -> Dictionary:
+	if supply_id == PASSAGE_SUPPLY:
+		return failure("请在催化剂仓按整批领料，在制剂机按配方取放")
 	if supply_id == CATALYST_SUPPLY or (supply_id == SUPPLY and by_id(id).get("type") == "storage"):
 		return failure("首程仓库只在北仓按需领用研究材料")
 	return super.transfer(id, item, putting, all_items)
@@ -109,7 +156,8 @@ func check_restored_line() -> Dictionary:
 	if ticks_spent < 0 or ticks_spent > statistics.ticks:
 		return failure("发电机余时与已消耗电芯不符")
 	statistics.totals.cells_activated = activated
-	statistics.totals.fuel_released_kj = ticks_spent * STEP * Energy.GENERATOR_KW
+	# Match the simulation's exact 6 kJ per step before multiplying by the tick count.
+	statistics.totals.fuel_released_kj = ticks_spent * (Energy.GENERATOR_KW * STEP)
 	var extra := second_furnace()
 	var made: int = assembly_counts.refinery
 	if made > 1 or first_expansion_placed != (not extra.is_empty()) or kits.refinery + int(first_expansion_placed) != made:
@@ -119,7 +167,14 @@ func check_restored_line() -> Dictionary:
 		return failure("北线精炼炉状态无效")
 	if not _valid_lane(extra):
 		return failure("北线设备、传送带或并网状态不符")
-	var chemistry := Catalyst.new(self).check_restored()
+	var extra_reactor := false
+	if supply_id == PASSAGE_SUPPLY:
+		var passage := Passage.new(self)
+		var restored := passage.check_restored()
+		if not restored.ok:
+			return restored
+		extra_reactor = not passage.machine().is_empty()
+	var chemistry := Catalyst.new(self).check_restored(extra_reactor)
 	if not chemistry.ok:
 		return chemistry
 	if not material_balance().balanced:
@@ -324,8 +379,8 @@ func shipped() -> int:
 
 
 func north_delivered() -> bool:
-	# A validated v3 world has already withdrawn two plates from this store.
-	return shipped() > 0 or supply_id == CATALYST_SUPPLY
+	# A validated chemistry world has already withdrawn two plates from this store.
+	return shipped() > 0 or has_catalyst_line()
 
 
 func seconds_left() -> float:

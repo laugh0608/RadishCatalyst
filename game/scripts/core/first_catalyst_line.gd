@@ -71,7 +71,7 @@ func received() -> int:
 
 
 func step() -> Step:
-	if model.supply_id != model.CATALYST_SUPPLY:
+	if not model.has_catalyst_line():
 		if model.supply_id == model.SUPPLY and model.linked() and model.shipped() > 0 and model.first_expansion_placed:
 			return Step.OFFER
 		return Step.LOCKED
@@ -90,7 +90,7 @@ func step() -> Step:
 		return Step.STORE
 	if model.entity_at(STORES[ore] + Vector2i(-1, 1)).is_empty():
 		return Step.OUTPUT
-	return Step.RUNNING if received() > 0 else Step.SHIP
+	return Step.RUNNING if model.delivered > 0 else Step.SHIP
 
 
 func claim_status() -> Dictionary:
@@ -116,7 +116,7 @@ func claim() -> Dictionary:
 	return model.success()
 
 
-func _powered(target: Dictionary) -> bool:
+func powered(target: Dictionary) -> bool:
 	for node in model.entities:
 		if Grid.is_node(node) and model.grid.membership[node.id] == model.grid.membership[model.core.id]:
 			if Grid.reachability(node, target, model.discovery.passages, model.map_id).ok:
@@ -148,7 +148,7 @@ func build_status(type: String, cell: Vector2i) -> Dictionary:
 	var valid: Dictionary = model.placement(type, cell, model.actor)
 	if not valid.ok:
 		return valid
-	if type != "storage" and not _powered(target):
+	if type != "storage" and not powered(target):
 		return model.failure("此位置未接入核心电网")
 	if type != "storage":
 		if model.kits.belt < belt_cost(ore):
@@ -186,11 +186,13 @@ func connect_belt(output: bool) -> Dictionary:
 	return model.place_path(cells, model.DIRS.find(Vector2i.RIGHT), cells.back() + Vector2i.RIGHT)
 
 
-func check_restored() -> Dictionary:
-	var active: bool = model.supply_id == model.CATALYST_SUPPLY
+func check_restored(extra_reactor := false) -> Dictionary:
+	var active: bool = model.has_catalyst_line()
+	var converted: bool = model.supply_id == model.PASSAGE_SUPPLY
 	var research: bool = model.researched.has(Progression.SAMPLE)
 	var found: bool = model.discovery.sample_taken
-	if model.discovery.surveyed != found or model.discovery.trial_completed or model.discovery.passages.outer or model.discovery.passages.inner:
+	if model.discovery.surveyed != found or model.discovery.passages.inner \
+			or (not converted and (model.discovery.trial_completed or model.discovery.passages.outer)):
 		return model.failure("首程调查状态与开放工艺不符")
 	if model.researched.size() != 2 + int(research) or (research and not found):
 		return model.failure("首程研究与样本不符")
@@ -200,25 +202,30 @@ func check_restored() -> Dictionary:
 		var expected := {} if research else {"metal_plate": PLATES}
 		if found:
 			expected.crust_sample = 1
-		if model.bag != expected:
+		if not converted and model.bag != expected:
 			return model.failure("北仓领料、样本或研究付款与背包不符")
+		if converted and not research:
+			return model.failure("未研究样本工艺不能改装制剂机")
+		if not converted and model.kits.crusher != model.Integrated.SUPPLY.crusher:
+			return model.failure("改装前粉碎机构件数量不符")
 	elif found or research or (model.first_expansion_placed and not model.bag.is_empty()):
 		return model.failure("未领取北仓材料的存档不能含有样本工艺进度")
 	var ore := mine()
 	var unit := reactor()
 	var store := warehouse()
-	if not _valid_equipment(ore, unit, store, research):
+	if not _valid_equipment(ore, unit, store, research, extra_reactor):
 		return model.failure("晶矿、反应器或专仓的位置、供电与构件不符")
 	if not _valid_production(ore, unit, store):
 		return model.failure("催化剂加工、传送或入仓记录不符")
 	return model.success()
 
 
-func _valid_equipment(ore: Vector2i, unit: Dictionary, store: Dictionary, research: bool) -> bool:
-	var installed := {"collector": 1 + int(ore != Vector2i.ZERO), "reactor": int(not unit.is_empty()),
+func _valid_equipment(ore: Vector2i, unit: Dictionary, store: Dictionary, research: bool, extra_reactor: bool) -> bool:
+	var installed := {"collector": 1 + int(ore != Vector2i.ZERO), "reactor": int(not unit.is_empty()) + int(extra_reactor),
 		"storage": 1 + int(not store.is_empty())}
 	for type in installed:
-		if model.kits[type] + installed[type] != model.Integrated.SUPPLY[type] or model.assembly_counts[type] != 0:
+		var converted := int(type == "reactor" and model.supply_id == model.PASSAGE_SUPPLY)
+		if model.kits[type] + installed[type] != model.Integrated.SUPPLY[type] + converted or model.assembly_counts[type] != 0:
 			return false
 	for e in model.entities:
 		if installed.has(e.type):
@@ -252,7 +259,9 @@ func _valid_production(ore: Vector2i, unit: Dictionary, store: Dictionary) -> bo
 	var crystals := 0
 	var product := 0
 	var made: int = model.completed_by_recipe.basic_catalyst
-	if model.delivered != received() or (model.delivered > 0) != (model.delivered_batch > 0):
+	if model.supply_id != model.PASSAGE_SUPPLY and model.delivered != received():
+		return false
+	if (model.delivered > 0) != (model.delivered_batch > 0):
 		return false
 	if model.batch_recipes.has(str(model.delivered_batch)):
 		return false
@@ -300,7 +309,7 @@ func _valid_production(ore: Vector2i, unit: Dictionary, store: Dictionary) -> bo
 			product += 1
 		if model.delivered_batch >= batch_limit:
 			return false
-	return model.extracted_by_item.get("crystal") == crystals + made * model.recipes.basic_catalyst.input.crystal and made == product + received()
+	return model.extracted_by_item.get("crystal") == crystals + made * model.recipes.basic_catalyst.input.crystal and made == product + model.delivered
 
 
 func _valid_span(cells: Array[Vector2i], built: bool, item: String) -> bool:

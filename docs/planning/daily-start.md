@@ -8,7 +8,7 @@
 
 ## 当前交接
 
-先读[当前顺位](current.md#当前顺位)、[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)和 [W50 周志](../devlogs/2026-W50.md#catalyst-first-play)。正式 `game/` 已接通送载体、启矿、主炉回程选路、板材装配、北线发电、玩家建炉、接带和并网。接带档并网后可以继续生产催化剂。旧预置档和原扩建档保留布局。
+先读[当前顺位](current.md#当前顺位)、[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)和 [W50 周志](../devlogs/2026-W50.md#first-outer-passage)。正式 `game/` 已接通送载体、启矿、主炉回程选路、板材装配、北线发电、玩家建炉、接带和并网。接带档并网后可自愿研究催化剂，投产后可另行改装制剂机并开通外矿道。旧预置档和原扩建档保留布局。
 
 ## Step 2 顺序
 
@@ -16,7 +16,7 @@
 2. [主动扩建与双续档](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已取得定向、窗口和按自然时钟行走的合成输入证据。旧 Demo 与正式项目已对照 180 秒主炉单线和[两处晶矿的共同生产规则](../../game/tests/README.md#两处晶矿的内核对照)。
 3. [接带版人工试玩](../devlogs/2026-W50.md#first-return-pace)已完成选路、扩建、并网、停机和并网后继续。放炉前继续按萝卜SAMA要求只做自动复核。试玩到并网约 4 分 5 秒，反馈无明显卡点。
 4. [可选样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)已取得[西南线人工反馈](../devlogs/2026-W50.md#catalyst-first-play)。从继续到首份入仓约 74 秒，流程顺畅，能看出入仓。西北线有自动证据，尚未确认玩家对两矿取舍的理解。保留[独立试玩批次](../../game/tests/README.md#隔离试玩) `pace_1212c_1805` 序号 4 和 `catalyst_1212_seq4` 序号 5。后者已开启新供给，旧程序无法读取。后续复核另取副本。
-5. 下一步结合[从发现到掌握的体验目标](../product/production-centered-direction.md#从发现到掌握的体验目标)评估催化剂入仓后的用途，先说明玩家收益、规则与存档影响，再确认是否扩展。保留现有节奏，整段新档 10–15 分钟体验仍待验证。
+5. [外矿道与富晶回报](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)已通过[两矿自动复核](../devlogs/2026-W50.md#first-outer-passage)。保留未改装副本 `passage_1212_seq5`。下一步在萝卜SAMA方便时复核改装、选址、补料、穿越矿口和领取回报。保留现有节奏，整段新档 10–15 分钟体验仍待验证。
 6. [美术小样](../design/formal-art-proof-plan-v1.md)沿用 Gate 1 要求。灰盒继续优先处理影响操作与辨识的问题。
 
 ## 边界与验证

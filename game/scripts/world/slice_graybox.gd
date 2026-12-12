@@ -3,6 +3,9 @@ extends RefCounted
 ## Graybox dimensions only. Occupancy, port locations and intake are still
 ## owned by the model. North is the far side in the fixed C2 view.
 const Integrated := preload("res://data/factory/integrated_rules.gd")
+const Passage := preload("res://scripts/core/first_passage.gd")
+const OuterPassage := preload("res://scenes/world/OuterPassage.tscn")
+const SolventReactor := preload("res://scenes/world/SolventReactor.tscn")
 const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
 const IN_COLOR := Color("e0a23a")
 const OUT_COLOR := Color("46c8c0")
@@ -14,6 +17,9 @@ var _core: Dictionary
 var _plates := 0
 var _pulse := 0.0
 var _receiving: StandardMaterial3D
+var _passage: Node3D
+var _reactor: Dictionary
+var _status: StandardMaterial3D
 
 
 func _init(view: Sightlines) -> void:
@@ -50,6 +56,30 @@ func build_catalyst_store(node: Node3D, color: Color) -> void:
 	_box(node, Vector3(1.76, 0.60, 0.78), Vector3(0.12, 0.48, 1.22), color)
 
 
+func build_solvent_reactor(node: Node3D, entity: Dictionary) -> void:
+	var unit := SolventReactor.instantiate()
+	node.add_child(unit)
+	for part in unit.get_children():
+		if part is MeshInstance3D and part.position.y > 0.24:
+			sightlines.blockers.append(part)
+	_reactor = entity
+	_status = Sightlines.indicator_material(Color("547081"))
+	unit.get_node("Status").material_override = _status
+
+
+func update_passage(world: Node3D, opened: bool, harvested: bool) -> void:
+	# Terrain outlives each rebuild of the factory devices.
+	if _passage == null:
+		_passage = OuterPassage.instantiate()
+		_passage.position = Vector3(Passage.GATE.x, 0, Passage.GATE.y)
+		var deposit: Node3D = _passage.get_node("Open/RichCrystal")
+		deposit.position = Vector3(Passage.DEPOSIT.x + 0.5, 0, Passage.DEPOSIT.y + 0.5) - _passage.position
+		world.add_child(_passage)
+	_passage.get_node("Seal").visible = not opened
+	_passage.get_node("Open").visible = opened
+	_passage.get_node("Open/RichCrystal").visible = not harvested
+
+
 func _box(node: Node3D, size: Vector3, corner: Vector3, color: Color) -> void:
 	var body := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
@@ -81,6 +111,13 @@ func _north_ports(node: Node3D) -> void:
 
 
 func update_delivery(delta: float) -> void:
+	if _status != null:
+		if not _reactor.output.is_empty():
+			_status.albedo_color = Color("85ffd4")
+		elif _reactor.processing or not _reactor.input.is_empty():
+			_status.albedo_color = IN_COLOR
+		else:
+			_status.albedo_color = Color("547081")
 	var count: int = _core.items.get("metal_plate", 0)
 	if count > _plates:
 		# The core advances its round-robin cursor on accepted cargo only.

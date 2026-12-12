@@ -7,7 +7,7 @@ static func batch(topic: String) -> String:
 	return repo.path_join("tools/runtime-intake/check-runs/formal-first-run").path_join(topic).path_join(id)
 
 
-static func copy_completed(source: String, test_root: String) -> bool:
+static func copy_completed(source: String, test_root: String, catalyst := false) -> bool:
 	const Store := preload("res://scripts/save/store.gd")
 	const Line := preload("res://scripts/core/first_run_model.gd")
 	if DirAccess.dir_exists_absolute(test_root):
@@ -19,8 +19,13 @@ static func copy_completed(source: String, test_root: String) -> bool:
 		push_error("Expected a completed journey with one world")
 		return false
 	var read := parent.load_world(records[0].world_id)
-	if not read.ok or read.source != "main" or not read.model is Line or Line.Catalyst.new(read.model).step() != Line.Catalyst.Step.OFFER:
-		push_error("Requires a completed v2 main save")
+	if not read.ok or read.source != "main" or not read.model is Line:
+		push_error("Requires a valid first journey main save")
+		return false
+	var expected := Line.CATALYST_SUPPLY if catalyst else Line.SUPPLY
+	var step := Line.Catalyst.Step.RUNNING if catalyst else Line.Catalyst.Step.OFFER
+	if read.model.supply_id != expected or Line.Catalyst.new(read.model).step() != step:
+		push_error("Requires a completed %s main save" % expected)
 		return false
 	var target := test_root.path_join(records[0].world_id)
 	if DirAccess.make_dir_recursive_absolute(target) != OK:

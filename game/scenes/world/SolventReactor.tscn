@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.14, 0.21, 0.26, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Teal"]
+albedo_color = Color(0.11, 0.54, 0.5, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Lid"]
+albedo_color = Color(0.49, 0.79, 0.76, 1)
+
+[sub_resource type="BoxMesh" id="Pad"]
+material = SubResource("Steel")
+size = Vector3(3, 0.24, 3)
+
+[sub_resource type="BoxMesh" id="Rack"]
+material = SubResource("Teal")
+size = Vector3(2.8, 0.5, 2.25)
+
+[sub_resource type="CylinderMesh" id="Tank"]
+material = SubResource("Teal")
+top_radius = 0.52
+bottom_radius = 0.56
+height = 0.94
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Ring"]
+material = SubResource("Lid")
+top_radius = 0.43
+bottom_radius = 0.53
+height = 0.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Console"]
+material = SubResource("Steel")
+size = Vector3(2.5, 0.24, 0.7)
+
+[sub_resource type="BoxMesh" id="Lamp"]
+material = SubResource("Lid")
+size = Vector3(1.56, 0.06, 0.16)
+
+[node name="SolventReactor" type="Node3D"]
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 0.12, 1.5)
+mesh = SubResource("Pad")
+
+[node name="Rack" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 0.49, 1.775)
+mesh = SubResource("Rack")
+
+[node name="Mixer" type="MeshInstance3D" parent="."]
+position = Vector3(0.85, 1.21, 1.37)
+mesh = SubResource("Tank")
+
+[node name="MixerLid" type="MeshInstance3D" parent="."]
+position = Vector3(0.85, 1.755, 1.37)
+mesh = SubResource("Ring")
+
+[node name="Separator" type="MeshInstance3D" parent="."]
+position = Vector3(2.15, 1.21, 1.37)
+mesh = SubResource("Tank")
+
+[node name="SeparatorLid" type="MeshInstance3D" parent="."]
+position = Vector3(2.15, 1.755, 1.37)
+mesh = SubResource("Ring")
+
+[node name="Console" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 0.86, 2.43)
+mesh = SubResource("Console")
+
+[node name="Status" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 1.015, 2.2)
+mesh = SubResource("Lamp")

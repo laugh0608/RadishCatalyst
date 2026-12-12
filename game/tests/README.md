@@ -12,6 +12,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path game --script res://tests/first_run_probe.gd
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/first_return_probe.gd
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/first_catalyst_probe.gd
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/first_passage_probe.gd
 "$GODOT" --headless --path game --script res://tests/slice_scene_probe.gd
 ```
 
@@ -21,6 +22,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 - `first_run_probe` 复核真实耗材、供电、非法放置、单侧接带、断电、并网、燃料耗尽、异常存档及各中间状态的往返。
 - `first_return_probe` 让未接通的主炉先生产 108 秒。从有货排队的同一状态分别铺设 15 条可选路线，验证扣料与流向、三种接收端口、存读继续、错误方向、带尾缺失、重复确认、非法施工和旧供给。
 - `first_catalyst_probe` 从真实首程生产准备北仓两块板，验证旧供给、领空续档、唯一取样、背包付款、两处晶矿六种布局、分段施工、断电暂停与恢复、错误档、在途与入仓。显式推进模拟时间，断电只注入到测试模型。
+- `first_passage_probe` 检查改装前后供给、两矿八个制剂机位、整批领料、分次取料与续批、停电、四份开路、单次采集、三份入包、在制与待取存读以及异常档。
 - `slice_scene_probe` 经 Boot 按钮、合成键盘和鼠标进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。人物定点和模型快进仅作定向检查。
 
 ## 三个进程的自然时钟回归
@@ -52,6 +54,24 @@ done
 - 定向检查使用 `catalyst/<随机批次>/`，包括合成键鼠、指定站位和显式推进。检查领板确认、F 查看、领取前后保存、失焦取消、站位冲突、三档缩放选址、鼠标确认与催化剂在途、入仓后继续。西南线另取板材经过仓后的同一刻，在三档缩放下检查两个带格的带面与货物视线。
 - 自然路线按顺序使用 `catalyst-natural/<矿点>/<batch>/`，每个起点批次的每处矿点只运行一轮。三个新进程复用正式 Boot 合成点击与移动，不改坐标、时钟或库存。分别保存取样后、出货未到仓、入仓后进度。重进时核对首帧生产状态，实际收货后再观察两批，原主炉和北仓均须继续收板。
 - 窗口复核另行告知后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
+
+## 制剂与外矿道
+
+沿用上面已完成 `receive` 的 `batch`，另取新批次名。两种检查都从投产的主档复制整套存档并比对哈希。
+
+```bash
+trip="passage_$(date +%Y%m%d_%H%M%S)"
+for mine in north south; do
+  "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_passage_probe.gd -- "$mine" "$batch" || break
+  for mode in refit open return continue; do
+    "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_passage_journey_probe.gd -- "$mode" "$mine" "$batch" "$trip" || break 2
+  done
+done
+```
+
+- 定向检查写入 `passage/<随机批次>/`，使用合成键鼠、定点移动和显式模拟。核对改装确认、取消、三档缩放选址、原料与待取成品、通路外观、往返指路和续档。无窗口模式另验失焦通知、额外保存点和右键取消。
+- 自然路线写入 `passage-natural/<矿点>/<trip>/`。四次独立 Boot 依次从投产档、试制中、矿口东侧携带富晶、回报已取开始。按自然时钟行走、等料、生产，用 F5 保存。逐次比对首帧和磁盘状态，末次还要看到原线再到两批、背包保持三份。
+- 窗口复核另行告知后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_passage_probe.gd -- south "$batch"`，矿点也可用 `north`。普通窗口首次获得焦点后才点击，失焦中断。原图位于 `assets/art-intake/<日期>-passage-preview/<批次>/`，人工审阅与真人操作分列。
 
 ## 两处晶矿的内核对照
 
@@ -98,8 +118,8 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 ### 如何读首玩计时
 
-隔离试玩和三进程自然路线共用 `slice_review_clock.gd`。仅在新供给的世界中向标准输出打印 `review` 事件。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板，不采集按键或鼠标轨迹，不写入游戏存档。
+隔离试玩和自然路线共用 `slice_review_clock.gd`。仅在新供给的世界中向标准输出打印 `review` 事件。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板，不采集按键或鼠标轨迹，不写入游戏存档。
 
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
-- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后静止且板材未齐时按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。其余静止时间计入 `other`。
-- 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂已入仓。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。
+- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后静止且板材未齐时按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
+- 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂曾真实入仓。`passage` 单列改装至取回报阶段，`doses`、`rich_crystal` 和 `bag_catalyst` 为随身量。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。

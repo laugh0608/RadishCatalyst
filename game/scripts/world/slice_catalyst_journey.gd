@@ -5,20 +5,25 @@ extends RefCounted
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Chemistry := Line.Catalyst
 const Step := Chemistry.Step
+const PassageJourney := preload("res://scripts/world/slice_passage_journey.gd")
+const Phase := PassageJourney.Phase
 
 var model: Line
 var line: Chemistry
+var passage: PassageJourney
 var step := Step.LOCKED
 var ore := Chemistry.SOUTH
 
 
 func _init(factory: Line) -> void:
 	model = factory
-	line = Chemistry.new(model)
+	passage = PassageJourney.new(model)
+	line = passage.order.line
 
 
 func refresh() -> void:
 	step = line.step()
+	passage.phase = passage.order.step() if step == Step.RUNNING else Phase.LOCKED
 	if step > Step.COLLECTOR:
 		ore = line.mine()
 
@@ -29,7 +34,42 @@ func select_mine(north: bool) -> void:
 
 
 func can_preview() -> bool:
-	return step in [Step.OFFER, Step.COLLECTOR, Step.REACTOR, Step.STORE]
+	return step in [Step.OFFER, Step.COLLECTOR, Step.REACTOR, Step.STORE] or passage.phase in [Phase.OFFER, Phase.BUILD]
+
+
+func confirmation() -> bool:
+	return step == Step.OFFER or passage.phase == Phase.OFFER
+
+
+func sliding() -> bool:
+	return step == Step.REACTOR or passage.phase == Phase.BUILD
+
+
+func first_x() -> int:
+	return passage.order.first_site().x if passage.phase == Phase.BUILD else Chemistry.first_site(ore).x
+
+
+func last_x() -> int:
+	return passage.order.last_site().x if passage.phase == Phase.BUILD else Chemistry.last_site(ore).x
+
+
+func confirmation_status() -> Dictionary:
+	return passage.order.refit_status() if passage.phase == Phase.OFFER else line.claim_status()
+
+
+func build_status(device: String, cell: Vector2i) -> Dictionary:
+	if passage.phase == Phase.BUILD:
+		return passage.order.build_status(cell)
+	return line.build_status(device, cell)
+
+
+func commit(device: String, cell: Vector2i) -> Dictionary:
+	if step == Step.OFFER:
+		return line.claim()
+	match passage.phase:
+		Phase.OFFER: return passage.order.refit()
+		Phase.BUILD: return passage.order.build(cell)
+	return line.build(device, cell)
 
 
 func target() -> Dictionary:
@@ -44,10 +84,13 @@ func target() -> Dictionary:
 			return Chemistry.footprint("reactor", site)
 		Step.INPUT, Step.OUTPUT: return line.reactor()
 		Step.STORE: return Chemistry.footprint("storage", Chemistry.STORES[ore])
+		Step.RUNNING: return passage.target()
 	return {}
 
 
 func in_range() -> bool:
+	if step == Step.RUNNING:
+		return passage.in_range()
 	if step == Step.SAMPLE:
 		return model.near_sample()
 	return model.near_entity(target())
@@ -68,10 +111,7 @@ func objective() -> String:
 			if model.completed_by_recipe.basic_catalyst > 0:
 				return "催化剂运输中   ·   等待首份到达专仓"
 			return "基础催化剂   ·   2 份晶体制成 1 份催化剂"
-		Step.RUNNING:
-			if line.received() >= 200:
-				return "催化剂仓已满   ·   已收 200 份"
-			return "化工线已投产   ·   催化剂入仓 %d 份   ·   F5 保存" % line.received()
+		Step.RUNNING: return passage.objective()
 	return ""
 
 
@@ -82,8 +122,8 @@ func guidance(bearing: String) -> String:
 		Step.COLLECTOR:
 			var route := "已选%s附近的晶矿" % ("北线" if ore == Chemistry.NORTH else "核心")
 			return route + "   ·   " + ("按 B 预览采集器" if bearing.is_empty() else "向" + bearing)
-		Step.SHIP, Step.RUNNING:
-			return _production_text()
+		Step.SHIP: return _production_text()
+		Step.RUNNING: return passage.guidance(bearing)
 	return bearing
 
 
@@ -102,6 +142,8 @@ func _production_text() -> String:
 
 
 func inventory() -> String:
+	if step == Step.RUNNING and passage.phase > Phase.OFFER:
+		return passage.inventory()
 	var rows := PackedStringArray(["核心板材  %d" % model.core.items.get("metal_plate", 0), "北仓板材  %d" % model.shipped()])
 	if step <= Step.RESEARCH:
 		rows.append("背包板材  %d / %d" % [model.bag.get("metal_plate", 0), Chemistry.PLATES])
@@ -119,6 +161,7 @@ func inventory() -> String:
 
 func action() -> String:
 	match step:
+		Step.RUNNING: return passage.action()
 		Step.OFFER:
 			if model.shipped() < Chemistry.PLATES:
 				return "北仓板材  %d / %d   ·   F 查看库存" % [model.shipped(), Chemistry.PLATES]
@@ -135,6 +178,7 @@ func action() -> String:
 
 func interact() -> Dictionary:
 	match step:
+		Step.RUNNING: return passage.interact()
 		Step.SAMPLE: return model.survey_sample(true)
 		Step.RESEARCH: return model.research(Line.Progression.SAMPLE)
 		Step.INPUT, Step.OUTPUT: return line.connect_belt(step == Step.OUTPUT)
@@ -142,6 +186,9 @@ func interact() -> Dictionary:
 
 
 func preview_title() -> String:
+	match passage.phase:
+		Phase.OFFER: return "改装制剂机   ·   1 个闲置粉碎机构件换 1 个反应器构件"
+		Phase.BUILD: return "制剂机选址   ·   移动鼠标或按 ← →"
 	match step:
 		Step.OFFER: return "开启样本工艺   ·   从北仓领取 %d 块金属板" % Chemistry.PLATES
 		Step.COLLECTOR: return "晶矿采集器   ·   确认后选定" + ("北线" if ore == Chemistry.NORTH else "核心") + "附近的晶矿"
@@ -151,6 +198,9 @@ func preview_title() -> String:
 
 
 func preview_hint(cell: Vector2i) -> String:
+	match passage.phase:
+		Phase.OFFER: return "保留原线   ·   改装后再保存，旧版无法打开新进度"
+		Phase.BUILD: return "耗反应器构件 1 个   ·   手动取放，无需接带"
 	match step:
 		Step.OFFER: return "领取后再保存，旧版将无法打开新进度"
 		Step.COLLECTOR: return "耗采集器 1 台   ·   全线还需 %d 段带" % Chemistry.belt_cost(ore)

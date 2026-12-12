@@ -5,6 +5,7 @@ extends Node
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Stage := preload("res://scripts/world/slice_journey.gd").Stage
 const Step := Line.Catalyst.Step
+const Phase := Line.Passage.Step
 
 var boot: Control
 var world: Node3D
@@ -16,7 +17,8 @@ var last_event := []
 var north_threshold := 2
 var elapsed_ms := 0
 var totals := {"walk": 0, "routing": 0, "plates_near_core": 0, "plates_elsewhere": 0,
-	"packs": 0, "shipment": 0, "north_pickup": 0, "catalyst_shipment": 0, "other": 0}
+	"packs": 0, "shipment": 0, "north_pickup": 0, "catalyst_shipment": 0,
+	"passage_materials": 0, "passage_work": 0, "other": 0}
 
 
 func _init(menu: Control) -> void:
@@ -59,7 +61,8 @@ func _process(_delta: float) -> void:
 		elapsed_ms += now - previous_ms
 	var plates: int = model.core.items.get("metal_plate", 0)
 	var step: Step = world.journey.chemistry.step
-	var event := [stage, step, boot.store.sequence, world.placement.active, world.completion_panel.visible,
+	var phase: Phase = world.journey.chemistry.passage.phase
+	var event := [stage, step, phase, model.bag.get("crust_solvent", 0), boot.store.sequence, world.placement.active, world.completion_panel.visible,
 		mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked()]
 	if previous_ms < 0 or event != last_event:
 		_report("start_or_resume" if previous_ms < 0 else "change")
@@ -79,6 +82,10 @@ func _process(_delta: float) -> void:
 		previous_bucket = "north_pickup"
 	elif step == Step.SHIP:
 		previous_bucket = "catalyst_shipment"
+	elif phase == Phase.WORK:
+		previous_bucket = "passage_work"
+	elif phase == Phase.PICKUP and world.journey.in_range() and world.journey.chemistry.passage.order.pickup_amount() == 0:
+		previous_bucket = "passage_materials"
 
 
 func _finish() -> void:
@@ -93,6 +100,8 @@ func _report(event: String) -> void:
 		"elapsed_ms": elapsed_ms, "totals_ms": totals,
 		"stage": Stage.keys()[world.journey.stage], "model_s": snappedf(model.time, 0.05),
 		"chemistry": Step.keys()[world.journey.chemistry.step], "catalyst": model.delivered,
+		"passage": Phase.keys()[world.journey.chemistry.passage.phase], "doses": model.bag.get("crust_solvent", 0),
+		"bag_catalyst": model.bag.get("catalyst", 0), "rich_crystal": model.bag.get("rich_crystal", 0),
 		"sequence": boot.store.sequence, "preview": world.placement.active,
 		"panel": world.completion_panel.visible, "linked": model.linked(),
 		"plates": model.core.items.get("metal_plate", 0), "kit": model.kits.refinery,
