@@ -71,8 +71,10 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 		return failure("存档必须是对象。")
 	if value.get("world_kind") != KIND or value.get("save_schema_version") != VERSION:
 		return failure("不支持的正式存档版本。")
-	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID or value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.SUPPLY]:
+	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID:
 		return failure("规则身份不匹配。")
+	if value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.PREWIRED_SUPPLY, FirstRun.SUPPLY]:
+		return failure("不支持的正式起步供给。")
 	if not _valid_id(value.get("world_id")) or value.world_id != expected_id:
 		return failure("世界身份无效。")
 	if not value.get("name") is String or value.name.strip_edges().is_empty() or value.name.length() > 48 or "\n" in value.name:
@@ -82,7 +84,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	var state: Variant = value.get("state")
 	if not state is Dictionary:
 		return failure("存档状态缺失。")
-	var model: IntegratedModel = FirstRun.new() if value.supply_id == FirstRun.SUPPLY else IntegratedModel.new()
+	var model: IntegratedModel = IntegratedModel.new() if value.supply_id == Integrated.SUPPLY_ID else FirstRun.new(value.supply_id)
 	var loaded := _load_state(model, state)
 	if not loaded.ok:
 		return loaded

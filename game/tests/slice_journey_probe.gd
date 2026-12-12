@@ -39,7 +39,9 @@ func _run() -> void:
 		measured += amount
 	expect(measured == clock.elapsed_ms and measured > 0, "disjoint timing buckets")
 	if mode == "prepare":
-		expect(clock.totals.walk > 0 and clock.totals.plates_near_core > 0, "walk and stationary pre-delivery time")
+		expect(clock.totals.walk > 0 and clock.totals.routing > 0 and clock.totals.plates_near_core > 0, "walk, routing and stationary pre-delivery time")
+	if world.model.supply_id == Line.SUPPLY:
+		expect(world.model.connected_corner() == Vector2i(-10, 20), "chosen inlet and bend persist")
 	_record("end")
 	print("Journey %s: %d assertions, %d failures" % [mode, checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
@@ -51,6 +53,18 @@ func _prepare() -> void:
 		return
 	await _key(KEY_F)
 	_record("mine on")
+	if not await _walk(2, 18.1) or not await _walk(0, -5.9):
+		return
+	expect(world.journey.stage == Stage.RETURN and world.journey.in_range(), "reached the open belt")
+	await _key(KEY_B)
+	for i in 3:
+		await _key(KEY_LEFT)
+		await _key(KEY_DOWN)
+	await _key(KEY_ENTER)
+	if world.journey.stage != Stage.PLATES or world.model.connected_corner() != Vector2i(-10, 20):
+		expect(false, "build the longest route: " + world.target_label.text)
+		return
+	_record("return connected")
 	if not await _walk(2, 20.5) or not await _walk(0, -10):
 		return
 	_record("at core")

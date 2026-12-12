@@ -27,17 +27,16 @@ static func build() -> Dictionary:
 	if not refinery.ok:
 		return _failure("refinery", [-24, 4], refinery)
 	var input_path := model.place_path(
-		_path([[-26, -11], [-26, 4], [-25, 4]]),
+		FirstRun.belt_cells([Vector2i(-26, -11), Vector2i(-26, 4), Vector2i(-25, 4)]),
 		model.DIRS.find(Vector2i.RIGHT)
 	)
 	if not input_path.ok:
 		return _failure("belt I->F", [], input_path)
-	var output_path := model.place_path(
-		_path([[-22, 4], [-11, 4], [-11, 9], [-11, 10], [-10, 10], [-7, 10], [-7, 17], [-8, 17], [-8, 21]]),
-		model.DIRS.find(Vector2i.DOWN)
-	)
+	# Keep the last belt facing the empty construction area. A queued plate
+	# can leave it without rotating, replacing or refunding the existing end.
+	var output_path := model.place_path(FirstRun.main_output(), model.DIRS.find(Vector2i.DOWN))
 	if not output_path.ok:
-		return _failure("belt F->core", [], output_path)
+		return _failure("belt F->return", [], output_path)
 	for spec in [["assembler", FirstRun.PRESS], ["storage", FirstRun.TERMINAL],
 			[model.Energy.GENERATOR, FirstRun.GENERATOR], ["splitter", FirstRun.FORK]]:
 		var placed := model.place(spec[0], spec[1], model.DIRS.find(Vector2i.DOWN) if spec[0] == "splitter" else 0)
@@ -47,28 +46,20 @@ static func build() -> Dictionary:
 	generator.fuel[model.Energy.CELL] = FirstRun.CELL_COUNT
 	# Core west output -> assembler -> west input. The north fork stops at
 	# the edge of the building lane until the player connects both ends.
-	for points in [[[-12, 23], [-16, 23], [-16, 24]], [[-12, 25]], [[-25, -7], [-15, -7]]]:
-		var path := _path(points)
+	var service_belts := [
+		FirstRun.belt_cells([Vector2i(-12, 23), Vector2i(-16, 23), Vector2i(-16, 24)]),
+		FirstRun.belt_cells([Vector2i(-12, 25)]),
+		FirstRun.belt_cells([Vector2i(-25, -7), Vector2i(-15, -7)]),
+	]
+	for path: Array[Vector2i] in service_belts:
 		var destination: Vector2i = path.back() + Vector2i.RIGHT
 		var line := model.place_path(path, 0, null if destination == FirstRun.INLET else destination)
 		if not line.ok:
-			return _failure("service belt", points, line)
+			return _failure("service belt", path, line)
 	collector.entity.enabled = false
 	model.revision += 1
 	model._refresh_automatic_power()
 	return {"ok": true, "model": model, "collector": collector.entity, "refinery": refinery.entity}
-
-
-static func _path(points: Array) -> Array[Vector2i]:
-	var result: Array[Vector2i] = []
-	result.append(Vector2i(points[0][0], points[0][1]))
-	for point in points.slice(1):
-		var target := Vector2i(point[0], point[1])
-		while result.back() != target:
-			var current: Vector2i = result.back()
-			var delta: Vector2i = target - current
-			result.append(current + Vector2i(signi(delta.x), signi(delta.y)))
-	return result
 
 
 static func _failure(step: String, cell: Array, result: Dictionary) -> Dictionary:

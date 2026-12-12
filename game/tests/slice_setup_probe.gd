@@ -33,6 +33,9 @@ func _run() -> void:
 	model.actor.x = -29.0
 	model.actor.z = -11.0
 	expect(model.set_device_enabled(collector.id, true).ok, "activate collector")
+	model.actor.x = -7.5
+	model.actor.z = 16.5
+	expect(model.connect_return(Vector2i(-8, 17)).ok, "connect the return line")
 	print("slice setup: advancing")
 	model.advance(180.0, 4000)
 	print("slice setup: advanced")

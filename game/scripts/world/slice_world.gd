@@ -31,6 +31,7 @@ var completion_panel: PanelContainer
 var completion_label: Label
 
 var camera_distance := 21.0
+var _build_pan := Vector3.ZERO
 var device_nodes := {}
 var last_revision := -1
 var journey: Journey
@@ -55,7 +56,7 @@ func _ready() -> void:
 		return
 	journey = Journey.new(model)
 	if journey.expanded:
-		placement = Placement.new(model, font)
+		placement = Placement.new(model, font, sightlines)
 		add_child(placement)
 	for item in ["iron_ore", "metal_plate", "porous_carrier", "construction_pack"]:
 		var color: Color = {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
@@ -85,15 +86,23 @@ func _process(delta: float) -> void:
 		_handle_movement(delta)
 	model.advance(minf(delta, 0.1))
 	_update_quest()
+	var preview := PackedVector3Array()
 	if placement != null and placement.active:
-		placement.refresh()
+		if placement.routing and not journey.in_range():
+			placement.cancel()
+			_toast("已离开带尾，取消接带。")
+		else:
+			placement.refresh()
+			preview = placement.focus_points()
 	if model.revision != last_revision:
 		last_revision = model.revision
 		_rebuild_devices()
 	_update_cargo()
 	graybox.update_delivery(delta)
 	_update_camera(delta, false)
-	sightlines.update(camera, player.global_position, placement)
+	if placement != null and placement.routing:
+		placement.route.sync_pointer(camera)
+	sightlines.update(camera, player.global_position, preview)
 	_update_marker()
 	_update_hud(delta)
 
@@ -122,17 +131,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			match event.physical_keycode:
 				KEY_ESCAPE, KEY_B:
 					placement.cancel()
-				KEY_LEFT, KEY_RIGHT:
-					placement.cell.x = clampi(placement.cell.x + (1 if event.physical_keycode == KEY_RIGHT else -1), Line.INLET.x, Line.OUTLET.x)
-					placement.refresh()
-				KEY_ENTER, KEY_F: _confirm_build()
+				KEY_LEFT: placement.adjust(Vector2i.LEFT)
+				KEY_RIGHT: placement.adjust(Vector2i.RIGHT)
+				KEY_UP: placement.adjust(Vector2i.UP)
+				KEY_DOWN: placement.adjust(Vector2i.DOWN)
+				KEY_ENTER, KEY_KP_ENTER: _confirm_build()
+				KEY_F:
+					if not placement.routing:
+						_confirm_build()
 			return
 		match event.physical_keycode:
 			KEY_F: _interact()
 			KEY_B:
-				if journey.stage == Stage.BUILD:
+				if journey.stage == Stage.BUILD or (journey.stage == Stage.RETURN and journey.in_range()):
 					toast_label.visible = false
-					placement.begin()
+					placement.begin(journey.stage == Stage.RETURN)
+				elif journey.stage == Stage.RETURN:
+					_toast("靠近标记处的传送带末端再按 B。")
 				else:
 					_toast(journey.objective())
 	elif event is InputEventMouseMotion and placement != null and placement.active:
@@ -151,7 +166,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _confirm_build() -> void:
-	var result: Dictionary = model.build_furnace(placement.cell)
+	var result: Dictionary = model.connect_return(placement.route.corner) if placement.routing else model.build_furnace(placement.cell)
 	if not result.ok:
 		# The live placement hint already shows the current rejection reason.
 		placement.refresh()
@@ -550,11 +565,20 @@ func _update_camera(delta: float, snap: bool) -> void:
 	var horizontal := cos(deg_to_rad(50.0)) * camera_distance
 	var vertical := sin(deg_to_rad(50.0)) * camera_distance
 	var desired := player.position + Vector3(0.0, vertical, horizontal)
+	# Translate both ends of the existing C2 camera arm together. Even the
+	# closest zoom must include the open end, all five rows and the inlets.
+	var pan := Vector3.ZERO
+	if placement != null and placement.routing:
+		pan = placement.route.camera_focus() - player.position
 	if snap or delta <= 0.0:
 		camera.position = desired
+		_build_pan = pan
 	else:
-		camera.position = camera.position.lerp(desired, clampf(delta * 10.0, 0.0, 1.0))
-	camera.look_at(player.position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+		var weight := clampf(delta * 10.0, 0.0, 1.0)
+		camera.position = (camera.position - _build_pan).lerp(desired, weight)
+		_build_pan = _build_pan.lerp(pan, weight)
+	camera.position += _build_pan
+	camera.look_at(player.position + Vector3.UP + _build_pan, Vector3.UP)
 
 
 func _update_marker() -> void:
@@ -566,6 +590,8 @@ func _update_marker() -> void:
 	var anchor := _label_anchor(goal.type, shape) + Vector3.UP * 0.9
 	if journey.stage == Stage.LINK:
 		anchor.y = 0.5
+	elif journey.stage == Stage.RETURN:
+		anchor.y = 1.0
 	elif goal.type == "assembler":
 		anchor += Vector3(-1.0, -0.55, 0)
 	var goal_point := Vector3(goal.x, 0.0, goal.z) + anchor
@@ -597,6 +623,9 @@ func _update_hud(delta: float) -> void:
 				press.input.get("porous_carrier", 0), model.completed_by_recipe.direct_refining]
 			if journey.stage == Stage.PROCESS and press.processing:
 				inventory_label.text += "\n组装剩余  %d 秒" % ceili(model.recipes[press.recipe_id].seconds - press.progress)
+			elif journey.stage == Stage.RETURN:
+				var head: Dictionary = model.entity_at(Line.RETURN_HEAD)
+				inventory_label.text += "\n" + ("带尾有板，等待接通" if head.cargo == "metal_plate" else "回程带待接通")
 			elif journey.stage == Stage.PLATES:
 				var primary: Dictionary = model.entity_at(Line.PRIMARY)
 				inventory_label.text += "\n精炼余 %d 秒" % ceili(model.recipes[primary.recipe_id].seconds - primary.progress) if primary.processing else "\n主炉等待铁矿"
@@ -607,7 +636,10 @@ func _update_hud(delta: float) -> void:
 			"已并网" if model.linked() else "独立", state.sources[gen.id], ceili(model.seconds_left())]
 		if not journey.furnace.is_empty():
 			power_label.text += "\n新炉  " + model.feedback(journey.furnace).label
-	if building:
+	if building and placement.routing:
+		target_label.text = "2/5   回程接带   ·   ← → 选入口，↑ ↓ 选拐点\n" + placement.hint()
+		prompt_label.text = "左键 / Enter 铺设    ·    右键 / Esc 取消"
+	elif building:
 		target_label.text = "4/5   北线选址   ·   移动鼠标或按 ← →\n" + placement.hint()
 		prompt_label.text = "左键 / Enter 放置    ·    右键 / Esc 取消"
 	elif not journey.action().is_empty() and journey.in_range():

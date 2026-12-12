@@ -81,6 +81,8 @@ func run_line(m: Line) -> void:
 	expect(m.start_feed().ok and not m.start_feed().ok, "one feed")
 	locate(m, -29, -11)
 	expect(m.set_device_enabled(m.entity_at(Line.MINE).id, true).ok, "mine active")
+	locate(m, -7.5, 16.5)
+	expect(m.connect_return(Vector2i(-9, 19)).ok, "connect middle port")
 	m.advance(105)
 	print("first line ", m.core.items, " press ", m.entity_at(Line.PRESS).input)
 	expect(m.entity_at(Line.PRESS).input.get("porous_carrier") == 2, "carriers reach press")

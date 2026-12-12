@@ -3,7 +3,7 @@ extends RefCounted
 ## Objectives are a view of durable production facts. No scene-local counter
 ## or model-wide batch count can stand in for a shipment on the new line.
 const Line := preload("res://scripts/core/first_run_model.gd")
-enum Stage { FEED, MINE, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE }
+enum Stage { FEED, MINE, RETURN, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE }
 
 var model: RefCounted
 var expanded: bool
@@ -36,6 +36,8 @@ func _stage() -> Stage:
 	if not model.entity_at(Line.MINE).enabled:
 		return Stage.MINE
 	if model.assembly_counts.refinery == 0:
+		if model.supply_id == Line.SUPPLY and model.connected_corner() == Vector2i.ZERO:
+			return Stage.RETURN
 		if model.bag.has("metal_plate"):
 			return Stage.CARRY
 		if not model.packs_in_progress():
@@ -58,8 +60,9 @@ func target() -> Dictionary:
 	match stage:
 		Stage.FEED, Stage.ASSEMBLE: return model.core
 		Stage.MINE: return model.entity_at(Line.MINE)
+		Stage.RETURN: return model.entity_at(Line.RETURN_HEAD)
 		Stage.PLATES:
-			if model.completed_by_recipe.get("direct_refining", 0) == 0:
+			if model.supply_id != Line.SUPPLY and model.completed_by_recipe.get("direct_refining", 0) == 0:
 				return model.entity_at(Line.PRIMARY)
 			return model.core
 		Stage.CARRY, Stage.PROCESS: return model.entity_at(Line.PRESS)
@@ -75,10 +78,16 @@ func objective() -> String:
 	match stage:
 		Stage.FEED: return "1/5   在核心按 F，将起步载体送往组装机"
 		Stage.MINE: return "1/5   前往西北矿点，按 F 启动铁矿采集器"
+		Stage.RETURN:
+			if in_range():
+				return "2/5   按 B 将带尾接到核心的黄色进料口"
+			return "2/5   前往核心北侧的传送带末端，按 B 接带"
 		Stage.PLATES:
 			if not expanded:
 				return "预置线   等待第一块金属板送入核心"
 			if plates < Line.PLATES:
+				if model.supply_id == Line.SUPPLY:
+					return "2/5   回程已接通   ·   核心收到金属板 %d / %d" % [plates, Line.PLATES]
 				if model.completed_by_recipe.direct_refining == 0:
 					return "2/5   跟随矿带到精炼炉，等待首批金属板"
 				return "2/5   顺着出料带返回核心   ·   金属板 %d / %d" % [plates, Line.PLATES]
@@ -109,6 +118,7 @@ func action() -> String:
 	match stage:
 		Stage.FEED: return "F  输送 2 份多孔载体"
 		Stage.MINE: return "F  启动采集器"
+		Stage.RETURN: return "B  铺设回程传送带"
 		Stage.PLATES:
 			if expanded and model.core.items.get("metal_plate", 0) >= Line.PLATES:
 				return "F  领取金属板 ×%d" % Line.PLATES
@@ -128,6 +138,7 @@ func interact() -> Dictionary:
 	match stage:
 		Stage.FEED: return model.start_feed()
 		Stage.MINE: return model.set_device_enabled(target().id, true)
+		Stage.RETURN: return model.failure("在带尾按 B 选择入口与拐点。")
 		Stage.PLATES: return model.collect_plates()
 		Stage.CARRY: return model.transfer(target().id, "metal_plate", true, true)
 		Stage.ASSEMBLE: return model.build_kit()

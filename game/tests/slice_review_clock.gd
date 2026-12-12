@@ -14,7 +14,7 @@ var previous_bucket := ""
 var last_event := []
 var north_threshold := 2
 var elapsed_ms := 0
-var totals := {"walk": 0, "plates_near_core": 0, "plates_elsewhere": 0, "packs": 0, "shipment": 0, "other": 0}
+var totals := {"walk": 0, "routing": 0, "plates_near_core": 0, "plates_elsewhere": 0, "packs": 0, "shipment": 0, "other": 0}
 
 
 func _init(menu: Control) -> void:
@@ -64,7 +64,9 @@ func _process(_delta: float) -> void:
 	previous_ms = now
 	previous_position = pos
 	previous_bucket = "other"
-	if stage == Stage.PLATES and plates < Line.PLATES:
+	if stage == Stage.RETURN:
+		previous_bucket = "routing"
+	elif stage == Stage.PLATES and plates < Line.PLATES:
 		previous_bucket = "plates_near_core" if model.near_entity(model.core) else "plates_elsewhere"
 	elif stage == Stage.PROCESS:
 		previous_bucket = "packs"

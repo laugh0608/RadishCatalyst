@@ -1,6 +1,8 @@
 extends Node3D
 
 const Line := preload("res://scripts/core/first_run_model.gd")
+const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
+const ReturnPreview := preload("res://scripts/world/slice_return_preview.gd")
 const GOOD := Color(0.23, 0.97, 0.68, 0.55)
 const BAD := Color(1.0, 0.24, 0.19, 0.62)
 const INCOMING := Color(0.32, 0.82, 1.0, 0.8)
@@ -14,11 +16,17 @@ var east: MeshInstance3D
 var site_material: StandardMaterial3D
 var display_font: Font
 var active := false
+var routing := false
+var route: ReturnPreview
+var furnace := Node3D.new()
 
 
-func _init(factory: Line, typeface: Font) -> void:
+func _init(factory: Line, typeface: Font, view: Sightlines) -> void:
 	model = factory
 	display_font = typeface
+	route = ReturnPreview.new(factory, view)
+	add_child(route)
+	add_child(furnace)
 	preview = _highlight(GOOD)
 	site_material = preview.material_override
 	west = _highlight(INCOMING)
@@ -40,7 +48,7 @@ func _highlight(color: Color) -> MeshInstance3D:
 	material.albedo_color = color
 	n.material_override = material
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(n)
+	furnace.add_child(n)
 	return n
 
 
@@ -54,13 +62,18 @@ func _label(text: String) -> Label3D:
 	label.no_depth_test = true
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.text = text
-	add_child(label)
+	furnace.add_child(label)
 	return label
 
 
-func begin() -> void:
+func begin(return_belt := false) -> void:
 	active = true
 	visible = true
+	routing = return_belt
+	furnace.visible = not routing
+	if routing:
+		route.begin()
+		return
 	cell = Line.DEFAULT_SITE
 	refresh()
 
@@ -68,9 +81,22 @@ func begin() -> void:
 func cancel() -> void:
 	active = false
 	visible = false
+	routing = false
+	route.visible = false
+
+
+func adjust(step: Vector2i) -> void:
+	if routing:
+		route.adjust(step)
+	elif step.x != 0:
+		cell.x = clampi(cell.x + step.x, Line.INLET.x, Line.OUTLET.x)
+		refresh()
 
 
 func point_at(camera: Camera3D, cursor: Vector2) -> void:
+	if routing:
+		route.point_at(camera, cursor)
+		return
 	var hit: Variant = Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(cursor), camera.project_ray_normal(cursor))
 	if hit != null:
 		cell = Vector2i(roundi(hit.x - 1.0), Line.INLET.y)
@@ -80,8 +106,11 @@ func point_at(camera: Camera3D, cursor: Vector2) -> void:
 func refresh() -> void:
 	if not active:
 		return
+	if routing:
+		route.refresh()
+		return
 	var result := model.site_status(cell)
-	position = Vector3(cell.x, 0, cell.y)
+	furnace.position = Vector3(cell.x, 0, cell.y)
 	preview.position = Vector3(1, 0.7, 1.5)
 	preview.scale = Vector3(2, 1.4, 3)
 	site_material.albedo_color = GOOD if result.ok else BAD
@@ -99,6 +128,8 @@ func refresh() -> void:
 
 
 func hint() -> String:
+	if routing:
+		return route.hint()
 	var result := model.site_status(cell)
 	if not result.ok:
 		return result.reason
@@ -106,7 +137,10 @@ func hint() -> String:
 
 
 func focus_points() -> PackedVector3Array:
+	if routing:
+		return route.focus_points()
 	var points := PackedVector3Array()
+	points.append(furnace.position + preview.position)
 	if west.visible:
 		for x in range(Line.INLET.x, Line.OUTLET.x + 1):
 			points.append(Vector3(x + 0.5, 0.12, cell.y + 0.5))

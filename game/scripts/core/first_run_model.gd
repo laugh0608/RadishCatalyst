@@ -1,7 +1,8 @@
 extends "res://scripts/core/integrated_model.gd"
 
 ## Fixed starter supply. The new lane uses the normal grid, recipes and kits.
-const SUPPLY := "factory_first_run_v1"
+const PREWIRED_SUPPLY := "factory_first_run_v1"
+const SUPPLY := "factory_first_run_v2"
 const MINE := Vector2i(-28, -12)
 const PRIMARY := Vector2i(-24, 4)
 const PRESS := Vector2i(-15, 24)
@@ -12,14 +13,21 @@ const LINK := Vector2i(-17, -10)
 const INLET := Vector2i(-14, -7)
 const OUTLET := Vector2i(-4, -7)
 const DEFAULT_SITE := Vector2i(-10, -7)
+const NORTH_BELTS := OUTLET.x - INLET.x - 1
+const RETURN_HEAD := Vector2i(-7, 16)
+const RETURN_START := RETURN_HEAD + Vector2i.DOWN
+const RETURN_END_Z := Integrated.CORE_CELL.y - 1
+const WEST_INLET: int = Integrated.CORE_CELL.x + Integrated.CELLS[0][0].x
+const EAST_INLET: int = Integrated.CORE_CELL.x + Integrated.CELLS[0][2].x
+const PREWIRED_CORNER := Vector2i(-8, 17)
 const CELL_COUNT := 5
 const PACKS: int = Expansion.ASSEMBLY_COST.refinery
 const PLATES: int = Expansion.RECIPES.construction_assembly.input.metal_plate * PACKS
 
 
-func _init() -> void:
+func _init(supply: String = SUPPLY) -> void:
 	super()
-	supply_id = SUPPLY
+	supply_id = supply
 	kits[Energy.GENERATOR] = 1
 	starting_items = Progression.NODES[Progression.ASSEMBLY].cost.duplicate()
 	Items.add(starting_items, "porous_carrier", PACKS * Expansion.RECIPES.construction_assembly.input.porous_carrier)
@@ -57,6 +65,8 @@ func check_restored_line() -> Dictionary:
 		return failure("首程预置设备配方无效")
 	if (started() and core.outputs.OUT_W0.item != "porous_carrier") or (entity_at(MINE).enabled and not started()):
 		return failure("载体输送或采集状态无效")
+	if not _valid_return():
+		return failure("主炉回程、传送带数量或核心收料记录不符")
 	var generator := entity_at(GENERATOR)
 	if not generator.fuel.is_empty() and (generator.fuel.size() != 1 or not generator.fuel.has(Energy.CELL)
 			or generator.fuel[Energy.CELL] < 1 or generator.fuel[Energy.CELL] > CELL_COUNT):
@@ -124,6 +134,127 @@ func start_feed() -> Dictionary:
 	if started():
 		return failure("载体输送已启动")
 	return configure_output(core.id, "OUT_W0", "porous_carrier", true)
+
+
+static func belt_cells(points: Array[Vector2i]) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = [points[0]]
+	for target: Vector2i in points.slice(1):
+		var cursor: Vector2i = cells.back()
+		var delta := target - cursor
+		var step := delta.sign()
+		assert(step.x == 0 or step.y == 0)
+		for _i in absi(delta.x) + absi(delta.y):
+			cursor += step
+			cells.append(cursor)
+	return cells
+
+
+static func main_output() -> Array[Vector2i]:
+	return belt_cells([Vector2i(-22, 4), Vector2i(-11, 4), Vector2i(-11, 10), Vector2i(-7, 10), RETURN_HEAD])
+
+
+static func return_path(corner: Vector2i) -> Array[Vector2i]:
+	# Include the outlet column in the preview so a reversed connection
+	# has a visible explanation. Only real dockable inputs may be built.
+	if corner.x < WEST_INLET or corner.x > RETURN_START.x or corner.y < RETURN_START.y or corner.y > RETURN_END_Z:
+		return []
+	return belt_cells([RETURN_START, Vector2i(RETURN_START.x, corner.y), corner, Vector2i(corner.x, RETURN_END_Z)])
+
+
+func _belt_faces(cell: Vector2i, direction: Vector2i) -> bool:
+	var belt := entity_at(cell)
+	return belt.get("type") == "belt" and DIRS[belt.dir] == direction
+
+
+func connected_corner() -> Vector2i:
+	# Follow only the permitted south, west, south spans. The empty
+	# sentinel is outside the build area. No separate quest flag is saved.
+	if not _belt_faces(RETURN_HEAD, Vector2i.DOWN):
+		return Vector2i.ZERO
+	var cell := RETURN_START
+	while cell.y <= RETURN_END_Z and _belt_faces(cell, Vector2i.DOWN):
+		cell.y += 1
+	while cell.x > WEST_INLET and _belt_faces(cell, Vector2i.LEFT):
+		cell.x -= 1
+	if cell.x > EAST_INLET or cell.y > RETURN_END_Z:
+		return Vector2i.ZERO
+	for z in range(cell.y, RETURN_END_Z + 1):
+		if not _belt_faces(Vector2i(cell.x, z), Vector2i.DOWN):
+			return Vector2i.ZERO
+	return cell
+
+
+func return_status(corner: Vector2i) -> Dictionary:
+	if supply_id != SUPPLY or connected_corner() != Vector2i.ZERO:
+		return failure("主炉回程已接通")
+	if not started() or not entity_at(MINE).enabled:
+		return failure("请先启动西北铁矿采集器")
+	if not _belt_faces(RETURN_HEAD, Vector2i.DOWN):
+		return failure("主炉出料带末端方向不符")
+	if not near_entity(entity_at(RETURN_HEAD)):
+		return failure("请靠近核心北侧的传送带末端")
+	var path := return_path(corner)
+	if path.is_empty():
+		return failure("在三个黄色入口前的方格内选择拐点")
+	if corner.x == RETURN_START.x:
+		return failure("青色箭头是出料口，请改选左侧黄色进料口")
+	var destination := Vector2i(corner.x, Integrated.CORE_CELL.y)
+	var dock := belt_dock_status(path, destination)
+	if not dock.ok:
+		return failure(dock.reason)
+	if kits.belt < path.size() + NORTH_BELTS:
+		return failure("传送带不足，需为北线预留 %d 段" % NORTH_BELTS)
+	for cell in path:
+		var valid := placement("belt", cell)
+		if not valid.ok:
+			return valid
+	return success({"path": path, "destination": destination, "port": dock.input})
+
+
+func connect_return(corner: Vector2i) -> Dictionary:
+	var status := return_status(corner)
+	if not status.ok:
+		return status
+	return place_path(status.path, DIRS.find(Vector2i.DOWN), status.destination)
+
+
+func _valid_return() -> bool:
+	var belt_count := 0
+	for entity in entities:
+		if entity.type == "belt":
+			belt_count += 1
+	if belt_count + kits.belt != Integrated.SUPPLY.belt:
+		return false
+	var trunk := main_output()
+	for i in trunk.size():
+		var next: Vector2i = trunk[i + 1] if i + 1 < trunk.size() else RETURN_START
+		if not _belt_faces(trunk[i], next - trunk[i]):
+			return false
+	var occupied := 0
+	for x in range(WEST_INLET, RETURN_START.x + 1):
+		for z in range(RETURN_START.y, RETURN_END_Z + 1):
+			if not entity_at(Vector2i(x, z)).is_empty():
+				occupied += 1
+	# Plates can only enter through this line. The cursor is kept even
+	# after pickup, so it must agree with stock and subsequent processing.
+	var received: bool = (core.items.has("metal_plate") or bag.has("metal_plate")
+		or packs_in_progress() or assembly_counts.refinery > 0)
+	if received != core.input_cursors.has("metal_plate"):
+		return false
+	if occupied == 0:
+		return supply_id == SUPPLY and not received
+	var corner := connected_corner()
+	if corner == Vector2i.ZERO or occupied != return_path(corner).size():
+		return false
+	if supply_id == PREWIRED_SUPPLY:
+		if corner != PREWIRED_CORNER:
+			return false
+	elif not entity_at(MINE).enabled:
+		return false
+	if not received:
+		return true
+	var dock := belt_dock_status(return_path(corner), Vector2i(corner.x, Integrated.CORE_CELL.y))
+	return dock.ok and core.input_cursors.metal_plate == dock.input.index + 1
 
 
 func collect_plates() -> Dictionary:
@@ -194,7 +325,7 @@ func site_status(cell: Vector2i) -> Dictionary:
 		return failure("超出北线供电范围，请移近发电机")
 	if not near_entity(entity_at(GENERATOR)) and not near_entity(target):
 		return failure("请靠近发电机或预选炉位再施工")
-	if kits.belt < OUTLET.x - INLET.x - 1:
+	if kits.belt < NORTH_BELTS:
 		return failure("传送带不足，无法接入两端")
 	for x in range(INLET.x, OUTLET.x + 1):
 		if not entity_at(Vector2i(x, INLET.y)).is_empty():

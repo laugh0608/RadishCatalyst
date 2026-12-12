@@ -43,9 +43,13 @@ func _run() -> void:
 	await _move(-29, -11)
 	await _shot("02-mine")
 	await _key(KEY_F)
-	expect(world.journey.stage == Stage.PLATES, "mine enabled")
+	expect(world.journey.stage == Stage.RETURN, "mine enabled, return belt still open")
 	expect(world.model.entity_at(Line.MINE).enabled, "collector state")
-	world.model.advance(105)
+	await _return_belt()
+	if world == null or not failures.is_empty():
+		quit(1)
+		return
+	world.model.advance(20)
 	await _move(-23, 3)
 	await _shot("03-iron")
 	await _move(-10, 21)
@@ -65,12 +69,13 @@ func _run() -> void:
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.BUILD, "generator enabled")
 	await _key(KEY_F5)
-	expect(boot.store.sequence == 2, "saved before expansion")
+	expect(boot.store.sequence == 3, "saved before expansion")
 	await _enter(false)
 	if world == null:
 		quit(1)
 		return
 	expect(world.journey.stage == Stage.BUILD and world.model.kits.refinery == 1, "continue before expansion")
+	expect(world.model.connected_corner() == Vector2i(-9, 19), "return survives save before expansion")
 	expect(world.player.position.is_equal_approx(Vector3(-10.5, 0, -8.2)), "position restored")
 	await _key(KEY_B)
 	expect(world.placement.active, "preview")
@@ -111,10 +116,10 @@ func _run() -> void:
 	await _shot("09-link")
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.DONE, "completion")
-	expect(world.completion_panel.visible and boot.store.sequence == 3, "completion panel and autosave")
+	expect(world.completion_panel.visible and boot.store.sequence == 4, "completion panel and autosave")
 	await _shot("10-done")
 	await _click(world.save_button)
-	expect(not world.completion_panel.visible and boot.store.sequence == 4, "save and continue")
+	expect(not world.completion_panel.visible and boot.store.sequence == 5, "save and continue")
 	var count: int = world.model.shipped()
 	await _enter(false)
 	if world == null:
@@ -140,6 +145,96 @@ func _run() -> void:
 	await _shot("12-depleted")
 	print("Slice scene probe: %d assertions, %d failures" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+
+func _return_belt() -> void:
+	var original: int = world.model.kits.belt
+	await _key(KEY_B)
+	expect(not world.placement.active and world.toast_label.text.contains("靠近"), "no remote preview")
+	world.model.advance(108, 2400)
+	await _move(-5.9, 16.5)
+	expect(world.model.entity_at(Line.RETURN_HEAD).cargo == "metal_plate", "queued shipment")
+	expect(world.prompt_label.text.contains("B") and not world.model.core.items.has("metal_plate"), "prompt at the head")
+	await _shot("02a-queue")
+	await _key(KEY_B)
+	expect(world.placement.routing and not world.placement.furnace.visible and _guides_visible(), "only belt preview")
+	world._update_camera(0.0, true)
+	await _shot("02b-choice")
+	await _key(KEY_ENTER)
+	expect(world.placement.routing and world.model.kits.belt == original, "choose a route first")
+	await _key(KEY_LEFT)
+	await _key(KEY_DOWN)
+	expect(world.placement.route.corner == Vector2i(-8, 18), "keyboard changes the bend")
+	await _key(KEY_ESCAPE)
+	expect(_ordinary_view() and world.model.kits.belt == original, "no charge on escape")
+	await _key(KEY_B)
+	await _key(KEY_RIGHT)
+	world._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await process_frame
+	expect(not world.placement.active and _ordinary_view(), "no lingering placement after focus loss")
+	await _key(KEY_B)
+	await _key(KEY_LEFT)
+	await _mouse(world.get_viewport().get_visible_rect().size * 0.5, MOUSE_BUTTON_RIGHT)
+	expect(not world.placement.active and world.model.kits.belt == original, "right click cancels")
+	await _key(KEY_B)
+	await _key(KEY_B)
+	expect(not world.placement.active and _ordinary_view(), "B cancels")
+	await _key(KEY_B)
+	await _move(-4.0, 16.5)
+	expect(not world.placement.active, "walking away cancels")
+	await _move(-5.9, 16.5)
+	await _key(KEY_B)
+	await _key(KEY_RIGHT)
+	expect(world.placement.route.corner == Vector2i(-10, 17), "other keyboard inlet")
+	await _key(KEY_F5)
+	expect(boot.store.sequence == 2 and world.placement.routing, "save while previewing")
+	await _enter(false)
+	if world == null:
+		return
+	expect(world.journey.stage == Stage.RETURN and not world.placement.active and _ordinary_view(), "resume without ghost route")
+	expect(world.model.kits.belt == original and world.model.entity_at(Line.RETURN_HEAD).cargo == "metal_plate", "stock and queue restored")
+	await _key(KEY_B)
+	world._update_camera(0.0, true)
+	await _route_point(Vector2i(-7, 19), true)
+	expect(world.placement.routing and world.model.kits.belt == original and world.target_label.text.contains("出料口"), "reject outlet click")
+	await _shot("02c-outlet")
+	await _route_point(Vector2i(-10, 21))
+	world.camera_distance = 16
+	world._update_camera(0.0, true)
+	await process_frame
+	await process_frame
+	expect(world.placement.route.corner.y == 20, "stationary pointer follows the zoomed grid")
+	await _key(KEY_UP)
+	var chosen: Vector2i = world.placement.route.corner
+	world.camera_distance = 28
+	world._update_camera(0.0, true)
+	await process_frame
+	await process_frame
+	expect(world.placement.route.corner == chosen, "keyboard selection survives zoom")
+	var port: Vector2 = world.camera.unproject_position(Vector3(-7.5, 0.321, 22.35))
+	await _aim(port, false)
+	expect(world.placement.route.corner == Vector2i(-8, chosen.y), "direct inlet hover preserves the turn row")
+	for zoom in [16, 28, 21]:
+		world.camera_distance = zoom
+		world._update_camera(0.0, true)
+		await _route_point(Vector2i(-9, 19))
+		expect(world.placement.route.corner == Vector2i(-9, 19), "mouse selection at %d" % zoom)
+		expect(world.target_label.text.contains("7 段"), "updated cost at %d: %s" % [zoom, world.target_label.text])
+		var pos: Vector2 = world.camera.unproject_position(Vector3(-9.5, 0.321, 22.35))
+		expect(pos.y < root.get_visible_rect().size.y * 0.9, "inlets above prompts at %d" % zoom)
+		await _shot("02d-route-%d" % zoom)
+	await _route_point(Vector2i(-9, 19), true)
+	expect(world.journey.stage == Stage.PLATES and _ordinary_view(), "mouse confirm exits placement")
+	expect(world.model.connected_corner() == Vector2i(-9, 19) and world.model.kits.belt == original - 7, "pay for exactly seven belts")
+	await _move(-10.5, 20.5)
+	await _shot("02e-connected")
+	await _key(KEY_B)
+	expect(not world.placement.active and world.model.kits.belt == original - 7, "repeat cannot rebuild")
+
+
+func _route_point(cell: Vector2i, confirm := false) -> void:
+	var pos: Vector2 = world.camera.unproject_position(Vector3(cell.x + 0.5, 0.15, cell.y + 0.5))
+	await _aim(pos, confirm)
 
 
 func _enter(fresh: bool) -> void:
@@ -193,12 +288,19 @@ func _ordinary_view() -> bool:
 
 func _point(cell: Vector2i, confirm := false) -> void:
 	var pos: Vector2 = world.camera.unproject_position(Vector3(cell.x + 1, 0, cell.y + 1.5))
+	await _aim(pos, confirm)
+
+
+func _aim(pos: Vector2, confirm: bool) -> void:
 	if confirm:
 		await _mouse(pos)
 	else:
 		var motion := InputEventMouseMotion.new()
 		motion.position = pos
 		root.push_input(motion, true)
+		# process_frame is emitted before the world's _process. After a
+		# screenshot, the first signal precedes the HUD update.
+		await process_frame
 		await process_frame
 
 
@@ -217,7 +319,7 @@ func _click(button: Button) -> void:
 	expect(activations[0] == 1, "single click activation: " + button.text)
 
 
-func _mouse(pos: Vector2) -> void:
+func _mouse(pos: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	# A single gesture must not interleave with a physical pointer move.
 	var motion := InputEventMouseMotion.new()
 	motion.position = pos
@@ -225,9 +327,9 @@ func _mouse(pos: Vector2) -> void:
 	root.push_input(motion, true)
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_index = button
 		event.window_id = root.get_window_id()
-		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		event.button_mask = (MOUSE_BUTTON_MASK_LEFT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT) if down else 0
 		event.position = pos
 		event.pressed = down
 		root.push_input(event, true)

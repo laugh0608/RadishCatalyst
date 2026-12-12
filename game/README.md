@@ -33,8 +33,10 @@ godot --path game
 
 ## 当前状态
 
-Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已接入。新游戏从核心按 F 开始，用 WASD 移动、滚轮缩放、F 近身交互、F5 保存。将自产金属板送入组装机，回核心装配第二台炉，再到北线启动发电机。按 B 进入建造，移动鼠标或按左右键选址，左键或 Enter 确认，右键或 Esc 取消。靠近新炉按 F 依次接通进出料，北仓收到金属板后去联络点并网。并网后可关闭发电机节约电芯。
+Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已接入。WASD 移动、滚轮缩放、F 近身交互、F5 保存。新游戏先在核心按 F 送出载体，到西北铁矿启矿，再到核心北侧带尾按 B [接通回程](../docs/features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)。选择黄色入口前的方格，横向选入口、纵向选拐点。也可用左右、上下键调整。左键或 Enter 铺设，右键或 Esc 取消。
 
-12 月 2 日版预置档可以继续原生产线。新游戏使用独立起步供给，旧档不会自动出现北线。验证路径见 [Game Probes](tests/README.md)。[首次人工试玩](../docs/devlogs/2026-W50.md#formal-first-play)已走通并网。灰盒核心的黄色箭头表示收料，青色箭头表示出料。设备遮住人物时显示轮廓，按住 Alt（Mac 为 ⌥）可[查看附近物流](../docs/features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。节奏和人工续档待复核。
+将 4 块自产金属板送入组装机，回核心装配第二台炉，再到北线启动发电机。按 B 进入建造，移动鼠标或按左右键选址，左键或 Enter 确认，右键或 Esc 取消。靠近新炉按 F 依次接通进出料，北仓收到金属板后去联络点并网。并网后可关闭发电机节约电芯。
+
+12 月 2 日版预置档保留原生产线。[首次人工试玩](../docs/devlogs/2026-W50.md#formal-first-play)的扩建档仍按接通状态继续，只有新开局需要铺设主炉回程。旧程序无法读取新供给。灰盒核心的黄色箭头表示收料，青色箭头表示出料。设备遮住人物时显示轮廓，按住 Alt（Mac 为 ⌥）可[查看附近物流](../docs/features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。验证路径见 [Game Probes](tests/README.md)。
 
 美术方向 A「精密工程套件」已确认，Blender 5.2.5 → GLB → Godot 4.7 探针通过；核心 L1 已由萝卜SAMA确认（19,116 三角形、5 材质、16 口、开口铲斗式端口托盘 + 三角挡板 + 底面 V 方向楔、无横向条、底边贴地、MSAA 4x），作为 A 精细档基线；核心 L2 程序化材质首版与 L2-b 共享 trim / decal 候选已完成（L2-b：2K 共享 atlas、2 材质、24 个贴花面、C2 21 / 16 / 近景 Godot 证据，未定稿），并已由萝卜SAMA保留。精炼炉 L1 候选与共享 L2-b atlas 跨设备复用测试已完成（7,948 三角、2.671 × 3.0 × 2.77、西 2 进 / 东 2 出、共享 atlas 2 材质；Godot 节点、材质与 C2 21 / 16 / 10 + 同族比例证据），未定稿；材质族成立，但核心专属烘焙的磨损 / 板缝 / AO 在新 UV 上错位，L2 定稿需决定设备无关 trim 或逐设备再烘焙。资产未进正式路径。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。

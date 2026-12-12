@@ -46,7 +46,17 @@ func _run() -> void:
 	await _key(KEY_F)
 	_view(Vector2(-29, -11), 21)
 	await _key(KEY_F)
-	expect(world.journey.stage == Stage.PLATES, "mine started from Boot")
+	expect(world.journey.stage == Stage.RETURN, "mine started from Boot")
+	_view(Vector2(-6.5, 16.5), 21)
+	await _key(KEY_B)
+	await _key(KEY_LEFT)
+	await _key(KEY_ENTER)
+	_view(NEAR, 21)
+	expect(world.journey.stage == Stage.PLATES and world.model.connected_corner() == Line.PREWIRED_CORNER, "player restores the reference shape")
+	if not failures.is_empty():
+		quit(1)
+		return
+	await _shot("06-connected")
 	await _check_intake()
 	print("Sightline probe: %d assertions, %d failures, elapsed=%dms" % [checks, failures.size(), Time.get_ticks_msec() - start])
 	quit(0 if failures.is_empty() else 1)

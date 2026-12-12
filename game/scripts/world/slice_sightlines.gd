@@ -5,7 +5,6 @@ extends RefCounted
 const BELT_HEIGHT := 0.15
 const INSPECT_RADIUS := 8.0
 const FADE := 0.64
-const Placement := preload("res://scripts/world/slice_placement.gd")
 
 var inspecting := false
 var guides: Array[MeshInstance3D] = []
@@ -81,15 +80,12 @@ func _restore() -> void:
 	_showing = false
 
 
-func update(camera: Camera3D, actor: Vector3, placement: Placement) -> void:
-	var building := placement != null and placement.active
-	if not inspecting and not building:
+func update(camera: Camera3D, actor: Vector3, preview: PackedVector3Array) -> void:
+	if not inspecting and preview.is_empty():
 		_restore()
 		return
 	_showing = true
-	var targets := PackedVector3Array()
-	if building:
-		targets = placement.focus_points()
+	var targets := preview.duplicate()
 	var point := Vector2(actor.x, actor.z)
 	for mark in guides:
 		var pos := mark.global_position
