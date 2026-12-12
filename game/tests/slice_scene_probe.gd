@@ -74,11 +74,11 @@ func _run() -> void:
 	expect(world.player.position.is_equal_approx(Vector3(-10.5, 0, -8.2)), "position restored")
 	await _key(KEY_B)
 	expect(world.placement.active, "preview")
-	var shell: ShaderMaterial = world.sightlines.material
-	expect(shell.get_shader_parameter(&"site").z > 0 and shell.get_shader_parameter(&"lane").z > 0, "preview coverage")
+	expect(world.placement.focus_points().size() >= 11, "both belt spans and the furnace are in the preview")
+	expect(_guides_visible(), "show nearby flow during placement")
 	await _key(KEY_ESCAPE)
 	expect(not world.placement.active and world.model.kits.refinery == 1, "cancel retains kit")
-	expect(shell.get_shader_parameter(&"site") == Vector4.ZERO and shell.get_shader_parameter(&"lane") == Vector4.ZERO, "cancel clears preview coverage")
+	expect(_ordinary_view(), "cancel removes preview and restores the buildings")
 	await _key(KEY_B)
 	await _point(Vector2i(-6, -7))
 	await _shot("05-invalid")
@@ -99,9 +99,10 @@ func _run() -> void:
 	expect(world.journey.stage == Stage.OUTPUT, "input belt")
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.SHIP, "output belt")
-	var offset := Vector2i.ONE * Line.Rules.MIN_CELL
 	for end in [Line.INLET, Line.OUTLET]:
-		expect(world.sightlines.belt_map.get_pixelv(end - offset).r > 0.5, "new belt mapped at %s" % end)
+		var belt: Dictionary = world.model.entity_at(end)
+		var node: Node3D = world.device_nodes[belt.id]
+		expect(world.sightlines.guides.any(func(guide): return guide.get_parent() == node and not guide.visible), "new belt has a hidden flow guide at %s" % end)
 	world.model.advance(11)
 	await _shot("08-output")
 	world.model.advance(20)
@@ -170,12 +171,24 @@ func _move(x: float, z: float) -> void:
 
 func _key(code: Key) -> void:
 	for down in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code
-		event.keycode = code
-		event.pressed = down
-		root.push_input(event, true)
-		await process_frame
+		await _key_state(code, down)
+
+
+func _key_state(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = down
+	root.push_input(event, true)
+	await process_frame
+
+
+func _guides_visible() -> bool:
+	return world.sightlines.guides.any(func(guide): return guide.visible)
+
+
+func _ordinary_view() -> bool:
+	return not _guides_visible() and world.sightlines.blockers.all(func(body): return body.transparency == 0.0)
 
 
 func _point(cell: Vector2i, confirm := false) -> void:

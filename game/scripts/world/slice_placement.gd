@@ -103,3 +103,13 @@ func hint() -> String:
 	if not result.ok:
 		return result.reason
 	return "西进东出   ·   耗精炼炉 1 台   ·   进矿带 %d 格，出料带 %d 格" % [cell.x - Line.INLET.x, Line.OUTLET.x - cell.x - 1]
+
+
+func focus_points() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	if west.visible:
+		for x in range(Line.INLET.x, Line.OUTLET.x + 1):
+			points.append(Vector3(x + 0.5, 0.12, cell.y + 0.5))
+		for x in [cell.x, cell.x + 1]:
+			points.append(Vector3(x + 0.5, 0.12, cell.y + 2.5))
+	return points

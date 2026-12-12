@@ -11,7 +11,7 @@
 ## 当前顺位
 
 1. **Step 1 结构定稿** 已完成。
-2. **Step 2 内核吸收与灰盒首程** 正在进行。[主动扩建](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)首次人工试玩已走到并网，前台约 3 分 15 秒。核心北侧入料带遮挡已做[灰盒局部消隐](../features/factory-first-journey-guidance-v1.md#灰盒设备局部消隐)，窗口对照见 [W50 周志](../devlogs/2026-W50.md#graybox-sightlines)。待人工复核后再决定正式设备的适用范围。自动路线已通过两次跨进程继续，人工续档和 10–15 分钟体验仍按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)复核。
+2. **Step 2 内核吸收与灰盒首程** 正在进行。[主动扩建](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)首次人工试玩已走到并网，前台约 3 分 15 秒。按复核反馈将局部开孔改为[低位进料台、受遮人物轮廓和按需查看物流](../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)，见 [W50 周志](../devlogs/2026-W50.md#solid-sightlines)。接下来让玩家主动接通核心北侧的收料带。人工续档和 10–15 分钟体验仍按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)复核。
 3. **Step 3 归档旧线** 等 Step 2 的内核对照、完整试玩与续档验收通过，再移动旧客户端、二维检查和资源，更新脚本与文档。
 
 美术方向 A「精密工程套件」与核心 L1 已确认。L2-b 和精炼炉 L1 仍是候选，共享图集复用时存在磨损、板缝和环境遮蔽错位，资产未进正式路径。[W49 记录](../devlogs/2026-W49.md) · [Gate 1 范围](../design/formal-art-proof-plan-v1.md)

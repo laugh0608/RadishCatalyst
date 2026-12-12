@@ -45,7 +45,7 @@ done
 "$GODOT" --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
 ```
 
-从正式 Boot 新建隔离档，启动采集后定点、显式推进到第四块板进入末格。核对铺带范围、相机遮挡、物料交付和近身取板。无窗口只检查状态。窗口另在同一模拟时刻切换核心的不透明对照材质和正式灰盒材质，核对 16 / 21 / 28 格、人物、屋顶、移远、入仓和小窗口的画面及像素。截图在 `assets/art-intake/<日期>-sightlines-preview/<批次>/`。前台失焦的采样无效，不能当作人工试玩。结果见[消隐样板记录](../../docs/devlogs/2026-W50.md#graybox-sightlines)。
+从正式 Boot 新建隔离档，定点检查空载、角色全遮、半遮、走出、按住 Alt、松开和失焦。启动生产后显式推进至第四块板，在相同模型时刻切换 16 / 21 / 28 格，核对末格板材、端口反馈、交付和近身取板。无窗口只检查状态和视线。窗口另用关闭人物轮廓的同帧对照核验遮挡像素，检查普通窗口和 960 × 540 小窗口的板材。截图在 `assets/art-intake/<日期>-sightlines-preview/<批次>/`。失焦的前台采样无效，结果见[实心设备复核](../../docs/devlogs/2026-W50.md#solid-sightlines)。
 
 ## 隔离试玩
 

@@ -6,6 +6,7 @@ const Journey := preload("res://scripts/world/slice_journey.gd")
 const Stage := Journey.Stage
 const Placement := preload("res://scripts/world/slice_placement.gd")
 const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
+const Graybox := preload("res://scripts/world/slice_graybox.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
 
 const PLAYER_SPEED := 4.0
@@ -36,6 +37,7 @@ var journey: Journey
 var placement: Placement
 var cargo_lights: Array[Dictionary] = []
 var sightlines := Sightlines.new()
+var graybox := Graybox.new(sightlines)
 var cargo_materials := {}
 var save_button: Button
 var toast_timer := 0.0
@@ -72,7 +74,6 @@ func _ready() -> void:
 	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
 	last_revision = model.revision
 	_update_camera(0.0, true)
-	sightlines.update(player.global_position, placement)
 	_update_hud(0.0)
 
 
@@ -90,18 +91,25 @@ func _process(delta: float) -> void:
 		last_revision = model.revision
 		_rebuild_devices()
 	_update_cargo()
+	graybox.update_delivery(delta)
 	_update_camera(delta, false)
-	sightlines.update(player.global_position, placement)
+	sightlines.update(camera, player.global_position, placement)
 	_update_marker()
 	_update_hud(delta)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and placement != null:
-		placement.cancel()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		sightlines.clear()
+		if placement != null:
+			placement.cancel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.physical_keycode == KEY_ALT:
+		if not event.echo:
+			sightlines.inspecting = event.pressed and not completion_panel.visible
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_F5:
 			_save()
@@ -191,6 +199,7 @@ func _build_player() -> void:
 	body.mesh = mesh
 	body.position = Vector3(0, 0.75, 0)
 	body.material_override = _visible_material(Color(0.75, 0.82, 0.9))
+	Sightlines.bind_actor(body.material_override)
 	player.add_child(body)
 	add_child(player)
 
@@ -219,7 +228,7 @@ func _rebuild_devices() -> void:
 		child.queue_free()
 	device_nodes.clear()
 	cargo_lights.clear()
-	sightlines.rebuild(model.entities)
+	sightlines.begin_layout()
 	for entity in model.entities:
 		var node := Node3D.new()
 		node.name = "%s_%d" % [entity.type, entity.id]
@@ -227,17 +236,8 @@ func _rebuild_devices() -> void:
 		var width: int = int(shape.w)
 		var depth: int = int(shape.d)
 		var height := _type_height(entity.type)
-		var body := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(width, height, depth)
-		body.mesh = mesh
-		body.position = Vector3(width * 0.5, height * 0.5, depth * 0.5)
-		if height > 1.0:
-			sightlines.bind_shell(body, _type_color(entity.type))
-		else:
-			body.material_override = _material(_type_color(entity.type))
 		node.position = Vector3(entity.x, 0.0, entity.z)
-		node.add_child(body)
+		graybox.build(node, entity, Vector3(width, height, depth), _type_color(entity.type))
 		if entity.has("cargo"):
 			var light := MeshInstance3D.new()
 			var cargo_mesh := BoxMesh.new()
@@ -246,6 +246,8 @@ func _rebuild_devices() -> void:
 			light.visible = false
 			node.add_child(light)
 			cargo_lights.append({"light": light, "entity": entity})
+		if entity.type == "belt":
+			sightlines.add_belt(node, model.DIRS[entity.dir])
 		var label_text := _type_label(entity.type)
 		if entity.type == "refinery" and entity.x != Line.PRIMARY.x:
 			label_text = "北线精炼炉"
@@ -348,13 +350,13 @@ func _build_hud() -> void:
 
 	var hint := Label.new()
 	_style_label(hint, 16)
-	hint.text = "WASD 移动 · 滚轮缩放 · F 交互 · B 建造 · F5 保存"
+	hint.text = "WASD 移动 · 滚轮缩放 · 按住 Alt 查看物流 · F 交互 · B 建造 · F5 保存"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.anchor_left = 1.0
 	hint.anchor_right = 1.0
 	hint.anchor_top = 1.0
 	hint.anchor_bottom = 1.0
-	hint.offset_left = -470
+	hint.offset_left = -635
 	hint.offset_right = -24
 	hint.offset_top = -42
 	hint.offset_bottom = -14
@@ -428,8 +430,7 @@ func _material(color: Color, transparent := false) -> StandardMaterial3D:
 
 
 func _visible_material(color: Color) -> StandardMaterial3D:
-	# A faded shell still casts a shadow on the belt. Preserve the contrast
-	# of the small items and actor while keeping their directional shading.
+	# Preserve contrast on small cargo and the actor beneath cast shadows.
 	var material := _material(color)
 	material.disable_receive_shadows = true
 	return material
@@ -437,11 +438,16 @@ func _visible_material(color: Color) -> StandardMaterial3D:
 
 func _label_anchor(type: String, shape: Dictionary) -> Vector3:
 	var center := Vector3(shape.w * 0.5, _type_height(type), shape.d * 0.5)
-	# The north edge of both roofs reveals incoming traffic in the C2 view.
+	# Keep labels on the near half of each roof. In the fixed C2 projection
+	# the far half can overlap a player walking behind the building.
 	if type == Integrated.CORE:
-		return center + Vector3(0, 0.35, 0.8)
+		return center + Vector3(0, 0.35, 1.95)
 	if type == "assembler":
-		return center + Vector3(0, 0.18, 0.8)
+		return center + Vector3(0, 0.0, 0.8)
+	if type == "refinery":
+		return center + Vector3(0, 0.06, 1.1)
+	if type in ["cell_generator", "storage", "collector"]:
+		return center + Vector3(0, -0.20, 0.7)
 	return center + Vector3.UP * 0.9
 
 
@@ -507,6 +513,7 @@ func _update_quest() -> void:
 	if placement != null and journey.stage != Stage.BUILD:
 		placement.cancel()
 	if journey.stage == Stage.DONE:
+		sightlines.clear()
 		completion_panel.visible = true
 		_save()
 
@@ -561,7 +568,14 @@ func _update_marker() -> void:
 		anchor.y = 0.5
 	elif goal.type == "assembler":
 		anchor += Vector3(-1.0, -0.55, 0)
-	marker.position = Vector3(goal.x, sin(elapsed * 3.0) * 0.18, goal.z) + anchor
+	var goal_point := Vector3(goal.x, 0.0, goal.z) + anchor
+	marker.position = goal_point + Vector3.UP * sin(elapsed * 3.0) * 0.18
+	# In reach the prompt already identifies the target. Keep the cue out
+	# of the actor's silhouette, including the rim through a taller device.
+	if journey.in_range():
+		var offset := camera.to_local(goal_point) - camera.to_local(player.position + Vector3.UP * 0.75)
+		if absf(offset.x) < 0.75 and absf(offset.y) < 1.1:
+			marker.visible = false
 
 
 func _update_hud(delta: float) -> void:

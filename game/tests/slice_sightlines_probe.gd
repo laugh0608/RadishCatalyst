@@ -1,13 +1,16 @@
 extends "res://tests/slice_scene_probe.gd"
 
-## Freeze the same real shipment for alternate views. Only this test swaps
-## the shell material to compare against an opaque device at the same tick.
+## Compare the same frozen delivery and camera with normal and inspection
+## views. Only the test disables the actor's second pass for a pixel control.
 const INLET := Vector2i(-8, 21)
 const VIEW := Vector2(-12.1, 20.5)
+const NEAR := Vector2(-9.5, 21.4)
+const ASSEMBLER := Vector2(-15.8, 26.6)
 
 
 func _run() -> void:
 	test_root = Paths.batch("sightlines")
+	var start := Time.get_ticks_msec()
 	if DisplayServer.get_name() != "headless":
 		root.mode = Window.MODE_WINDOWED
 		root.size = Vector2i(1440, 810)
@@ -29,15 +32,94 @@ func _run() -> void:
 	if world == null:
 		quit(1)
 		return
+	world.set_process(false)
+	_view(NEAR, 21)
+	expect(world.journey.stage == Stage.FEED and _ordinary_view(), "solid roofs on an empty line")
+	var goal: Vector3 = world.camera.to_local(world.marker.position)
+	for mark in world.graybox.north_marks.values():
+		var offset: Vector3 = world.camera.to_local(mark.global_position) - goal
+		expect(absf(offset.x) > 0.65 or offset.y > 0.70, "goal marker clear of inlet %s" % mark.position)
+	await _shot("01-empty")
+	await _check_actor()
+	await _check_inspection()
+	_view(NEAR, 21)
 	await _key(KEY_F)
-	await _move(-29, -11)
+	_view(Vector2(-29, -11), 21)
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.PLATES, "mine started from Boot")
-	world.set_process(false)
-	_view(VIEW, 21.0)
-	var cells: PackedByteArray = world.sightlines.belt_map.get_data()
-	_check_map()
-	await _shot("01-empty")
+	await _check_intake()
+	print("Sightline probe: %d assertions, %d failures, elapsed=%dms" % [checks, failures.size(), Time.get_ticks_msec() - start])
+	quit(0 if failures.is_empty() else 1)
+
+
+func _check_actor() -> void:
+	var primary: Dictionary = world.model.entity_at(Line.PRIMARY)
+	var body: MeshInstance3D = world.device_nodes[primary.id].get_child(0)
+	var bounds := body.global_transform * body.get_aabb()
+	for pose in [["02-hidden", 3.62, true, true], ["03-partial", 2.55, true, false], ["04-clear", 1.5, false, false]]:
+		_view(Vector2(-23.3, pose[1]), 21)
+		var actor: Vector3 = world.player.position
+		var eye: Vector3 = world.camera.global_position
+		expect((bounds.intersects_segment(eye, actor + Vector3.UP * 0.3) != null) == pose[2], pose[0] + " feet")
+		expect((bounds.intersects_segment(eye, actor + Vector3.UP * 1.4) != null) == pose[3], pose[0] + " head")
+		expect(_ordinary_view(), "character does not fade the wall")
+		var label: Label3D = body.get_parent().get_child(-1)
+		var gap: float = world.camera.to_local(actor).y - world.camera.to_local(label.global_position).y
+		expect(gap > 0.25, "refinery label clear of actor's feet")
+		await _shot(pose[0])
+		if not shots.is_empty():
+			await _check_rim(actor, pose[2])
+
+
+func _check_rim(actor: Vector3, occluded: bool) -> void:
+	var base: Material = world.player.get_child(0).material_override
+	var rim := base.next_pass
+	var actual := root.get_texture().get_image()
+	base.next_pass = null
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var control := root.get_texture().get_image()
+	base.next_pass = rim
+	var center := _pixel(actual, actor + Vector3.UP * 0.75)
+	var changed := 0
+	for x in range(center.x - 30, center.x + 30):
+		for y in range(center.y - 48, center.y + 48):
+			var color := actual.get_pixel(x, y)
+			if color.b > 0.82 and color.g > control.get_pixel(x, y).g + 0.18:
+				changed += 1
+	print("rim pixels ", changed)
+	expect(changed > 24 if occluded else changed == 0, "only the hidden actor gets a light rim")
+
+
+func _check_inspection() -> void:
+	_view(ASSEMBLER, 21)
+	await _shot("05-assembler")
+	await _key_state(KEY_ALT, true)
+	_view(ASSEMBLER, 21)
+	var press: Dictionary = world.model.entity_at(Line.PRESS)
+	var housing: MeshInstance3D = world.device_nodes[press.id].get_child(1)
+	expect(_guides_visible() and housing.transparency > 0.0, "Alt reveals the belt behind the assembler")
+	for body in world.sightlines.blockers:
+		if body.transparency > 0.0:
+			print("inspect: ", body.get_parent().name, " ", body.position)
+	expect(world.sightlines.blockers.all(func(body): return body == housing or body.transparency == 0.0), "other housings stay solid")
+	await _shot("06-inspect")
+	_view(NEAR, 21)
+	await _shot("06-north")
+	_view(Vector2(-28, 26), 28)
+	expect(_ordinary_view(), "moving away clears the local guides and fade")
+	_view(ASSEMBLER, 21)
+	await _key_state(KEY_ALT, false)
+	_view(ASSEMBLER, 21)
+	expect(_ordinary_view(), "Alt release restores the ordinary view")
+	await _key_state(KEY_ALT, true)
+	_view(ASSEMBLER, 21)
+	world._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	expect(not world.sightlines.inspecting and _ordinary_view(), "focus loss cancels inspection")
+	await _key_state(KEY_ALT, false)
+
+
+func _check_intake() -> void:
 	var model: Line = world.model
 	var last: Dictionary = model.entity_at(INLET)
 	model.advance(80.0)
@@ -47,83 +129,65 @@ func _run() -> void:
 		model.advance(model.STEP)
 	expect(last.cargo == "metal_plate" and model.core.items.get("metal_plate") == 3, "fourth plate at the north intake")
 	if not failures.is_empty():
-		quit(1)
 		return
 	var before := model.time
-	_view(VIEW, 21.0)
-	var body: MeshInstance3D = world.device_nodes[model.core.id].get_child(0)
-	var bounds: AABB = body.global_transform * body.get_aabb()
+	_view(VIEW, 21)
 	var cargo: MeshInstance3D = world.device_nodes[last.id].get_child(1)
 	expect(cargo.visible, "physical cargo visible")
-	expect(bounds.intersects_segment(world.camera.global_position, world.player.position + Vector3.UP * 0.6) == null, "actor alone would not trigger fade")
-	var opaque_plate := Color.BLACK
-	var opaque_roof := Color.BLACK
-	var roof_point := bounds.position + Vector3(bounds.size.x - 1.0, bounds.size.y, 1.0)
-	if not shots.is_empty():
-		body.material_override = world._material(world._type_color(model.core.type))
-		await _shot("02-opaque")
-		opaque_plate = _sample(cargo.global_position + Vector3.UP * 0.09)
-		opaque_roof = _sample(roof_point)
-		body.material_override = world.sightlines.material
+	var mark: Material = world.graybox.north_marks[2].material_override
+	# Drain the earlier arrival cue without advancing the frozen simulation.
+	world.graybox.update_delivery(0.5)
+	var resting: Color = mark.albedo_color
 	for zoom in [21, 16, 28]:
 		_view(VIEW, zoom)
-		expect(bounds.intersects_segment(world.camera.global_position, cargo.global_position) != null, "occluded plate at %d" % zoom)
-		await _shot("03-inlet-%d" % zoom)
-		if not shots.is_empty():
-			_check_plate(cargo, opaque_plate)
-			if zoom == 21:
-				var roof := _sample(roof_point)
-				expect(absf(roof.r - opaque_roof.r) < 0.04 and absf(roof.b - opaque_roof.b) < 0.04, "rest of roof retains its color")
-	_view(Vector2(-9.5, 21.4), 21)
-	expect(bounds.intersects_segment(world.camera.global_position, world.player.position + Vector3.UP * 0.6) != null, "simultaneous occlusion")
-	await _shot("04-actor")
-	if not shots.is_empty():
-		_check_plate(cargo, opaque_plate)
-		expect(_sample(world.player.position + Vector3.UP * 0.8).r > 0.72, "actor visible through roof")
-	_view(Vector2(-14.2, 22.6), 21)
-	await _shot("05-assembler")
-	_view(Vector2(-15.5, 17.5), 28)
-	await _shot("06-away")
-	if not shots.is_empty():
-		var restored := _sample(cargo.global_position + Vector3.UP * 0.09)
-		expect(absf(restored.r - opaque_plate.r) < 0.04 and absf(restored.b - opaque_plate.b) < 0.04, "solid again at distance")
-	_view(VIEW, 21)
+		expect(_ordinary_view(), "no transparent walls at %d" % zoom)
+		var top := cargo.global_position + Vector3.UP * 0.09
+		for body in world.sightlines.blockers:
+			var bounds: AABB = body.global_transform * body.get_aabb()
+			if bounds.intersects_segment(world.camera.global_position, top) != null:
+				expect(false, "roof covers incoming plate at %d" % zoom)
+		await _shot("07-inlet-%d" % zoom)
+		_check_plate(cargo)
+	_view(NEAR, 21)
+	await _shot("07-near")
+	_check_plate(cargo)
 	expect(model.time == before and last.cargo == "metal_plate", "views do not advance the model")
 	model.advance(0.35)
 	_view(VIEW, 21)
-	await _shot("07-arrival")
+	await _shot("08-arrival")
+	_check_plate(cargo)
 	if not shots.is_empty():
-		_check_plate(cargo, opaque_plate)
 		root.size = Vector2i(960, 540)
-		await _shot("07-small")
-		_check_plate(cargo, opaque_plate)
+		await _shot("08-small")
+		_check_plate(cargo)
 		root.size = Vector2i(1440, 810)
 	model.advance(0.6)
 	_view(VIEW, 21)
 	expect(last.cargo.is_empty() and model.core.items.get("metal_plate") == 4, "plate delivered once")
-	expect(cells == world.sightlines.belt_map.get_data(), "no cargo-dependent holes")
+	expect(mark.albedo_color != resting and world.graybox.north_marks[0].material_override.albedo_color == resting, "only receiving inlet pulses")
 	expect(model.material_balance().balanced, "stock balanced")
-	await _shot("08-delivered")
+	await _shot("09-delivered")
+	world.graybox.update_delivery(0.5)
+	expect(mark.albedo_color == resting, "short arrival cue expires")
 	await _key(KEY_F)
 	_view(Vector2(-14.2, 22.6), 21)
 	expect(world.journey.stage == Stage.CARRY and model.bag.get("metal_plate") == 4, "nearby pickup unchanged")
-	await _shot("09-carry")
-	print("Sightline probe: %d assertions, %d failures" % [checks, failures.size()])
-	quit(0 if failures.is_empty() else 1)
+	await _shot("10-carry")
 
 
-func _sample(point: Vector3) -> Color:
-	var image := root.get_texture().get_image()
+func _pixel(image: Image, point: Vector3) -> Vector2i:
 	var uv: Vector2 = world.camera.unproject_position(point) / root.get_visible_rect().size
-	var pixel := Vector2i(uv * Vector2(image.get_size()))
+	return Vector2i(uv * Vector2(image.get_size()))
+
+
+func _check_plate(cargo: MeshInstance3D) -> void:
+	if shots.is_empty():
+		return
+	var image := root.get_texture().get_image()
+	var pixel := _pixel(image, cargo.global_position + Vector3.UP * 0.09)
 	var color := image.get_pixelv(pixel)
-	print("sample ", pixel, " ", color.to_html(false))
-	return color
-
-
-func _check_plate(cargo: MeshInstance3D, opaque: Color) -> void:
-	var color := _sample(cargo.global_position + Vector3.UP * 0.09)
-	expect(color.r > opaque.r + 0.16 and color.g > 0.75 and color.b > 0.8, "bright plate reaches intake")
+	print("plate ", pixel, " ", color.to_html(false))
+	expect(color.g > 0.75 and color.b > 0.80, "bright plate visible on arrival")
 
 
 func _view(point: Vector2, zoom: float) -> void:
@@ -131,15 +195,3 @@ func _view(point: Vector2, zoom: float) -> void:
 	world.player.position = Vector3(point.x, 0.0, point.y)
 	world.camera_distance = zoom
 	world._process(0.0)
-
-
-func _check_map() -> void:
-	const Rules := Line.Rules
-	var mask: Image = world.sightlines.belt_map
-	var mismatches := 0
-	for x in range(Rules.MIN_CELL, Rules.MAX_CELL):
-		for z in range(Rules.MIN_CELL, Rules.MAX_CELL):
-			var is_belt: bool = world.model.entity_at(Vector2i(x, z)).get("type") == "belt"
-			if is_belt != (mask.get_pixel(x - Rules.MIN_CELL, z - Rules.MIN_CELL).r > 0.5):
-				mismatches += 1
-	expect(mismatches == 0, "mask matches every built cell")

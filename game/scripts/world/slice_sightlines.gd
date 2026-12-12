@@ -1,51 +1,106 @@
 extends RefCounted
 
-## A view of the built layout, independent of moving cargo or quest progress.
-const Rules := preload("res://data/factory/rules.gd")
-const Placement := preload("res://scripts/world/slice_placement.gd")
-const GRID_SIZE := Rules.MAX_CELL - Rules.MIN_CELL
+## Logistics inspection is a temporary view of real belts. Building previews
+## supply their own focus points and never enter the permanent belt list.
 const BELT_HEIGHT := 0.15
+const INSPECT_RADIUS := 8.0
+const FADE := 0.64
+const Placement := preload("res://scripts/world/slice_placement.gd")
 
-var material := ShaderMaterial.new()
-var belt_map := Image.create_empty(GRID_SIZE, GRID_SIZE, false, Image.FORMAT_R8)
-var belt_texture := ImageTexture.create_from_image(belt_map)
-
-
-func _init() -> void:
-	material.shader = preload("res://assets/shaders/graybox_sightlines.gdshader")
-	# Keep the shell below the projected build guides, labels and quest pin.
-	material.render_priority = -8
-	material.set_shader_parameter(&"belts", belt_texture)
-	material.set_shader_parameter(&"grid_min", float(Rules.MIN_CELL))
-	material.set_shader_parameter(&"belt_height", BELT_HEIGHT)
+var inspecting := false
+var guides: Array[MeshInstance3D] = []
+var blockers: Array[MeshInstance3D] = []
+var _showing := false
+var _wedge := _make_wedge()
+var _guide_material := indicator_material(Color("98ede8"))
 
 
-func rebuild(entities: Array[Dictionary]) -> void:
-	belt_map.fill(Color.BLACK)
-	for e in entities:
-		if e.type == "belt":
-			belt_map.set_pixel(e.x - Rules.MIN_CELL, e.z - Rules.MIN_CELL, Color.WHITE)
-	belt_texture.update(belt_map)
+static func bind_actor(material: StandardMaterial3D) -> void:
+	var rim := ShaderMaterial.new()
+	rim.shader = preload("res://assets/shaders/graybox_sightlines.gdshader")
+	rim.render_priority = 1
+	material.next_pass = rim
 
 
-func bind_shell(body: MeshInstance3D, color: Color) -> void:
-	body.material_override = material
-	var tint := color.srgb_to_linear()
-	body.set_instance_shader_parameter(&"body_tint", Vector3(tint.r, tint.g, tint.b))
+static func indicator_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	return material
 
 
-func update(actor: Vector3, placement: Placement) -> void:
-	material.set_shader_parameter(&"actor", actor)
-	var site := Vector4.ZERO
-	var lane := Vector4.ZERO
-	if placement != null and placement.active and placement.west.visible:
-		var center := placement.preview.global_position
-		var size := placement.preview.scale * 0.5
-		site = Vector4(center.x, center.z, size.x, size.z)
-		var west := placement.west
-		var east := placement.east
-		var start := west.global_position.x - west.scale.x * 0.5
-		var end := east.global_position.x + east.scale.x * 0.5
-		lane = Vector4((start + end) * 0.5, west.global_position.z, (end - start) * 0.5, west.scale.z * 0.5)
-	material.set_shader_parameter(&"site", site)
-	material.set_shader_parameter(&"lane", lane)
+static func _make_wedge() -> ArrayMesh:
+	# Two strokes of a V on the horizontal surface. Default flow faces +Z.
+	var mesh := ArrayMesh.new()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(-0.29, 0, -0.23), Vector3(-0.29, 0, -0.06), Vector3(0, 0, 0.22),
+		Vector3(0.29, 0, -0.06), Vector3(0.29, 0, -0.23), Vector3(0, 0, 0.04)
+	])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 2, 0, 5, 2, 4, 3, 4, 2, 5])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func direction_mark(parent: Node3D, point: Vector3, direction: Vector2i, material: Material) -> MeshInstance3D:
+	var mark := MeshInstance3D.new()
+	mark.mesh = _wedge
+	mark.material_override = material
+	mark.position = point
+	mark.rotation.y = atan2(direction.x, direction.y)
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mark)
+	return mark
+
+
+func begin_layout() -> void:
+	guides.clear()
+	blockers.clear()
+	_showing = false
+
+
+func add_belt(node: Node3D, direction: Vector2i) -> void:
+	var mark := direction_mark(node, Vector3(0.5, BELT_HEIGHT + 0.012, 0.5), direction, _guide_material)
+	mark.visible = false
+	guides.append(mark)
+
+
+func clear() -> void:
+	inspecting = false
+	_restore()
+
+
+func _restore() -> void:
+	if not _showing:
+		return
+	for mark in guides:
+		mark.visible = false
+	for body in blockers:
+		body.transparency = 0.0
+	_showing = false
+
+
+func update(camera: Camera3D, actor: Vector3, placement: Placement) -> void:
+	var building := placement != null and placement.active
+	if not inspecting and not building:
+		_restore()
+		return
+	_showing = true
+	var targets := PackedVector3Array()
+	if building:
+		targets = placement.focus_points()
+	var point := Vector2(actor.x, actor.z)
+	for mark in guides:
+		var pos := mark.global_position
+		mark.visible = point.distance_squared_to(Vector2(pos.x, pos.z)) <= INSPECT_RADIUS * INSPECT_RADIUS
+		if mark.visible:
+			targets.append(pos)
+	for body in blockers:
+		var bounds: AABB = body.global_transform * body.get_aabb()
+		var obstructs := false
+		for target in targets:
+			if bounds.intersects_segment(camera.global_position, target) != null:
+				obstructs = true
+				break
+		body.transparency = FADE if obstructs else 0.0
