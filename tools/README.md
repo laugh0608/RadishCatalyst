@@ -4,7 +4,7 @@
 
 ## 局部视觉研究与产线试玩
 
-`visual-studies/` 保存独立 Demo；正式 Godot 客户端仍在 `client/`。启动命令均从仓库根执行，范围和证据见专题，开窗前遵守告知要求。
+`visual-studies/` 保存独立 Demo。正式 Godot 项目在 `game/`，`client/` 保留旧 Demo。启动命令均从仓库根执行，范围和证据见专题，启动 Godot 前先告知。
 
 | 入口 | 用途与合同 |
 | --- | --- |
@@ -25,7 +25,9 @@ R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用
 
 ## 正式工厂定向检查
 
-从普通 Boot 可以新建或继续 schema 9。下列复核脚本使用隔离根，`state` 和 `window` 的结果位于 `tools/runtime-intake/check-runs/`，`play` 使用 `tools/runtime-intake/review-worlds/`。运行 Godot 前先告知。工厂格式与旧二维版本分别识别。见[运行时验证指南](../docs/reference/godot-runtime-verification-guide.md)。
+[两处晶矿的内核对照](../game/tests/README.md#两处晶矿的内核对照)使用 `check-formal-catalyst-parity.gd` 分别运行旧 Demo 和正式项目，比较各自连续生产、三次存读后的物流与电力。正式项目的 Boot 与隔离试玩见 [Game Probes](../game/tests/README.md)。
+
+下列旧 Demo 脚本对应 `client/`，从其普通 Boot 可以新建或继续 schema 9。脚本使用隔离根，`state` 和 `window` 的结果位于 `tools/runtime-intake/check-runs/`，`play` 使用 `tools/runtime-intake/review-worlds/`。运行 Godot 前先告知。工厂格式与旧二维版本分别识别。见[运行时验证指南](../docs/reference/godot-runtime-verification-guide.md)。
 
 - D1 开拓工厂用 `sh tools/check-factory-frontier.sh state <新批次>` 复算布局，从空档验证 X2、R13 / R14、支路回流、普通 / 高产矿对照和跨进程 schema 10。改用 `window` 加查窗口研究、开路、存读与截图。手动用 `sh tools/check-factory-frontier.sh play <亲测批次>` 创建或继续同一隔离档。
 - D2 核心 III 用 `sh tools/check-factory-grid-controls.sh state <新批次>` 检查自然生产所得的升级材料、严格解码和独立进程继续。改用 `window` 检查正式菜单、等级页提交和 III 外观。手动用 `sh tools/check-factory-grid-controls.sh play <亲测批次>`，新建时选择「测控工厂 · 核心 III 隔离复核」，继续时选已有世界。

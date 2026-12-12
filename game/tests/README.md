@@ -53,6 +53,22 @@ done
 - 自然路线按顺序使用 `catalyst-natural/<矿点>/<batch>/`，每个起点批次的每处矿点只运行一轮。三个新进程复用正式 Boot 合成点击与移动，不改坐标、时钟或库存。分别保存取样后、出货未到仓、入仓后进度。重进时核对首帧生产状态，实际收货后再观察两批，原主炉和北仓均须继续收板。
 - 窗口复核另行告知后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
 
+## 两处晶矿的内核对照
+
+先按[运行验证指南](../../docs/reference/godot-runtime-verification-guide.md)准备两个项目。依次执行，第二次使用同一批次。每次重跑都换新批次名，限合法标识符。
+
+```bash
+GODOT=/Applications/Godot.app/Contents/MacOS/Godot
+batch="parity_$(date +%Y%m%d_%H%M%S)"
+probe="$PWD/tools/check-formal-catalyst-parity.gd"
+"$GODOT" --headless --max-fps 60 --path client --script "$probe" -- client "$batch" &&
+  "$GODOT" --headless --max-fps 60 --path game --script "$probe" -- game "$batch"
+```
+
+- 两个进程各用本项目的 `IntegratedModel`。先让铁矿线生产 100 模拟秒，定点取样，用核心自产的两块板研究。西南、西北各建一条代表线，单独推进 120 秒。正式首程的北仓领板与背包扣款另由 `first_catalyst_probe` 检查。
+- 每个项目各跑两遍，第一遍连续运行，第二遍在首批加工、首件在途和首次入仓时，依次用本项目的 codec 在内存中往返 JSON 并替换模型。建线时、每秒、三个存读时点和每次收货时比对物料、设备与带格、批次和电力。每步核对实际供电量与统计增量，每条线应收 11 份催化剂，核心剩 18 块板。
+- `tools/runtime-intake/check-runs/formal-catalyst-parity/<batch>/` 只存观测值。先比较各自的连续与读档结果，再逐字节比较 `client.jsonl` 与 `game.jsonl`。第二个进程应输出 `Catalyst parity OK`。发生差异时按矿点和建线后的步数定位。两个项目不交换存档，磁盘续档及真人体验见[复核记录](../../docs/devlogs/2026-W50.md#catalyst-first-play)。
+
 ## 窗口截图
 
 ```bash
