@@ -3,6 +3,8 @@ extends "res://scripts/core/integrated_model.gd"
 ## Fixed starter supply. The new lane uses the normal grid, recipes and kits.
 const PREWIRED_SUPPLY := "factory_first_run_v1"
 const SUPPLY := "factory_first_run_v2"
+const CATALYST_SUPPLY := "factory_first_run_v3"
+const Catalyst := preload("res://scripts/core/first_catalyst_line.gd")
 const MINE := Vector2i(-28, -12)
 const PRIMARY := Vector2i(-24, 4)
 const PRESS := Vector2i(-15, 24)
@@ -39,6 +41,35 @@ func device_unlocked(type: String) -> bool:
 	if type == Energy.GENERATOR:
 		return kits[type] == 1 and entity_at(GENERATOR).is_empty()
 	return super.device_unlocked(type)
+
+
+func survey_sample(pickup := false) -> Dictionary:
+	if supply_id != CATALYST_SUPPLY or not pickup:
+		return failure("请先在北仓领取研究用板")
+	return super.survey_sample(true)
+
+
+func _research_stock(id: String) -> Dictionary:
+	# The optional research is paid at the core, directly from the shipment.
+	return bag if id == Progression.SAMPLE else super._research_stock(id)
+
+
+func research_status(id: String) -> Dictionary:
+	if id != Progression.ASSEMBLY and (id != Progression.SAMPLE or supply_id != CATALYST_SUPPLY):
+		return failure("首程尚未开放这项研究")
+	return super.research_status(id)
+
+
+func recipe_available(id: String) -> bool:
+	if id in Progression.NODES[Progression.SAMPLE].recipes and id != "basic_catalyst":
+		return false
+	return super.recipe_available(id)
+
+
+func transfer(id: int, item: String, putting: bool, all_items: bool) -> Dictionary:
+	if supply_id == CATALYST_SUPPLY or (supply_id == SUPPLY and by_id(id).get("type") == "storage"):
+		return failure("首程仓库只在北仓按需领用研究材料")
+	return super.transfer(id, item, putting, all_items)
 
 
 func placement(type: String, cell: Vector2i, player: Variant = null) -> Dictionary:
@@ -88,6 +119,9 @@ func check_restored_line() -> Dictionary:
 		return failure("北线精炼炉状态无效")
 	if not _valid_lane(extra):
 		return failure("北线设备、传送带或并网状态不符")
+	var chemistry := Catalyst.new(self).check_restored()
+	if not chemistry.ok:
+		return chemistry
 	if not material_balance().balanced:
 		return failure("首程原料、在制品与成品不守恒")
 	return success()
@@ -96,9 +130,9 @@ func check_restored_line() -> Dictionary:
 func _valid_lane(extra: Dictionary) -> bool:
 	var has_input := not entity_at(INLET).is_empty()
 	var has_output := not entity_at(OUTLET).is_empty()
-	if (has_input and extra.is_empty()) or (has_output and not has_input) or (shipped() > 0 and not has_output):
+	if (has_input and extra.is_empty()) or (has_output and not has_input) or (north_delivered() and not has_output):
 		return false
-	if linked() and (grid.membership[core.id] != grid.membership[entity_at(GENERATOR).id] or (shipped() == 0 and seconds_left() > 0)):
+	if linked() and (grid.membership[core.id] != grid.membership[entity_at(GENERATOR).id] or (not north_delivered() and seconds_left() > 0)):
 		return false
 	var furnaces := 0
 	for e in entities:
@@ -287,6 +321,11 @@ func linked() -> bool:
 
 func shipped() -> int:
 	return entity_at(TERMINAL).items.get("metal_plate", 0)
+
+
+func north_delivered() -> bool:
+	# A validated v3 world has already withdrawn two plates from this store.
+	return shipped() > 0 or supply_id == CATALYST_SUPPLY
 
 
 func seconds_left() -> float:

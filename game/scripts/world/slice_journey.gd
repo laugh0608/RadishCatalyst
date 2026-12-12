@@ -3,17 +3,21 @@ extends RefCounted
 ## Objectives are a view of durable production facts. No scene-local counter
 ## or model-wide batch count can stand in for a shipment on the new line.
 const Line := preload("res://scripts/core/first_run_model.gd")
+const Chemistry := preload("res://scripts/world/slice_catalyst_journey.gd")
 enum Stage { FEED, MINE, RETURN, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE }
 
 var model: RefCounted
 var expanded: bool
 var stage: Stage
 var furnace: Dictionary
+var chemistry: Chemistry
 
 
 func _init(factory: RefCounted) -> void:
 	model = factory
 	expanded = model is Line
+	if expanded:
+		chemistry = Chemistry.new(model)
 	refresh()
 
 
@@ -28,6 +32,8 @@ func refresh() -> void:
 		return
 	furnace = model.second_furnace() if model.first_expansion_placed else {}
 	stage = _stage()
+	if stage == Stage.DONE:
+		chemistry.refresh()
 
 
 func _stage() -> Stage:
@@ -43,7 +49,7 @@ func _stage() -> Stage:
 		if not model.packs_in_progress():
 			return Stage.PLATES
 		return Stage.ASSEMBLE if model.core.items.get("construction_pack", 0) >= Line.PACKS else Stage.PROCESS
-	if not furnace.is_empty() and model.shipped() > 0:
+	if not furnace.is_empty() and model.north_delivered():
 		return Stage.DONE if model.linked() else Stage.LINK
 	if not model.powered():
 		return Stage.LINK if model.seconds_left() <= 0 else Stage.START
@@ -70,6 +76,9 @@ func target() -> Dictionary:
 		Stage.INPUT, Stage.OUTPUT: return furnace
 		Stage.SHIP: return model.entity_at(Line.TERMINAL)
 		Stage.LINK: return {"x": Line.LINK.x, "z": Line.LINK.y, "type": "power_junction"}
+		Stage.DONE:
+			if expanded:
+				return chemistry.target()
 	return {}
 
 
@@ -108,6 +117,8 @@ func objective() -> String:
 		Stage.DONE:
 			if not expanded:
 				return "预置线已产板   ·   新游戏可体验主动扩建"
+			if chemistry.step > Chemistry.Step.OFFER:
+				return chemistry.objective()
 			if model.seconds_left() <= 0 or not model.entity_at(Line.GENERATOR).enabled:
 				return "首程完成   ·   北线已并网，由核心供电"
 			return "首程完成   ·   北线已并网，可关闭发电机节省电芯"
@@ -131,6 +142,9 @@ func action() -> String:
 		Stage.INPUT, Stage.OUTPUT:
 			return "F  接通%s   ·   消耗 %d 段传送带" % ["进料" if stage == Stage.INPUT else "出料", model.next_belt(furnace).size()]
 		Stage.LINK: return "F  安装配电节点，接入主网"
+		Stage.DONE:
+			if expanded:
+				return chemistry.action()
 	return ""
 
 
@@ -145,16 +159,27 @@ func interact() -> Dictionary:
 		Stage.START, Stage.BUILD: return model.set_device_enabled(target().id, stage == Stage.START)
 		Stage.INPUT, Stage.OUTPUT: return model.connect_furnace()
 		Stage.LINK: return model.bridge_grid()
+		Stage.DONE:
+			if expanded:
+				return chemistry.interact()
 	return model.failure("当前没有待执行的生产操作")
 
 
 func in_range() -> bool:
+	if stage == Stage.DONE and expanded:
+		return chemistry.in_range()
 	if stage == Stage.LINK:
 		return Vector2(model.actor.x, model.actor.z).distance_to(Vector2(Line.LINK) + Vector2(0.5, 0.5)) <= 2.5
 	return not target().is_empty() and model.near_entity(target())
 
 
 func direction() -> String:
+	if stage == Stage.DONE and expanded:
+		return chemistry.guidance(_bearing())
+	return _bearing()
+
+
+func _bearing() -> String:
 	var goal := target()
 	if goal.is_empty() or in_range():
 		return ""

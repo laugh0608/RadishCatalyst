@@ -249,6 +249,10 @@ func research_fact_missing(id: String) -> String:
 	return "先在外矿道入口拾取矿壳样本" if research_nodes[id].sample and not discovery.sample_taken else ""
 
 
+func _research_stock(_id: String) -> Dictionary:
+	return core.items
+
+
 func research_status(id: String) -> Dictionary:
 	if not near_entity(core):
 		return failure("请走到基地核心两格内")
@@ -265,7 +269,10 @@ func research_status(id: String) -> Dictionary:
 	var fact_missing := research_fact_missing(id)
 	if not fact_missing.is_empty():
 		return failure(fact_missing)
-	if not Items.contains(core.items, node.cost):
+	var stock := _research_stock(id)
+	if not Items.contains(stock, node.cost):
+		if is_same(stock, bag):
+			return failure("需要携带 " + Items.describe(node.cost))
 		return failure("核心缺少 " + Items.describe(missing_stock(node.cost)))
 	return success()
 
@@ -274,7 +281,7 @@ func research(id: String) -> Dictionary:
 	var status := research_status(id)
 	if not status.ok:
 		return status
-	_consume_core(research_nodes[id].cost)
+	_consume_payment(_research_stock(id), research_nodes[id].cost)
 	researched[id] = true
 	revision += 1
 	return success()
@@ -299,7 +306,7 @@ func upgrade_core() -> Dictionary:
 	var status := upgrade_status()
 	if not status.ok:
 		return status
-	_consume_core(core_upgrades[status.level].cost)
+	_consume_payment(core.items, core_upgrades[status.level].cost)
 	core.level = status.level
 	revision += 1
 	return status
@@ -338,8 +345,8 @@ func extra_consumption() -> Dictionary:
 	return consumed
 
 
-func _consume_core(cost: Dictionary) -> void:
-	Items.merge(core.items, cost, -1)
+func _consume_payment(stock: Dictionary, cost: Dictionary) -> void:
+	Items.merge(stock, cost, -1)
 	for item in cost:
 		statistics.event("consumed", item, cost[item])
 

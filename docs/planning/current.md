@@ -11,7 +11,7 @@
 ## 当前顺位
 
 1. **Step 1 结构定稿** 已完成。
-2. **Step 2 内核吸收与灰盒首程** 正在进行。[主动扩建](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)采用[低位进料台与受遮人物轮廓](../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。新档玩家[选择回程带走法](../features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)，原扩建档保持已接通。[接带版人工试玩](../devlogs/2026-W50.md#first-return-pace)到并网约 4 分 5 秒，已人工复核并网后继续。放炉前继续仅有自动证据。保留现有生产节奏，按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)继续评估 10–15 分钟体验。
+2. **Step 2 内核吸收与灰盒首程** 正在进行。[主动扩建](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)采用[低位进料台与受遮人物轮廓](../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。新档玩家[选择回程带走法](../features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)，原扩建档保持已接通。[接带版人工试玩](../devlogs/2026-W50.md#first-return-pace)到并网约 4 分 5 秒，已人工复核并网后继续。放炉前继续仅有自动证据。并网后可选[样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)，由北仓供板、外矿道取样、晶体制催化剂。保留生产节奏，按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)复核这段经营选择与 10–15 分钟体验。
 3. **Step 3 归档旧线** 等 Step 2 的内核对照、完整试玩与续档验收通过，再移动旧客户端、二维检查和资源，更新脚本与文档。
 
 美术方向 A「精密工程套件」与核心 L1 已确认。L2-b 和精炼炉 L1 仍是候选，共享图集复用时存在磨损、板缝和环境遮蔽错位，资产未进正式路径。[W49 记录](../devlogs/2026-W49.md) · [Gate 1 范围](../design/formal-art-proof-plan-v1.md)

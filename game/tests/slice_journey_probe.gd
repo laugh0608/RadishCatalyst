@@ -82,6 +82,8 @@ func _check_resume(meta: Dictionary) -> void:
 		expect(false, "readable main save")
 		return
 	var snapshot := Codec.snapshot(resumed.model, boot.store.current_id(), boot.store.title, boot.store.sequence)
+	expect(meta.get("supply_id") == snapshot.supply_id and saved.get("supply_id") == snapshot.supply_id,
+		"metadata, main save and world have the same supply")
 	# JSON numbers are floats on read. Compare both states in that form,
 	# including in-flight cargo, active batches and remaining fuel ticks.
 	var restored: Variant = JSON.parse_string(JSON.stringify(snapshot.state, "", true, true))

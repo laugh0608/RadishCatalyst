@@ -73,7 +73,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 		return failure("不支持的正式存档版本。")
 	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID:
 		return failure("规则身份不匹配。")
-	if value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.PREWIRED_SUPPLY, FirstRun.SUPPLY]:
+	if value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.PREWIRED_SUPPLY, FirstRun.SUPPLY, FirstRun.CATALYST_SUPPLY]:
 		return failure("不支持的正式起步供给。")
 	if not _valid_id(value.get("world_id")) or value.world_id != expected_id:
 		return failure("世界身份无效。")
@@ -213,7 +213,9 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	model.completed = int(state.completed)
 	model.delivered = int(state.delivered)
 	model.delivered_batch = int(state.delivered_batch)
-	model.time = float(state.time)
+	# Reconstruct the same derived seconds as a live simulation step. Numeric
+	# JSON round trips can lose a few ULPs even with full precision enabled.
+	model.time = statistics_ticks * model.STEP
 	model.remainder = float(state.remainder)
 	model.statistics.ticks = statistics_ticks
 	model.statistics.current = model.statistics.new_bucket(statistics_ticks)

@@ -4,6 +4,7 @@ extends Node
 ## infer player intent from time spent standing still or record raw input.
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Stage := preload("res://scripts/world/slice_journey.gd").Stage
+const Step := Line.Catalyst.Step
 
 var boot: Control
 var world: Node3D
@@ -14,7 +15,8 @@ var previous_bucket := ""
 var last_event := []
 var north_threshold := 2
 var elapsed_ms := 0
-var totals := {"walk": 0, "routing": 0, "plates_near_core": 0, "plates_elsewhere": 0, "packs": 0, "shipment": 0, "other": 0}
+var totals := {"walk": 0, "routing": 0, "plates_near_core": 0, "plates_elsewhere": 0,
+	"packs": 0, "shipment": 0, "north_pickup": 0, "catalyst_shipment": 0, "other": 0}
 
 
 func _init(menu: Control) -> void:
@@ -56,7 +58,8 @@ func _process(_delta: float) -> void:
 		totals[bucket] += now - previous_ms
 		elapsed_ms += now - previous_ms
 	var plates: int = model.core.items.get("metal_plate", 0)
-	var event := [stage, boot.store.sequence, world.placement.active, world.completion_panel.visible,
+	var step: Step = world.journey.chemistry.step
+	var event := [stage, step, boot.store.sequence, world.placement.active, world.completion_panel.visible,
 		mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked()]
 	if previous_ms < 0 or event != last_event:
 		_report("start_or_resume" if previous_ms < 0 else "change")
@@ -72,6 +75,10 @@ func _process(_delta: float) -> void:
 		previous_bucket = "packs"
 	elif stage == Stage.SHIP:
 		previous_bucket = "shipment"
+	elif step == Step.OFFER and not world.completion_panel.visible and model.shipped() < Line.Catalyst.PLATES and world.journey.in_range():
+		previous_bucket = "north_pickup"
+	elif step == Step.SHIP:
+		previous_bucket = "catalyst_shipment"
 
 
 func _finish() -> void:
@@ -85,6 +92,7 @@ func _report(event: String) -> void:
 		"event": event, "mode": "synthetic" if headless else "manual",
 		"elapsed_ms": elapsed_ms, "totals_ms": totals,
 		"stage": Stage.keys()[world.journey.stage], "model_s": snappedf(model.time, 0.05),
+		"chemistry": Step.keys()[world.journey.chemistry.step], "catalyst": model.delivered,
 		"sequence": boot.store.sequence, "preview": world.placement.active,
 		"panel": world.completion_panel.visible, "linked": model.linked(),
 		"plates": model.core.items.get("metal_plate", 0), "kit": model.kits.refinery,

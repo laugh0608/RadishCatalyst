@@ -11,6 +11,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path game --script res://tests/slice_setup_probe.gd
 "$GODOT" --headless --path game --script res://tests/first_run_probe.gd
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/first_return_probe.gd
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/first_catalyst_probe.gd
 "$GODOT" --headless --path game --script res://tests/slice_scene_probe.gd
 ```
 
@@ -19,6 +20,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 - `slice_setup_probe` 复核新档预置生产、守恒和读回后 30 秒的状态一致性。
 - `first_run_probe` 复核真实耗材、供电、非法放置、单侧接带、断电、并网、燃料耗尽、异常存档及各中间状态的往返。
 - `first_return_probe` 让未接通的主炉先生产 108 秒。从有货排队的同一状态分别铺设 15 条可选路线，验证扣料与流向、三种接收端口、存读继续、错误方向、带尾缺失、重复确认、非法施工和旧供给。
+- `first_catalyst_probe` 从真实首程生产准备北仓两块板，验证旧供给、领空续档、唯一取样、背包付款、两处晶矿六种布局、分段施工、断电暂停与恢复、错误档、在途与入仓。显式推进模拟时间，断电只注入到测试模型。
 - `slice_scene_probe` 经 Boot 按钮、合成键盘和鼠标进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。人物定点和模型快进仅作定向检查。
 
 ## 三个进程的自然时钟回归
@@ -33,6 +35,23 @@ done
 每轮使用新批次名，限合法标识符。三个独立进程使用同一隔离目录 `natural/<batch>/`。从正式 Boot 新建，启矿后走到带尾，用键盘选第一入口和第 4 行拐点，发电后保存。按自然时钟模拟按键移动，不设坐标、不注入产物或推进时间。无窗口模式不验证原生焦点、渲染或人工体验。
 
 两次点击「继续」时，在世界首次推进前比对主档哈希、序号、完整生产状态和角色位置，检查预览和完成面板未恢复。第一次继续先取消再重新选址，分别核对炉和两侧传送带的扣料，等北仓收板后并网保存。再次继续要看到核心和北仓都增加库存，完成面板没有重弹，序号不变。日志包含阶段、墙钟、模型时间、供电、存档序号和仓储数量。复核结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return-pace)。
+
+## 可选样本工艺
+
+先完成上面的三进程自然路线，保留同一个 `batch`。以下两种复核都复制主档、备份和元数据并核对哈希，源批次保持原样。
+
+```bash
+for mine in north south; do
+  "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- "$mine" "$batch" || break
+  for mode in sample line receive; do
+    "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_catalyst_journey_probe.gd -- "$mode" "$mine" "$batch" || break 2
+  done
+done
+```
+
+- 定向检查使用 `catalyst/<随机批次>/`，包括合成键鼠、指定站位和显式推进。检查领板确认、F 查看、领取前后保存、失焦取消、站位冲突、三档缩放选址、鼠标确认与催化剂在途、入仓后继续。西南线另取板材经过仓后的同一刻，在三档缩放下检查两个带格的带面与货物视线。
+- 自然路线按顺序使用 `catalyst-natural/<矿点>/<batch>/`，每个起点批次的每处矿点只运行一轮。三个新进程复用正式 Boot 合成点击与移动，不改坐标、时钟或库存。分别保存取样后、出货未到仓、入仓后进度。重进时核对首帧生产状态，实际收货后再观察两批，原主炉和北仓均须继续收板。
+- 窗口复核另行告知后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
 
 ## 窗口截图
 
@@ -66,5 +85,5 @@ done
 隔离试玩和三进程自然路线共用 `slice_review_clock.gd`。仅在新供给的世界中向标准输出打印 `review` 事件。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板，不采集按键或鼠标轨迹，不写入游戏存档。
 
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
-- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后静止且板材未齐时按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`，其余静止时间计入 `other`。
-- 用首次进入 `DONE` 的时间计算到达终点的耗时，后续观察单列。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。
+- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后静止且板材未齐时按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。其余静止时间计入 `other`。
+- 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂已入仓。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。

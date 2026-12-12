@@ -8,6 +8,7 @@ const Placement := preload("res://scripts/world/slice_placement.gd")
 const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
 const Graybox := preload("res://scripts/world/slice_graybox.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
+const ChemStep := Line.Catalyst.Step
 
 const PLAYER_SPEED := 4.0
 const INTERACT_RANGE := 2.0
@@ -49,7 +50,7 @@ var font: SystemFont
 func _ready() -> void:
 	font = SystemFont.new()
 	font.font_names = PackedStringArray(["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "sans-serif"])
-	if model == null:
+	if model == null or store == null:
 		push_error("灰盒世界需要由 Boot 提供模型与存档。")
 		set_process(false)
 		set_process_unhandled_input(false)
@@ -58,10 +59,11 @@ func _ready() -> void:
 	if journey.expanded:
 		placement = Placement.new(model, font, sightlines)
 		add_child(placement)
-	for item in ["iron_ore", "metal_plate", "porous_carrier", "construction_pack"]:
-		var color: Color = {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
-			"porous_carrier": Color("c099ef"), "construction_pack": Color("65f6b4")}[item]
-		cargo_materials[item] = _visible_material(color)
+	var colors := {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
+		"porous_carrier": Color("c099ef"), "construction_pack": Color("65f6b4"),
+		"crystal": Color("31e4ef"), "catalyst": Color("ff9cc4")}
+	for item in colors:
+		cargo_materials[item] = _visible_material(colors[item])
 	_build_environment()
 	_build_ground()
 	_build_player()
@@ -76,6 +78,8 @@ func _ready() -> void:
 	last_revision = model.revision
 	_update_camera(0.0, true)
 	_update_hud(0.0)
+	if not store.last_warning.is_empty():
+		_toast(store.last_warning)
 
 
 func _process(delta: float) -> void:
@@ -88,7 +92,10 @@ func _process(delta: float) -> void:
 	_update_quest()
 	var preview := PackedVector3Array()
 	if placement != null and placement.active:
-		if placement.routing and not journey.in_range():
+		if placement.chemistry != null and not journey.in_range():
+			placement.cancel()
+			_toast("已离开操作范围，取消预览。")
+		elif placement.routing and not journey.in_range():
 			placement.cancel()
 			_toast("已离开带尾，取消接带。")
 		else:
@@ -137,13 +144,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_DOWN: placement.adjust(Vector2i.DOWN)
 				KEY_ENTER, KEY_KP_ENTER: _confirm_build()
 				KEY_F:
-					if not placement.routing:
+					if not placement.routing and placement.chemistry == null:
 						_confirm_build()
 			return
 		match event.physical_keycode:
 			KEY_F: _interact()
+			KEY_UP, KEY_DOWN:
+				if journey.expanded and journey.chemistry.step == ChemStep.COLLECTOR:
+					journey.chemistry.select_mine(event.physical_keycode == KEY_UP)
+					toast_label.visible = false
 			KEY_B:
-				if journey.stage == Stage.BUILD or (journey.stage == Stage.RETURN and journey.in_range()):
+				if journey.expanded and journey.chemistry.can_preview():
+					_begin_chemistry()
+				elif journey.stage == Stage.BUILD or (journey.stage == Stage.RETURN and journey.in_range()):
 					toast_label.visible = false
 					placement.begin(journey.stage == Stage.RETURN)
 				elif journey.stage == Stage.RETURN:
@@ -161,12 +174,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.button_index == MOUSE_BUTTON_RIGHT:
 				placement.cancel()
 			elif event.button_index == MOUSE_BUTTON_LEFT:
-				placement.point_at(camera, event.position)
-				_confirm_build()
+				if placement.point_at(camera, event.position):
+					_confirm_build()
+				elif not placement.claiming():
+					_toast("请点击预览区域，或按 Enter 确认。")
+
+
+func _begin_chemistry() -> void:
+	if not journey.in_range():
+		_toast("请先靠近金色标记。")
+		return
+	if journey.chemistry.step == ChemStep.OFFER:
+		var status := journey.chemistry.line.claim_status()
+		if not status.ok:
+			_toast(status.reason)
+			return
+	toast_label.visible = false
+	placement.begin_chemistry(journey.chemistry)
 
 
 func _confirm_build() -> void:
-	var result: Dictionary = model.connect_return(placement.route.corner) if placement.routing else model.build_furnace(placement.cell)
+	var result := placement.commit()
 	if not result.ok:
 		# The live placement hint already shows the current rejection reason.
 		placement.refresh()
@@ -252,7 +280,11 @@ func _rebuild_devices() -> void:
 		var depth: int = int(shape.d)
 		var height := _type_height(entity.type)
 		node.position = Vector3(entity.x, 0.0, entity.z)
-		graybox.build(node, entity, Vector3(width, height, depth), _type_color(entity.type))
+		var catalyst_store := _is_catalyst_store(entity)
+		if catalyst_store:
+			graybox.build_catalyst_store(node, _type_color(entity.type))
+		else:
+			graybox.build(node, entity, Vector3(width, height, depth), _type_color(entity.type))
 		if entity.has("cargo"):
 			var light := MeshInstance3D.new()
 			var cargo_mesh := BoxMesh.new()
@@ -263,9 +295,7 @@ func _rebuild_devices() -> void:
 			cargo_lights.append({"light": light, "entity": entity})
 		if entity.type == "belt":
 			sightlines.add_belt(node, model.DIRS[entity.dir])
-		var label_text := _type_label(entity.type)
-		if entity.type == "refinery" and entity.x != Line.PRIMARY.x:
-			label_text = "北线精炼炉"
+		var label_text := _device_label(entity)
 		if not label_text.is_empty():
 			var label := Label3D.new()
 			label.text = label_text
@@ -275,19 +305,26 @@ func _rebuild_devices() -> void:
 			label.modulate = Color(0.9, 0.95, 1.0)
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			label.no_depth_test = true
-			label.position = _label_anchor(entity.type, shape)
+			label.position = Vector3(1, 1.05, 1.73) if catalyst_store else _label_anchor(entity.type, shape)
 			node.add_child(label)
 		devices_root.add_child(node)
 		device_nodes[entity.id] = node
 	for cell in model.ore_sites():
-		var ore := MeshInstance3D.new()
-		var ore_mesh := BoxMesh.new()
-		ore_mesh.size = Vector3(0.45, 0.5, 0.45)
-		ore.mesh = ore_mesh
-		ore.material_override = _material(Color(0.2, 0.85, 0.9))
-		ore.position = Vector3(cell.x + 0.5, 0.25, cell.y + 0.5)
-		ore.rotation_degrees.y = 45
-		devices_root.add_child(ore)
+		if model.entity_at(cell).is_empty():
+			_deposit(Vector2(cell) + Vector2(0.5, 0.5), Color(0.2, 0.85, 0.9))
+	if journey.expanded and journey.chemistry.step == ChemStep.SAMPLE:
+		_deposit(Line.DiscoveryRules.SAMPLE, Color("ffc768"))
+
+
+func _deposit(point: Vector2, color: Color) -> void:
+	var ore := MeshInstance3D.new()
+	var ore_mesh := BoxMesh.new()
+	ore_mesh.size = Vector3(0.45, 0.5, 0.45)
+	ore.mesh = ore_mesh
+	ore.material_override = _material(color)
+	ore.position = Vector3(point.x, 0.25, point.y)
+	ore.rotation_degrees.y = 45
+	devices_root.add_child(ore)
 
 
 func _build_hud() -> void:
@@ -459,7 +496,7 @@ func _label_anchor(type: String, shape: Dictionary) -> Vector3:
 		return center + Vector3(0, 0.35, 1.95)
 	if type == "assembler":
 		return center + Vector3(0, 0.0, 0.8)
-	if type == "refinery":
+	if type in ["refinery", "reactor"]:
 		return center + Vector3(0, 0.06, 1.1)
 	if type in ["cell_generator", "storage", "collector"]:
 		return center + Vector3(0, -0.20, 0.7)
@@ -471,6 +508,7 @@ func _type_height(type: String) -> float:
 		Integrated.CORE: return 2.8
 		"collector": return 1.6
 		"refinery": return 2.4
+		"reactor": return 2.1
 		"assembler": return 1.9
 		"storage": return 1.8
 		"cell_generator": return 2.0
@@ -486,6 +524,7 @@ func _type_color(type: String) -> Color:
 		Integrated.CORE: return Color(0.32, 0.42, 0.58)
 		"collector": return Color(0.22, 0.55, 0.38)
 		"refinery": return Color(0.62, 0.38, 0.18)
+		"reactor": return Color("ac4678")
 		"assembler": return Color(0.35, 0.3, 0.62)
 		"storage": return Color(0.3, 0.32, 0.36)
 		"cell_generator": return Color(0.6, 0.3, 0.25)
@@ -495,13 +534,18 @@ func _type_color(type: String) -> Color:
 		_: return Color(0.42, 0.45, 0.5)
 
 
-func _type_label(type: String) -> String:
-	match type:
+func _is_catalyst_store(entity: Dictionary) -> bool:
+	return entity.type == "storage" and model.supply_id == Line.CATALYST_SUPPLY and Vector2i(entity.x, entity.z) != Line.TERMINAL
+
+
+func _device_label(entity: Dictionary) -> String:
+	match entity.type:
 		Integrated.CORE: return "基地核心"
-		"collector": return "铁采集器"
-		"refinery": return "精炼炉"
+		"collector": return "晶矿采集器" if entity.mineral == "crystal" else "铁采集器"
+		"refinery": return "北线精炼炉" if entity.x != Line.PRIMARY.x else "精炼炉"
+		"reactor": return "反应器"
 		"assembler": return "组装机"
-		"storage": return "北线终端仓"
+		"storage": return "催化剂仓" if _is_catalyst_store(entity) else "北线终端仓"
 		"cell_generator": return "发电机"
 		_: return ""
 
@@ -521,7 +565,10 @@ func _update_cargo() -> void:
 
 func _update_quest() -> void:
 	var previous := journey.stage
+	var chemistry := journey.chemistry.step if journey.expanded else ChemStep.LOCKED
 	journey.refresh()
+	if journey.expanded and chemistry != journey.chemistry.step:
+		toast_label.visible = false
 	if previous == journey.stage:
 		return
 	toast_label.visible = false
@@ -583,12 +630,16 @@ func _update_camera(delta: float, snap: bool) -> void:
 
 func _update_marker() -> void:
 	var goal := journey.target()
-	marker.visible = not goal.is_empty() and not (placement != null and placement.active)
+	marker.visible = not completion_panel.visible and not goal.is_empty() and not (placement != null and placement.active)
 	if not marker.visible:
 		return
 	var shape: Dictionary = model.CATALOG[goal.type]
 	var anchor := _label_anchor(goal.type, shape) + Vector3.UP * 0.9
-	if journey.stage == Stage.LINK:
+	if journey.expanded and journey.chemistry.step == ChemStep.STORE:
+		anchor = Vector3(1, 0.85, 1.54)
+	elif journey.expanded and journey.chemistry.step in [ChemStep.SAMPLE, ChemStep.COLLECTOR, ChemStep.REACTOR]:
+		anchor = Vector3(shape.w * 0.5, 1.1, shape.d * 0.5)
+	elif journey.stage == Stage.LINK:
 		anchor.y = 0.5
 	elif journey.stage == Stage.RETURN:
 		anchor.y = 1.0
@@ -636,7 +687,12 @@ func _update_hud(delta: float) -> void:
 			"已并网" if model.linked() else "独立", state.sources[gen.id], ceili(model.seconds_left())]
 		if not journey.furnace.is_empty():
 			power_label.text += "\n新炉  " + model.feedback(journey.furnace).label
-	if building and placement.routing:
+		if journey.chemistry.step > ChemStep.OFFER:
+			inventory_label.text = journey.chemistry.inventory()
+	if building and placement.chemistry != null:
+		target_label.text = placement.chemistry.preview_title() + "\n" + placement.hint()
+		prompt_label.text = "Enter 确认领板    ·    Esc 取消" if placement.claiming() else "左键 / Enter 放置    ·    右键 / Esc 取消"
+	elif building and placement.routing:
 		target_label.text = "2/5   回程接带   ·   ← → 选入口，↑ ↓ 选拐点\n" + placement.hint()
 		prompt_label.text = "左键 / Enter 铺设    ·    右键 / Esc 取消"
 	elif building:
@@ -681,11 +737,12 @@ func _prompt_text(entity: Dictionary) -> String:
 		if model.seconds_left() <= 0:
 			return "F  查看发电机（电芯耗尽）"
 		return "F  停止发电" if entity.enabled else "F  启动发电"
-	return "F  查看" + _type_label(entity.type)
+	return "F  查看" + _device_label(entity)
 
 
 func _interact() -> void:
-	if not journey.action().is_empty() and journey.in_range():
+	var offer := journey.expanded and journey.chemistry.step == ChemStep.OFFER
+	if not offer and not journey.action().is_empty() and journey.in_range():
 		var result := journey.interact()
 		if result.ok:
 			_update_quest()
@@ -710,9 +767,9 @@ func _interact() -> void:
 					_toast(changed.reason)
 				_update_quest()
 		"storage":
-			_toast("北仓库存  ·  " + model.Items.describe(entity.items))
+			_toast(_device_label(entity) + "  ·  " + model.Items.describe(entity.items))
 		_:
-			_toast(_type_label(entity.type) + "  ·  " + model.feedback(entity).label)
+			_toast(_device_label(entity) + "  ·  " + model.feedback(entity).label)
 
 
 func _save() -> bool:

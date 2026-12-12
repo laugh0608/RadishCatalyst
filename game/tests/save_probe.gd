@@ -76,6 +76,15 @@ func _run() -> void:
 		expect(int(recovered.document.sequence) == 1, "backup sequence is previous save")
 		var recovered_state: Dictionary = FormalCodec.snapshot(recovered.model, id, "save probe", 1).state
 		expect(recovered_state == state_before, "backup state equals first save")
+		expect(store.last_warning.contains("序号 1") and recovered.warning == store.last_warning, "visible recovery warning")
+		var backup := store.path("autosave.bak.json")
+		var good_hash := FileAccess.get_sha256(backup)
+		expect(store.save(recovered.model).ok and store.sequence == 2, "save again after recovery")
+		expect(FileAccess.get_sha256(backup) == good_hash, "keep the last readable backup")
+		expect(store.load_world(id).get("source") == "main" and store.last_warning.is_empty(), "clear recovery state")
+		var published := FileAccess.get_sha256(main_path)
+		recovered.model.advance(0.5)
+		expect(store.save(recovered.model).ok and FileAccess.get_sha256(backup) == published, "normal rotation resumes")
 	expect(store.list_worlds().size() == 1, "list worlds")
 
 	_finish()

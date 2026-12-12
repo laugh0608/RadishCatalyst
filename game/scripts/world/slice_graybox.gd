@@ -42,6 +42,14 @@ func build(node: Node3D, entity: Dictionary, size: Vector3, color: Color) -> voi
 			_box(node, size, Vector3.ZERO, color)
 
 
+func build_catalyst_store(node: Node3D, color: Color) -> void:
+	# At the south site the main plate return runs right along the far edge.
+	# Keep the 2 × 2 pad, with the tall part and its label on the near side.
+	_box(node, Vector3(2, 0.22, 2), Vector3.ZERO, color.darkened(0.18))
+	_box(node, Vector3(1.88, 0.26, 1.36), Vector3(0.06, 0.22, 0.64), color.darkened(0.08))
+	_box(node, Vector3(1.76, 0.60, 0.78), Vector3(0.12, 0.48, 1.22), color)
+
+
 func _box(node: Node3D, size: Vector3, corner: Vector3, color: Color) -> void:
 	var body := MeshInstance3D.new()
 	var mesh := BoxMesh.new()

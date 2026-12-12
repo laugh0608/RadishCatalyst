@@ -11,6 +11,7 @@ var title := ""
 var sequence := 0
 var loaded := false
 var last_warning := ""
+var _using_backup := false
 
 
 func _init(save_root: String = DEFAULT_ROOT) -> void:
@@ -41,6 +42,7 @@ func create(model: RefCounted, name: String) -> Dictionary:
 	title = name.strip_edges()
 	sequence = 0
 	loaded = true
+	_using_backup = false
 	var saved := save(model)
 	if not saved.ok:
 		return saved
@@ -68,12 +70,15 @@ func save(model: RefCounted) -> Dictionary:
 	if not readback.ok:
 		return _error("临时档读回校验失败：" + str(readback.get("reason", "未知错误")))
 	var main := path("autosave.json")
-	if FileAccess.file_exists(main):
+	# Following recovery the backup is the last readable checkpoint. Do
+	# not replace it with the main file that just failed validation.
+	if FileAccess.file_exists(main) and not _using_backup:
 		if DirAccess.copy_absolute(main, path("autosave.bak.json")) != OK:
 			return _error("恢复副本写入失败，主档保持不变。")
 	if DirAccess.rename_absolute(tmp, main) != OK:
 		return _error("主档发布失败，原主档与恢复副本已保留。")
 	sequence = next_sequence
+	_using_backup = false
 	var metadata := {
 		"world_id": world_id,
 		"name": title,
@@ -96,12 +101,16 @@ func load_world(id: String) -> Dictionary:
 	var result := _read_document(main, id)
 	if result.ok:
 		_adopt(result.document, id)
+		_using_backup = false
+		last_warning = ""
 		return result.merged({"source": "main"})
 	var backup := root.path_join(id).path_join("autosave.bak.json")
 	result = _read_document(backup, id)
 	if result.ok:
 		_adopt(result.document, id)
-		return result.merged({"source": "backup", "warning": "主档不可读，已从恢复副本读取。"})
+		_using_backup = true
+		last_warning = "主档不可读，已从备份恢复到序号 %d。" % sequence
+		return result.merged({"source": "backup", "warning": last_warning})
 	return result
 
 
