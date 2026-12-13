@@ -1,5 +1,5 @@
 # Tab-separated entries. See the family asset policy v1 documentation.
-version	1.0.0
+version	1.0.1
 baseline	50ca986cccb46f5d3d80fcdfcb526bd56575fe4a
 deny	client/.godot/*
 deny	assets/art-intake/*
