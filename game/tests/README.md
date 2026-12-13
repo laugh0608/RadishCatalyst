@@ -1,6 +1,6 @@
 # Game Probes
 
-正式项目使用 Godot 4.7。启动前按项目约定先告知。以下命令从仓库根目录运行。自动存读探针使用忽略提交的 `tools/runtime-intake/check-runs/formal-first-run/` 独立批次。[人工试玩](#隔离试玩)另用 `review-worlds/`，两工程内核对照另用 `formal-catalyst-parity/`。保留证据，退出时不递归清理。需要同时检查退出码、断言摘要、`SCRIPT ERROR` 和 `ERROR:`。
+正式项目使用 Godot 4.7。包括 headless 在内，启动前须取得本次明确授权，见 [Godot 启动授权](../../docs/process/agent-collaboration.md#godot-启动授权)。以下命令从仓库根目录运行。自动存读探针使用忽略提交的 `tools/runtime-intake/check-runs/formal-first-run/` 独立批次。[人工试玩](#隔离试玩)另用 `review-worlds/`，两工程内核对照另用 `formal-catalyst-parity/`。保留证据，退出时不递归清理。需要同时检查退出码、断言摘要、`SCRIPT ERROR` 和 `ERROR:`。
 
 ## 内核与首程
 
@@ -53,7 +53,7 @@ done
 
 - 定向检查使用 `catalyst/<随机批次>/`，包括合成键鼠、指定站位和显式推进。检查领板确认、F 查看、领取前后保存、失焦取消、站位冲突、三档缩放选址、鼠标确认与催化剂在途、入仓后继续。西南线另取板材经过仓后的同一刻，在三档缩放下检查两个带格的带面与货物视线。
 - 自然路线按顺序使用 `catalyst-natural/<矿点>/<batch>/`，每个起点批次的每处矿点只运行一轮。三个新进程复用正式 Boot 合成点击与移动，不改坐标、时钟或库存。分别保存取样后、出货未到仓、入仓后进度。重进时核对首帧生产状态，实际收货后再观察两批，原主炉和北仓均须继续收板。
-- 窗口复核另行告知后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
+- 取得本批窗口复核授权后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
 
 ## 制剂与外矿道
 
@@ -71,7 +71,7 @@ done
 
 - 定向检查写入 `passage/<随机批次>/`，使用合成键鼠、定点移动和显式模拟。核对改装确认、取消、三档缩放选址、原料与待取成品、通路外观、往返指路和续档。无窗口模式另验失焦通知、额外保存点和右键取消。
 - 自然路线写入 `passage-natural/<矿点>/<trip>/`。四次独立 Boot 依次从投产档、试制中、矿口东侧携带富晶、回报已取开始。按自然时钟行走、等料、生产，用 F5 保存。逐次比对首帧和磁盘状态，末次还要看到原线再到两批、背包保持三份。
-- 窗口复核另行告知后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_passage_probe.gd -- south "$batch"`，矿点也可用 `north`。普通窗口首次获得焦点后才点击，失焦中断。原图位于 `assets/art-intake/<日期>-passage-preview/<批次>/`，人工审阅与真人操作分列。
+- 取得本批窗口复核授权后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_passage_probe.gd -- south "$batch"`，矿点也可用 `north`。普通窗口首次获得焦点后才点击，失焦中断。原图位于 `assets/art-intake/<日期>-passage-preview/<批次>/`，人工审阅与真人操作分列。
 
 ## 两处晶矿的内核对照
 

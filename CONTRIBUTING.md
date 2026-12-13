@@ -1,6 +1,6 @@
 # 参与 RadishCatalyst
 
-感谢你关注 RadishCatalyst / 异星催化。项目当前处于第一可玩切片的持续开发与整改阶段；贡献应优先服务已经确认的阶段目标、玩家路径和长期可维护性，不提前扩大未解冻的产品范围。
+感谢你关注 RadishCatalyst / 异星催化。先看[当前规划](docs/planning/current.md)和[每日接手入口](docs/planning/daily-start.md)，确认本次目标、玩家路径和未解冻范围。
 
 ## 贡献前先确认
 
@@ -49,21 +49,9 @@ Pull Request 应覆盖适用内容：
 
 ## 本地验证
 
-macOS、Linux、Git Bash 或 zsh 的仓库基础检查：
-
-```bash
-./scripts/check-repo.sh
-sh ./scripts/check-client.sh
-```
-
-Windows PowerShell：
-
-```powershell
-pwsh ./scripts/check-repo.ps1
-pwsh ./scripts/check-client.ps1
-```
-
-`check-repo` 是无第三方依赖的仓库治理入口，覆盖必需文件、Issue / PR / workflow / ruleset 合同、活跃 Markdown 相对链接、JSON、文本卫生、文档篇幅、客户端静态数据与场景引用、检查器单元测试和 diff 空白；PR 模式还检查提交信息。`docs/archive/` 保留历史原貌，不纳入当前链接合同。客户端改动继续执行 `check-client`。只记录实际运行的命令；需要工程导入或运行时检查时，使用 `--with-godot` / `-WithGodot`，玩家可见改动还需完成对应的实机复核。
+1. 仓库治理运行 `./scripts/check-repo.sh` 或 `pwsh ./scripts/check-repo.ps1`。它包含文档、文本、治理合同和旧 Demo 静态检查，PR 模式另查提交信息。`docs/archive/` 保留历史原貌。
+2. 正式 `game/` 按[探针与隔离试玩](game/tests/README.md)选择存读、内核、场景或窗口验证。玩家可见变化须另核对真实入口和人工路径。任何 Godot 启动都须有[本次明确授权](docs/process/agent-collaboration.md#godot-启动授权)，包括 headless。未运行的项目写入未验证清单。
+3. 仅涉及旧 Demo `client/` 的静态检查可用 `CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh`。Windows 在独立 PowerShell 进程中设置 `$env:CHECK_CLIENT_WITH_GODOT = "0"` 后执行 `pwsh ./scripts/check-client.ps1`。仅在授权范围内加 `--with-godot` 或 `-WithGodot`。结果不覆盖正式工程。
 
 ## 资产与许可证
 

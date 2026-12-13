@@ -32,7 +32,7 @@
 
 - `game/` 运行时禁止 import `client/` 或 `legacy/`；旧代码只通过提取加测试进入。
 - `client/` 在 Step 2 通过前不移动；旧 schema 只作测试夹具。
-- 启动 Godot、安装依赖、打包、推送和发布仍须另行授权。
+- [启动 Godot](../process/agent-collaboration.md#godot-启动授权)（含 headless）、安装依赖、打包、推送和发布仍须另行授权。
 - 文档执行 `./scripts/check-docs.sh`、`./scripts/check-repo.sh` 和 `git diff --check`。正式工程分层见[运行时架构图](../architecture/formal-game-runtime-v1.md#runtime)，模型、场景、窗口及跨进程回归入口见 [Game Probes](../../game/tests/README.md)。`check-client` 只覆盖旧 Demo。
 - 旧 Demo 的玩家体验证据见 [W48 周志](../devlogs/2026-W48.md)，正式项目的第一份玩家证据见 [W50 周志](../devlogs/2026-W50.md#formal-first-play)。
 

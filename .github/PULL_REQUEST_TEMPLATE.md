@@ -20,7 +20,7 @@
 
 - [ ] 本次改动符合 `docs/planning/current.md` 与当前活跃专题，或已明确说明为何需要例外
 - [ ] 已执行对应的最小验证
-- [ ] 如修改了架构、阶段边界、流程或规范，已同步更新 `docs/` / `AGENTS.md` / `CLAUDE.md`
+- [ ] 架构、阶段或流程变化已同步相应 `docs/`。只有启动级长期约束变化才同步 `AGENTS.md` 和 `CLAUDE.md`
 - [ ] 如属于本周重要推进，已追加到 `docs/devlogs/YYYY-Www.md`
 - [ ] 未直接向 `master` / `main` 提交常规功能改动
 - [ ] 普通贡献以 `dev` 为目标；目标为 `master` / `main` 时，本 PR 来自 `dev` 或已说明 hotfix 例外
@@ -40,10 +40,11 @@
 ```text
 pwsh ./scripts/check-repo.ps1
 ./scripts/check-repo.sh
-pwsh ./scripts/check-client.ps1
-./scripts/check-client.sh
 git diff --check
 ```
+
+- 正式 `game/` 依据 [探针与隔离试玩](../game/tests/README.md) 填写实际命令、隔离数据、结果和未验证内容。自动断言、窗口复核、真人体验分列。
+- 旧 `client/` 单列 `check-client` 的静态和可选运行时结果。任何启动须先核对 [Godot 授权](../docs/process/agent-collaboration.md#godot-启动授权)，包括环境变量触发的检查。
 
 ## 影响评估
 

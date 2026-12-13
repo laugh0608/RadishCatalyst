@@ -8,7 +8,7 @@
 godot --path game
 ```
 
-启动 Godot 前按项目约定告知萝卜SAMA。
+包括 headless 在内，启动前须取得本次明确授权，见 [Godot 启动授权](../docs/process/agent-collaboration.md#godot-启动授权)。
 
 开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。
 

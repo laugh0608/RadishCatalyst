@@ -1,6 +1,6 @@
 # Godot Runtime Verification Guide (For AI Agents)
 
-更新时间：2026-12-12
+更新时间：2026-12-13
 
 ## 用途与定位
 
@@ -8,8 +8,8 @@
 
 **硬约束入口**：`AGENTS.md` 与 `CLAUDE.md` 已将本指南列为玩家可见功能的强制验证流程；默认 `check-client` 或纯 headless 断言不能替代正式入口、有窗口输入链、自动截图与截图实际审阅。
 
-- 定位：玩家可见目标以**实机截图与运行时路径复核为主证据**，`check-client` 静态检查只兜底；本方法就是产出主证据的机械化手段。
-- 约束：启动 Godot 属 `CLAUDE.md` 中"需要先告知用户再执行"的操作，跑之前先在回复中告知萝卜SAMA。
+- 定位：玩家可见目标以**实机截图与运行时路径复核为主证据**，`check-client` 静态检查只覆盖旧 `client/`；本方法就是产出主证据的机械化手段。
+- 启动前按 [Godot 启动授权](../process/agent-collaboration.md#godot-启动授权)核对本次明确授权，包括 headless 和工程导入。
 - 平台：macOS 下 Godot 可执行文件为 `/Applications/Godot.app/Contents/MacOS/Godot`；以下记为 `$GODOT`。
 
 ## 正式工程 `game/`
@@ -195,9 +195,9 @@ await super._run() # 仅在派生诊断脚本中进入原检查流程。
 
 统计性能的 V5 准备与恢复入口见 [Tools](../../tools/README.md#正式工厂定向检查)和 [D4 方案](../planning/factory-d3-exit-and-d4-validation.md)。`prepare-v5` 从成功 C 完成态的只读副本开始，以真实碰撞行走和近身空载配置开放 G4，再显式推进 600 秒填满历史；`verify-v5` 在正式 Boot 三份独立双根中冻结首帧、比较全快照，按相同 900 步比对终点。它们是准备 / 状态证据，不是自然玩家路径或性能验收。
 
-工程规模使用独立的 `tools/check-factory-engineering.sh` / `.ps1`，模式与参数见 Tools，边界见 [工程合同](../architecture/factory-engineering-scale-v1.md)。批次根为 `tools/runtime-intake/check-runs/factory-engineering-scale-v1/<new-batch>/`，窗口原图在 `assets/art-intake/<date>-factory-engineering-preview/<batch>/`。全部子检查消费成功父批次的哈希副本，核对完整父目录未变；运行代码指纹与状态兼容指纹分开记录，后者严格核对正式 factory / data / boot 脚本及固定布局，增加独立读检查不会使旧世界被改写。旧负载批次缺少产物完成时哈希时，只允许明确标记消费时补采，不能伪称原批次已记录。`prepare` 的全局放置、碰撞行走与显式模型时间属于工程准备；`short-window` 才使用真实前台时钟，手动开始、四档各 12 秒且失焦停止，不替代 S1 四档各 450 秒。`sustained` 是 S1 原四档入口，仍须提前告知并手动开始；`workload-check` / `sustained-preflight` / `sustained-interrupt` 分别核对计数、真实自动保存与中断，不作前台成绩。`workload.json` 保留逐设备事件所在步区间、保守最大无事件间隔、每秒加工状态及带 / 附件占用；`result.json` 逐档列自动保存与设备计数。原始样本的 `sampling_context.start_usec` 与自动保存 `at_usec` 可对齐保存慢帧；不删尖峰。
+工程规模使用独立的 `tools/check-factory-engineering.sh` / `.ps1`，模式与参数见 Tools，边界见 [工程合同](../architecture/factory-engineering-scale-v1.md)。批次根为 `tools/runtime-intake/check-runs/factory-engineering-scale-v1/<new-batch>/`，窗口原图在 `assets/art-intake/<date>-factory-engineering-preview/<batch>/`。全部子检查消费成功父批次的哈希副本，核对完整父目录未变；运行代码指纹与状态兼容指纹分开记录，后者严格核对正式 factory / data / boot 脚本及固定布局，增加独立读检查不会使旧世界被改写。旧负载批次缺少产物完成时哈希时，只允许明确标记消费时补采，不能伪称原批次已记录。`prepare` 的全局放置、碰撞行走与显式模型时间属于工程准备；`short-window` 才使用真实前台时钟，手动开始、四档各 12 秒且失焦停止，不替代 S1 四档各 450 秒。`sustained` 是 S1 原四档入口，仍须取得本批授权并手动开始；`workload-check` / `sustained-preflight` / `sustained-interrupt` 分别核对计数、真实自动保存与中断，不作前台成绩。`workload.json` 保留逐设备事件所在步区间、保守最大无事件间隔、每秒加工状态及带 / 附件占用；`result.json` 逐档列自动保存与设备计数。原始样本的 `sampling_context.start_usec` 与自动保存 `at_usec` 可对齐保存慢帧；不删尖峰。
 
-`interrupt-v5` 注入失焦 / 关闭信号，验证采样中断与后续阶段终止，不声明原生切窗覆盖。`window-v5` 才承担三段各 45 秒的前台对照，准备页须手动开始、失焦即停止；保存尖峰计入帧统计，并检查样本内自动保存和两类产品实际入仓。父批次 / 准备产物 / 代码哈希一致才可派生，每次新 batch；不复用消耗后的恢复目录。启动前告知，不自动重开。PowerShell 入口已补齐但尚未实跑，不能以本机 Shell 通过代签平台验收。
+`interrupt-v5` 注入失焦 / 关闭信号，验证采样中断与后续阶段终止，不声明原生切窗覆盖。`window-v5` 才承担三段各 45 秒的前台对照，准备页须手动开始、失焦即停止；保存尖峰计入帧统计，并检查样本内自动保存和两类产品实际入仓。父批次 / 准备产物 / 代码哈希一致才可派生，每次新 batch；不复用消耗后的恢复目录。启动前核对本批授权，不自动重开。PowerShell 入口已补齐但尚未实跑，不能以本机 Shell 通过代签平台验收。
 
 ## 分流 / 汇合定向入口
 
@@ -224,4 +224,4 @@ C 使用 `sh tools/check-factory-combination.sh`；完整模式 / 参数见 [Too
 
 `tools/check-factory-energy.sh` / `.ps1` 复用带全目录哈希核对的 runner，独立批次根为 `tools/runtime-intake/check-runs/factory-production-expansion-e2/`。固定步与自然时钟模式、父批次要求见 [Tools](../../tools/README.md#正式工厂定向检查)。无窗口自然链从普通零材料 E2 经第二炉、P 备建、C 冷启动，再独立恢复扩为 D；开关对照各消费同一个成功 D 父档的副本，不能拿两个不同起点比较产出。状态检查中的人物定位、固定步及孤立边界夹具不计为 Boot 行走或自然生产。
 
-有窗口原图使用 `assets/art-intake/2026-10-23-factory-energy-e2-preview/<batch>/`。启动前告知；用户关闭则终止，不自动重开。E1 显式复制检查包含完整旧字段、原档字节与来源哈希，不能只验证菜单中出现第二条记录。Windows 暂缓仍单列。
+有窗口原图使用 `assets/art-intake/2026-10-23-factory-energy-e2-preview/<batch>/`。启动前核对本批授权；用户关闭则终止，不自动重开。E1 显式复制检查包含完整旧字段、原档字节与来源哈希，不能只验证菜单中出现第二条记录。Windows 暂缓仍单列。

@@ -73,18 +73,25 @@
 
 - 按风险选择定向测试、静态检查、构建、运行时断言、截图和人工路径；不要求每个改动都运行全量检查，也不把未执行验证写成通过。
 - 人工复测优先从 [Development Retest Baselines](../design/development-retest-baselines.md) 选择相关段落；涉及早期链路、共享任务 / HUD / 地图、存档迁移或大包收口时，再回到适用的全链基线。
-- 玩家可见功能按 [Godot Runtime Verification Guide](../reference/godot-runtime-verification-guide.md) 使用正式入口、隔离存档和截图；启动 Godot 前仍需先告知萝卜SAMA。
+- 玩家可见功能按 [Godot Runtime Verification Guide](../reference/godot-runtime-verification-guide.md) 使用正式入口、隔离存档和截图；启动前核对 [Godot 启动授权](#godot-启动授权)。
 - 自动检查和人工复测产物使用仓库内忽略提交的规定目录，不写系统临时目录，不覆盖生产版 `user://saves/slice/`。
 - 重要阶段性推进、关键决策、失败复盘和验证证据追加到本周周志；单次小修不要求制造流水记录。
 
 ## 授权与外部边界
 
 - 仓库内代码、文档、配置的读写和非破坏性只读检查可直接执行；范围明确的本地提交在完成最小验证后可直接进行。
-- Godot、桌面程序、有窗口测试和 `--with-godot` / `-WithGodot` 在执行前先告知。
+- 除 Godot 外，桌面程序和有窗口测试执行前先告知。Godot 按下节执行。
 - 依赖安装、依赖更新、大文件下载和外部资产包引入必须说明命令、版本、许可证与落盘影响，并取得当前任务授权。
 - 系统环境、证书、注册表、全局 Git / 编辑器配置、打包、发布、上传、远端推送和 Release 必须取得明确授权。
 - 跨工作区写入、破坏性文件操作和历史重写不属于普通实现步骤；没有明确授权时不得执行。
 - 授权只覆盖当前任务已经说明的命令、目标和影响；范围发生实质变化时重新确认，不沿用旧会话授权。
+
+## Godot 启动授权
+
+- 先核对工程、运行方式、数据目录、停止点和本次明确授权。编辑器、工程导入、headless、Boot、窗口和脚本间接启动都适用。已覆盖的同一批次直接执行，新增窗口或改用其他存档先核对范围。只告知不能代替授权。
+- `check-repo` 检查治理及旧工程静态合同。正式 `game/` 按[正式探针](../../game/tests/README.md)选择模型、存读、场景或窗口验证。隔离副本和新档分开，保留原档，按指定终点停止。分别报告自动断言、窗口审阅和真人体验。
+- `check-client` 只覆盖旧 `client/`。静态检查显式设置 `CHECK_CLIENT_WITH_GODOT=0`，不传 `--with-godot` 或 `-WithGodot`。继承的环境变量也可能启动引擎，不能将开关视为授权。
+- 未获授权时先做可独立完成的检查，列明未执行项、原因与影响，不据此判定运行时通过。
 
 ## 文档归位
 
@@ -119,3 +126,9 @@
 - [Code Style And Language Practices](../architecture/code-style-and-language-practices.md)
 - [Branch And PR Governance](../adr/0001-branch-and-pr-governance.md)
 - [Documentation](../README.md)
+
+## 交付范围与并行协作
+
+本地提交按本仓约定及任务要求处理。推送、合并和回流中的远端写入分别核对授权。交接时说明实际验证与缺口，区分工作树、本地提交和远端结果。未刷新时，`origin/*` 仅代表本地缓存。
+
+并行写入先分清路径，由一位整合者同步共享状态和证据。收尾重查 HEAD、暂存区、工作树和未跟踪文件，保留他人改动。维护根入口先核对双方差异，以 `AGENTS.md` 为编辑起点，同批同步 `CLAUDE.md`，检查只报告差异。

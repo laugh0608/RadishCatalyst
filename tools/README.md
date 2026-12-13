@@ -4,7 +4,7 @@
 
 ## 局部视觉研究与产线试玩
 
-`visual-studies/` 保存独立 Demo。正式 Godot 项目在 `game/`，`client/` 保留旧 Demo。启动命令均从仓库根执行，范围和证据见专题，启动 Godot 前先告知。
+`visual-studies/` 保存独立 Demo。正式 Godot 项目在 `game/`，`client/` 保留旧 Demo。启动命令均从仓库根执行，范围和证据见专题，包括导入和无窗口在内，执行前须核对[本批 Godot 授权](../docs/process/agent-collaboration.md#godot-启动授权)。
 
 | 入口 | 用途与合同 |
 | --- | --- |
@@ -19,7 +19,7 @@
 
 本轮像素处理入口为 `normalize_pipe_visual_study.py`、`normalize_industrial_volume_study.py`、`normalize_raised_pipe_modules.py`，均依赖已有零依赖归一基础库、固定源图及 SHA-256 校验。它们会写入对应 `client/assets/sprites/visual_studies/`，不能把“打开样板”误作重新归一素材；没有对应忽略目录源图的机器不可复跑。日志 / 隔离存档在 `tools/runtime-intake/`，原图 / 截图在 `assets/art-intake/`，具体子目录由专题约定。
 
-正式工厂 D1 模型导出、布局检查与静态预览见 [Factory Content Authoring](factory-content/README.md)。独立低投入交互样板使用 `bash tools/factory-content/refinement-demo.sh`；两件自有模型导出和 `check-refinement.gd` 定向检查也见该文。样板通过双根隔离 Boot 挂载、内存运行，不接入正式新世界菜单或保存规则；不支持上述四个入口的 `--verify` 约定，开窗前仍须告知。
+正式工厂 D1 模型导出、布局检查与静态预览见 [Factory Content Authoring](factory-content/README.md)。独立低投入交互样板使用 `bash tools/factory-content/refinement-demo.sh`；两件自有模型导出和 `check-refinement.gd` 定向检查也见该文。样板通过双根隔离 Boot 挂载、内存运行，不接入正式新世界菜单或保存规则；不支持上述四个入口的 `--verify` 约定，开窗前仍须取得明确授权。
 
 R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用 `sh tools/factory-content/core-study.sh`，R1-C / D 材质对照追加 `--materials`。macOS 提供对应的 `.command` 准备页入口。样板默认 C2 / 21 格 / 跟随。R1-A 54 项回归通过，R1-B 的 `outline-06` 1,360 项通过，轮廓和 R1-C / D 代表品质已获认可。旧候选的失败与本轮证据分别保留。见 [Factory Content](factory-content/README.md) 与 [R1 专题](../docs/features/factory-camera-and-representative-scene-v1.md)。
 
@@ -27,7 +27,7 @@ R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用
 
 [两处晶矿的内核对照](../game/tests/README.md#两处晶矿的内核对照)使用 `check-formal-catalyst-parity.gd` 分别运行旧 Demo 和正式项目，比较各自连续生产、三次存读后的物流与电力。正式项目的 Boot 与隔离试玩见 [Game Probes](../game/tests/README.md)。
 
-下列旧 Demo 脚本对应 `client/`，从其普通 Boot 可以新建或继续 schema 9。脚本使用隔离根，`state` 和 `window` 的结果位于 `tools/runtime-intake/check-runs/`，`play` 使用 `tools/runtime-intake/review-worlds/`。运行 Godot 前先告知。工厂格式与旧二维版本分别识别。见[运行时验证指南](../docs/reference/godot-runtime-verification-guide.md)。
+下列旧 Demo 脚本对应 `client/`，从其普通 Boot 可以新建或继续 schema 9。脚本使用隔离根，`state` 和 `window` 的结果位于 `tools/runtime-intake/check-runs/`，`play` 使用 `tools/runtime-intake/review-worlds/`。只在本次授权范围内运行 Godot。工厂格式与旧二维版本分别识别。见[运行时验证指南](../docs/reference/godot-runtime-verification-guide.md)。
 
 - D1 开拓工厂用 `sh tools/check-factory-frontier.sh state <新批次>` 复算布局，从空档验证 X2、R13 / R14、支路回流、普通 / 高产矿对照和跨进程 schema 10。改用 `window` 加查窗口研究、开路、存读与截图。手动用 `sh tools/check-factory-frontier.sh play <亲测批次>` 创建或继续同一隔离档。
 - D2 核心 III 用 `sh tools/check-factory-grid-controls.sh state <新批次>` 检查自然生产所得的升级材料、严格解码和独立进程继续。改用 `window` 检查正式菜单、等级页提交和 III 外观。手动用 `sh tools/check-factory-grid-controls.sh play <亲测批次>`，新建时选择「测控工厂 · 核心 III 隔离复核」，继续时选已有世界。
@@ -42,7 +42,7 @@ R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用
 
 - 基地核心 B1：`sh tools/check-factory-base-core.sh state` 检查多口、库存、冷却和自然板材回仓；`window` 用隔离 Boot 操作并截图，`framing` 检查最小窗口的缩放与四个输出图标。`play` 打开空物料的 S0 子路线，`empty-yard` 仅预置核心。`progression-state` 检查自然生产、七节点与材料账，`progression-window` 短测研究、升级和装配。两个 `state` 模式无需窗口，其余模式会开 Godot 窗口；进度只在内存，日志与原图保存在 `tools/runtime-intake/check-runs/factory-base-core-v1/<batch>/`。
 
-以下均使用已安装 Godot，启动前先告知；存档与日志仅写忽略的运行检查目录。完整隔离要求见 [Godot Runtime Verification Guide](../docs/reference/godot-runtime-verification-guide.md)，实际覆盖由脚本及当批日志确认。
+以下均使用已安装 Godot，启动前核对本批授权。存档与日志仅写忽略的运行检查目录。完整隔离要求见 [Godot Runtime Verification Guide](../docs/reference/godot-runtime-verification-guide.md)，实际覆盖由脚本及当批日志确认。
 
 | 入口 | 模式与用途 |
 | --- | --- |
@@ -101,7 +101,7 @@ R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用
 | `sh tools/check-factory-statistics-performance.sh prepare-v5 <新 batch> <C 完成恢复 batch>` | 严格 V5 普通 C 完成态，真实碰撞行走后近身将空载 G4 改不限量；显式 600 秒准备与独立 45 秒工作探针，保留 84 实体 / 240 kW，不改库存或供给 |
 | `sh tools/check-factory-statistics-performance.sh verify-v5 <新 batch> <prepare-v5 batch>` | 无窗口独立 Boot 分别恢复关闭 / 物料 / 电力页，首帧完整比对，暂停下各推进 900 固定步；终点和守恒一致，不计性能或自然时长 |
 | `sh tools/check-factory-statistics-performance.sh interrupt-v5 <新 batch> <prepare-v5 batch> --interrupt-at before/sampling/close` | 末参数三选一；无窗口注入采样前失焦、实际采样后失焦或关闭，确认后续阶段不运行、部分证据保留，不计性能 |
-| `sh tools/check-factory-statistics-performance.sh window-v5 <新 batch> <prepare-v5 batch>` | 开窗、准备页手动开始，从同一已准备快照做三段各 45 秒；原帧 / 单步预算及自动保存保持，失焦即停。须先告知并安排连续前台 |
+| `sh tools/check-factory-statistics-performance.sh window-v5 <新 batch> <prepare-v5 batch>` | 开窗、准备页手动开始，从同一已准备快照做三段各 45 秒；原帧 / 单步预算及自动保存保持，失焦即停。须获授权并安排连续前台 |
 | `sh tools/check-factory-statistics.sh state [batch]` | 统计查询、窗口、库存 / 理论口径、恢复与页面挂载定向检查 |
 | `sh tools/check-factory-statistics.sh ui <batch>` | 新隔离世界短窗口复核统计按钮与 Escape，先于完整路径执行 |
 | `sh tools/check-factory-statistics.sh write/read <batch>` | 新 batch 从空勘探世界按真实活动时间生产、步行与开路，复核统计 / 窗口；read 独立 Boot 恢复后继续断料 / 修复趋势验证 |
@@ -139,7 +139,7 @@ PowerShell 使用同名 `-Mode`、`-Batch`、`-ParentBatch` 和对应的 `-Prefl
 
 历史 `power` / `discovery` / `statistics` 窗口脚本保留 schema 2 回归语义：通过隔离 Store 准备旧世界，再由 Boot 的世界装配入口加载，不以旧夹具冒充当前菜单验收。继续按钮现保留旧规则；范围供电检查显式选择 2→3，routing 菜单检查显式选择 3→4，admission 菜单检查另选 4→5，新勘探世界使用 schema 5。历史世界的完整发现循环证据不自动扩展为 schema 3 已完整重跑；当前完整路径由 `first-journey` 专项承担。
 
-设备交互复用统计路径的真实行走与输入驱动；窗口模式等待原生焦点，无窗口 `background-*` 模式直接向引擎 Viewport 投递合成输入，使用相同模型、主循环与活动时钟，不注入活动焦点。窗口模式等待期间工厂仍继续生产，计时单列；无窗口模式限 60 FPS，不加速生产，省略截图列表进入结果。Boot 首屏使用聚焦后的合成 Enter；初始建造使用既有精确放置字段 / 按钮信号，当前 schema 3 / 4 / 5 只核对自动电图，不发送手动接线命令。拖带、近身模型点击和面板按钮走合成鼠标，附近目标用 F / Tab、背包用 I、行走用 WASD；源启停经统一面板按钮，配方下拉候选由驱动选中后点击切换。场景内 `Control` 面板按所在窗口路由完整鼠标手势，检查按钮可见且仅激活一次；测试准备、合成控件输入与用户亲测分列。无物料 / 解锁 / 人物位置注入或生产加速；启动前告知，用户关闭即停止。
+设备交互复用统计路径的真实行走与输入驱动；窗口模式等待原生焦点，无窗口 `background-*` 模式直接向引擎 Viewport 投递合成输入，使用相同模型、主循环与活动时钟，不注入活动焦点。窗口模式等待期间工厂仍继续生产，计时单列；无窗口模式限 60 FPS，不加速生产，省略截图列表进入结果。Boot 首屏使用聚焦后的合成 Enter；初始建造使用既有精确放置字段 / 按钮信号，当前 schema 3 / 4 / 5 只核对自动电图，不发送手动接线命令。拖带、近身模型点击和面板按钮走合成鼠标，附近目标用 F / Tab、背包用 I、行走用 WASD；源启停经统一面板按钮，配方下拉候选由驱动选中后点击切换。场景内 `Control` 面板按所在窗口路由完整鼠标手势，检查按钮可见且仅激活一次；测试准备、合成控件输入与用户亲测分列。无物料 / 解锁 / 人物位置注入或生产加速；取得本批授权后启动，用户关闭即停止。
 
 准入口批次根为 `tools/runtime-intake/check-runs/factory-item-admission-v1/`，原图为 `assets/art-intake/2026-10-12-factory-item-admission-preview/`，亲测另用 `tools/runtime-intake/review-worlds/factory-item-admission-v1/`。write 不复用已有目录，read 续产并保存，只消费一次；review 从未消费检查点副本启动，报告分别声明实际输入和计时，不能把截图拼成自然路径。面板下拉 / 整数候选由驱动精确设置，提交走真实按钮；状态组合夹具的显式时间推进与自然 Boot 分列。
 

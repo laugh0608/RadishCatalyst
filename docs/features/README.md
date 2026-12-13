@@ -4,6 +4,8 @@
 
 正式项目 `game/` 以[灰盒首程](factory-first-journey-guidance-v1.md#正式项目灰盒首程)为活跃专题，归属生产物流，协同能源、科技成长与探索、设备交互、存档和视觉验证。范围见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。
 
+如需重跑旧 Demo，旧专题中“先告知”只描述当时流程。所有工程的执行都须遵循现行 [Godot 启动授权](../process/agent-collaboration.md#godot-启动授权)。旧批次结果不覆盖正式工程。
+
 ## 用途与层级
 
 本页是唯一能力专题地图：[产品方向](../product/production-centered-direction.md)与[整合基线](../planning/demo-consolidation-proposal.md)维护整体目标，六条大专题按能力组织，既有功能文件或合同承载子专题。阶段与能力分开；阶段整合包连接多条能力，不取代能力归属。
