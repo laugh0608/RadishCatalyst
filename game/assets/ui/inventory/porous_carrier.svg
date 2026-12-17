@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 64 64">
+  <defs>
+    <g id="cx-pad">
+          <path d="M7 22 36 8l21 12v10L28 44 7 32Z" fill="#645f94"/>
+          <path d="M7 22 28 34v10L7 32Z" fill="#a69bcd"/>
+          <path d="M7 22 36 8l21 12-29 14Z" fill="#e5d8fa"/>
+          <g transform="matrix(.92 -.43 .75 .44 17 22)" fill="#75649c" stroke="#f8efff" stroke-width="1">
+            <circle r="3.3"/><circle cx="9" r="3.3"/><circle cx="18" r="3.3"/><circle cy="9" r="3.3"/><circle cx="9" cy="9" r="3.3"/><circle cx="18" cy="9" r="3.3"/>
+          </g>
+  <path d="m33 36 20-10M11 29l13 7" stroke="#44386b" stroke-dasharray="2 2" stroke-width="3"/>
+  </g>
+  </defs>
+  <use xlink:href="#cx-pad" y="11"/>
+  <use xlink:href="#cx-pad"/>
+</svg>

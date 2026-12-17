@@ -143,7 +143,9 @@ func _place() -> void:
 	if order.machine().is_empty():
 		return
 	expect(world.model.kits.belt == belts and _ordinary_view(), "no belts or lingering inspection")
-	expect(world._device_label(order.machine()) == "制剂机" and world._device_label(order.line.reactor()) == "反应器", "distinct labels")
+	expect(world._device_label(order.machine()) == "制剂机（手动）" and world._device_label(order.line.reactor()) == "反应器", "distinct labels")
+	var manual: Node3D = world.device_nodes[order.machine().id]
+	expect(not manual.has_node("input_0") and not manual.has_node("output_0"), "no automatic ports on manual reactor")
 	expect(world._device_label(order.line.warehouse()) == "催化剂仓", "retained warehouse")
 
 
@@ -264,6 +266,11 @@ func _reward() -> void:
 	_phase(Phase.COMPLETE)
 	expect(not world.marker.visible and world.model.bag == {"catalyst": 3}, "three collected")
 	expect(order.withdrawn() == 8, "warehouse not credited")
+	await _key(KEY_I)
+	expect(world.inventory.visible and not world.inventory.device.visible, "bag after reward")
+	await _key(KEY_DOWN)
+	expect(world.inventory.route.text.contains("催化剂 × 3") and not world.inventory.confirm.visible, "read-only reward stack")
+	await _key(KEY_ESCAPE)
 	await _shot("16-reward")
 	await _save_continue(Step.RUNNING)
 	_phase(Phase.COMPLETE)

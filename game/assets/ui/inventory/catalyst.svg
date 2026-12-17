@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cx-metal" x2="1" y2=".35"><stop stop-color="#819bb4"/><stop offset=".29" stop-color="#f4fdff"/><stop offset=".58" stop-color="#98bace"/><stop offset=".85" stop-color="#d7edf3"/><stop offset="1" stop-color="#6d879c"/></linearGradient>
+    <linearGradient id="cx-case"><stop stop-color="#314757"/><stop offset=".27" stop-color="#64889b"/><stop offset=".48" stop-color="#465d6b"/><stop offset=".78" stop-color="#20303c"/><stop offset="1" stop-color="#111e2e"/></linearGradient>
+    <linearGradient id="cx-glass"><stop stop-color="#edfafa" stop-opacity=".6"/><stop offset=".16" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="#fff" stop-opacity=".05"/><stop offset=".7" stop-color="#fff" stop-opacity=".03"/><stop offset=".9" stop-color="#112f40" stop-opacity=".55"/><stop offset="1" stop-color="#b9edff" stop-opacity=".8"/></linearGradient>
+  </defs>
+  <g transform="rotate(-18 32 32)">
+    <path d="M23 15h18v7l7 7v22q0 7-16 7t-16-7V29l7-7Z" fill="#214554" stroke="#d8effe" stroke-width="1.5"/>
+    <path d="M18 32h28v18q0 6-14 6t-14-6Z" fill="#63e3a2"/>
+    <ellipse cx="32" cy="32" rx="14" ry="3.5" fill="#63e3a2"/>
+    <ellipse cx="32" cy="32" rx="14" ry="3.5" fill="#fff" fill-opacity="0.47"/>
+    <path d="M23 15h18v7l7 7v22q0 7-16 7t-16-7V29l7-7Z" fill="url(#cx-glass)"/>
+    <rect x="20" y="7" width="24" height="12" rx="3" fill="url(#cx-case)"/><path d="M20 15h24" stroke="#63e3a2" stroke-width="3"/>
+    <ellipse cx="32" cy="7" rx="12" ry="3" fill="url(#cx-metal)"/>
+    <path d="m32 36 6 6-6 7-6-7Z" stroke="#f5fbf8" stroke-width="2" fill="#1b3f4f"/>
+  </g>
+</svg>

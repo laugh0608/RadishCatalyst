@@ -24,7 +24,7 @@ func _run() -> void:
 
 func _north(m: Line) -> Line:
 	var line := Chemistry.new(m)
-	expect(line.step() == Step.LOCKED and not line.claim().ok, "fresh v2")
+	expect(line.step() == Step.LOCKED and not line.claim().ok, "fresh supply")
 	expect(m.start_feed().ok, "start feed")
 	locate(m, -29, -11)
 	expect(m.set_device_enabled(m.entity_at(Line.MINE).id, true).ok, "mine")
@@ -32,9 +32,9 @@ func _north(m: Line) -> Line:
 	expect(m.connect_return(Line.PREWIRED_CORNER).ok, "select matching return")
 	m.advance(105)
 	locate(m, -10, 21)
-	expect(m.collect_plates().ok, "assembly plates")
+	expect(m.move_plates(m.core.id, false, Line.PLATES).ok, "assembly plates")
 	locate(m, -14, 23)
-	expect(m.transfer(m.entity_at(Line.PRESS).id, "metal_plate", true, true).ok, "load press")
+	expect(m.move_plates(m.entity_at(Line.PRESS).id, true, Line.PLATES).ok, "load press")
 	m.advance(25)
 	locate(m, -10, 21)
 	expect(m.build_kit().ok, "assemble")
@@ -53,18 +53,21 @@ func _north(m: Line) -> Line:
 	while m.shipped() < 2 and m.time < 200:
 		m.advance(m.STEP)
 	expect(m.shipped() == 2 and line.step() == Step.OFFER, "two plates")
-	var before := Codec.snapshot(m, ID, "v2", 4)
+	var before := Codec.snapshot(m, ID, "starter", 4)
 	var old := before.duplicate(true)
 	old.supply_id = Line.PREWIRED_SUPPLY
 	var previous := Codec.decode(old, ID)
 	expect(previous.ok, "prewired completed save")
 	if previous.ok:
 		expect(not Chemistry.new(previous.model).claim().ok and previous.model.supply_id == Line.PREWIRED_SUPPLY, "v1 no offer")
+	old.supply_id = Line.FIXED_SUPPLY
+	var fixed := Codec.decode(old, ID)
+	expect(fixed.ok and Chemistry.new(fixed.model).claim().ok and fixed.model.supply_id == Line.CATALYST_SUPPLY, "v2 claim still opens v3")
 	var invalid := before.duplicate(true)
 	invalid.supply_id = Line.CATALYST_SUPPLY
 	expect(not Codec.decode(invalid, ID).ok, "new id alone never sufficient")
 	expect(not m.transfer(m.entity_at(Line.TERMINAL).id, "metal_plate", false, true).ok, "no unconfirmed pickup")
-	expect(line.claim_status().ok and Codec.snapshot(m, ID, "v2", 4).state == before.state, "preview has no side effects")
+	expect(line.claim_status().ok and Codec.snapshot(m, ID, "starter", 4).state == before.state, "preview has no side effects")
 	return roundtrip(m)
 
 

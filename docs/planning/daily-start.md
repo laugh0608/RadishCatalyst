@@ -1,6 +1,6 @@
 # Daily Start
 
-更新时间：2026-12-12
+更新时间：2026-12-17
 
 ## 启动读取
 
@@ -10,21 +10,25 @@
 
 ## 当前交接
 
-先看[接下来的事项](current.md#next-actions)和[阶段进度图](current.md#progress)。Step 2 继续，优先验证玩家能否独立完成[制剂、开路和带回富晶](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)，随后用新档复核[完整首程](formal-project-reset-v1.md#首程试玩与续档)。[W50 提交回顾](../devlogs/2026-W50.md#daily-review-1212)列出真人、合成路线和内核对照各自的范围。旧周志中的接续事项回查[Demo 阶段评审](../archive/planning-demo-v1/daily-start-2026-11-28.md#next-day-tasks)。
+先看[接下来的事项](current.md#next-actions)和[阶段进度图](current.md#progress)。Step 2 继续。[新档整段试玩](../devlogs/2026-W51.md#full-review)已走到富晶回报，10–15 分钟目标尚未证实。[端口短试玩](../devlogs/2026-W51.md#ports-manual)到接通主炉回程。[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)已接入正式新档 v5。[组装机拖放与失焦修正](../devlogs/2026-W51.md#inventory-manual)后玩家反馈可继续，下一步评估单核心开局。旧接带档 v2 不迁移。合成路线和内核对照见 [W50 提交回顾](../devlogs/2026-W50.md#daily-review-1212)。
 
 <a id="review-copy"></a>
 
-## 下次试玩用档
+## 保留的试玩档
 
-本机已保留未改装副本 `passage_1212_seq5`。下次萝卜SAMA方便时，按[隔离试玩](../../game/tests/README.md#隔离试玩)使用 `-- review passage_1212_seq5`，从普通窗口 Boot 点「继续」。关窗后不自动重开。
+下表为已使用的[隔离试玩](../../game/tests/README.md#隔离试玩)批次。新档试玩另用空批次。关窗后不自动重开。
 
 | 批次 | 存档状态 | 用途 |
 | --- | --- | --- |
 | `pace_1212c_1805` | 序号 4，接带并网、发电机关闭，供给 v2 | 保留人工原档 |
 | `catalyst_1212_seq4` | 序号 5，西南线已投产，供给 v3 | 保留人工原档 |
-| `passage_1212_seq5` | 序号 5 的独立副本，专仓 5 份催化剂、背包 1 个矿壳样本 | 外矿道短试玩，确认改装后为 v4 |
+| `passage_1212_seq5` | 序号 5 副本和误点「新游戏」产生的另一世界 | 保留记录，不用来继续 |
+| `passage_1216_seq5` | 序号 6，外矿道已开、背包 3 份催化剂，供给 v4 | 保留人工原档，未重开读回 |
+| `full_1216_01` | 新档整段，序号 4 已领回报，供给 v4，备份为并网后序号 3 | 保留人工原档，未重开读回 |
+| `ports_1217_01` | 序号 1，供给 v2，仅初始状态 | 保留短试玩记录，接通回程的进度未保存 |
+| `inventory_1217_01` | 序号 1，供给 v5，仅初始状态 | 保留面板试玩记录，关窗时背包中的 4 块板未保存 |
 
-批次位于 `tools/runtime-intake/review-worlds/formal-first-run-<批次>/`。以实际存档序号和[供给标识](../../game/scripts/save/README.md#首程供给)为准，例如 `catalyst_1212_seq4` 从序号 4 复制，实际进度已到序号 5。若副本已使用，另建新批次复制原档，原档只读。整段试玩另用全新批次点「新游戏」。
+批次位于 `tools/runtime-intake/review-worlds/formal-first-run-<批次>/`。以实际存档序号和[供给标识](../../game/scripts/save/README.md#首程供给)为准。局部复核另建批次，只复制目标世界并核对哈希，原档只读。
 
 [首玩计时](../../game/tests/README.md#如何读首玩计时)分开记录前台时间和模型时间。放炉前继续沿用[自动复核](../devlogs/2026-W50.md#first-return-pace)。保留现有生产速度，[美术小样](../design/formal-art-proof-plan-v1.md)沿用 Gate 1 范围。
 

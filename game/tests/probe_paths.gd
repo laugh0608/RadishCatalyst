@@ -22,10 +22,10 @@ static func copy_completed(source: String, test_root: String, catalyst := false)
 	if not read.ok or read.source != "main" or not read.model is Line:
 		push_error("Requires a valid first journey main save")
 		return false
-	var expected := Line.CATALYST_SUPPLY if catalyst else Line.SUPPLY
+	var expected := [Line.CATALYST_SUPPLY] if catalyst else [Line.SUPPLY, Line.FIXED_SUPPLY]
 	var step := Line.Catalyst.Step.RUNNING if catalyst else Line.Catalyst.Step.OFFER
-	if read.model.supply_id != expected or Line.Catalyst.new(read.model).step() != step:
-		push_error("Requires a completed %s main save" % expected)
+	if read.model.supply_id not in expected or Line.Catalyst.new(read.model).step() != step:
+		push_error("Requires a completed %s main save" % str(expected))
 		return false
 	var target := test_root.path_join(records[0].world_id)
 	if DirAccess.make_dir_recursive_absolute(target) != OK:

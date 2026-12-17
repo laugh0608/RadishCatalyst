@@ -63,7 +63,8 @@ func _process(_delta: float) -> void:
 	var step: Step = world.journey.chemistry.step
 	var phase: Phase = world.journey.chemistry.passage.phase
 	var event := [stage, step, phase, model.bag.get("crust_solvent", 0), boot.store.sequence, world.placement.active, world.completion_panel.visible,
-		mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked()]
+		mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked(),
+		world._inventory_open(), model.bag.get("metal_plate", 0), model.plates_fed()]
 	if previous_ms < 0 or event != last_event:
 		_report("start_or_resume" if previous_ms < 0 else "change")
 		last_event = event
@@ -72,7 +73,7 @@ func _process(_delta: float) -> void:
 	previous_bucket = "other"
 	if stage == Stage.RETURN:
 		previous_bucket = "routing"
-	elif stage == Stage.PLATES and plates < Line.PLATES:
+	elif stage == Stage.PLATES and plates < (model.plates_needed() if model.supply_id == Line.SUPPLY else Line.PLATES):
 		previous_bucket = "plates_near_core" if model.near_entity(model.core) else "plates_elsewhere"
 	elif stage == Stage.PROCESS:
 		previous_bucket = "packs"
@@ -105,5 +106,6 @@ func _report(event: String) -> void:
 		"sequence": boot.store.sequence, "preview": world.placement.active,
 		"panel": world.completion_panel.visible, "linked": model.linked(),
 		"plates": model.core.items.get("metal_plate", 0), "kit": model.kits.refinery,
+		"inventory_open": world._inventory_open(), "bag_plates": model.bag.get("metal_plate", 0), "fed": model.plates_fed(),
 		"north": model.shipped(), "kw": model.power_state().available_kw
 	}))

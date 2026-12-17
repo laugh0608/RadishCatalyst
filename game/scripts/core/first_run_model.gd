@@ -2,14 +2,17 @@ extends "res://scripts/core/integrated_model.gd"
 
 ## Fixed starter supply. The new lane uses the normal grid, recipes and kits.
 const PREWIRED_SUPPLY := "factory_first_run_v1"
-const SUPPLY := "factory_first_run_v2"
+const FIXED_SUPPLY := "factory_first_run_v2"
 const CATALYST_SUPPLY := "factory_first_run_v3"
 const PASSAGE_SUPPLY := "factory_first_run_v4"
+const SUPPLY := "factory_first_run_v5"
+const BAG_CAPACITY := 200
 const Passage := preload("res://scripts/core/first_passage.gd")
 const Catalyst := preload("res://scripts/core/first_catalyst_line.gd")
 const MINE := Vector2i(-28, -12)
 const PRIMARY := Vector2i(-24, 4)
 const PRESS := Vector2i(-15, 24)
+const PACK_BELT := Vector2i(-12, 25)
 const FORK := Vector2i(-26, -7)
 const GENERATOR := Vector2i(-10, -11)
 const TERMINAL := Vector2i(-3, -8)
@@ -26,7 +29,8 @@ const EAST_INLET: int = Integrated.CORE_CELL.x + Integrated.CELLS[0][2].x
 const PREWIRED_CORNER := Vector2i(-8, 17)
 const CELL_COUNT := 5
 const PACKS: int = Expansion.ASSEMBLY_COST.refinery
-const PLATES: int = Expansion.RECIPES.construction_assembly.input.metal_plate * PACKS
+const PER_PACK: int = Expansion.RECIPES.construction_assembly.input.metal_plate
+const PLATES: int = PER_PACK * PACKS
 
 
 func _init(supply: String = SUPPLY) -> void:
@@ -100,21 +104,25 @@ func feedback(e: Dictionary) -> Dictionary:
 
 
 func change_recipe(id: int, recipe_id: String) -> Dictionary:
+	if supply_id == SUPPLY:
+		return failure("扩建设备按预设配方生产")
 	if supply_id == PASSAGE_SUPPLY:
 		return failure("首程反应器按各自产线的工艺运行")
 	return super.change_recipe(id, recipe_id)
 
 
 func cancel_batch(id: int) -> Dictionary:
-	if supply_id == PASSAGE_SUPPLY:
+	if supply_id in [SUPPLY, PASSAGE_SUPPLY]:
 		return failure("首程加工中的批次不可取消")
 	return super.cancel_batch(id)
 
 
 func transfer(id: int, item: String, putting: bool, all_items: bool) -> Dictionary:
+	if supply_id == SUPPLY:
+		return failure("请在核心或组装机面板选择本次扩建用板")
 	if supply_id == PASSAGE_SUPPLY:
 		return failure("请在催化剂仓按整批领料，在制剂机按配方取放")
-	if supply_id == CATALYST_SUPPLY or (supply_id == SUPPLY and by_id(id).get("type") == "storage"):
+	if supply_id == CATALYST_SUPPLY or (supply_id == FIXED_SUPPLY and by_id(id).get("type") == "storage"):
 		return failure("首程仓库只在北仓按需领用研究材料")
 	return super.transfer(id, item, putting, all_items)
 
@@ -145,6 +153,8 @@ func check_restored_line() -> Dictionary:
 		return failure("载体输送或采集状态无效")
 	if not _valid_return():
 		return failure("主炉回程、传送带数量或核心收料记录不符")
+	if supply_id == SUPPLY and not _valid_plate_supply():
+		return failure("背包板材、在制投入或构件包数量与本次扩建不符")
 	var generator := entity_at(GENERATOR)
 	if not generator.fuel.is_empty() and (generator.fuel.size() != 1 or not generator.fuel.has(Energy.CELL)
 			or generator.fuel[Energy.CELL] < 1 or generator.fuel[Energy.CELL] > CELL_COUNT):
@@ -273,8 +283,12 @@ func connected_corner() -> Vector2i:
 	return cell
 
 
+func has_manual_return() -> bool:
+	return supply_id in [FIXED_SUPPLY, SUPPLY]
+
+
 func return_status(corner: Vector2i) -> Dictionary:
-	if supply_id != SUPPLY or connected_corner() != Vector2i.ZERO:
+	if not has_manual_return() or connected_corner() != Vector2i.ZERO:
 		return failure("主炉回程已接通")
 	if not started() or not entity_at(MINE).enabled:
 		return failure("请先启动西北铁矿采集器")
@@ -331,7 +345,7 @@ func _valid_return() -> bool:
 	if received != core.input_cursors.has("metal_plate"):
 		return false
 	if occupied == 0:
-		return supply_id == SUPPLY and not received
+		return has_manual_return() and not received
 	var corner := connected_corner()
 	if corner == Vector2i.ZERO or occupied != return_path(corner).size():
 		return false
@@ -346,12 +360,100 @@ func _valid_return() -> bool:
 	return dock.ok and core.input_cursors.metal_plate == dock.input.index + 1
 
 
+## Count each plate once, regardless of where a finished pack is travelling.
+func plates_fed() -> int:
+	var press := entity_at(PRESS)
+	return (press.input.get("metal_plate", 0) + press.invested.get("metal_plate", 0)
+		+ completed_by_recipe.construction_assembly * PER_PACK)
+
+
+func plates_needed() -> int:
+	return PLATES - plates_fed() - bag.get("metal_plate", 0)
+
+
+func _valid_plate_supply() -> bool:
+	var press := entity_at(PRESS)
+	var recipe: Dictionary = recipes.construction_assembly
+	if not bag.is_empty() and (bag.size() != 1 or bag.get("metal_plate", 0) <= 0):
+		return false
+	if not press.output.is_empty() and (press.output != recipe.output or press.processing):
+		return false
+	if press.invested != (recipe.input if press.processing else {}):
+		return false
+	if press.processing != (press.active_batch > 0) or press.progress >= recipe.seconds:
+		return false
+	if not press.processing and press.progress != 0:
+		return false
+	for item in press.input:
+		if not recipe.input.has(item) or press.input[item] <= 0 or press.input[item] > recipe.input[item] * input_batches:
+			return false
+	if plates_needed() < 0 or (assembly_counts.refinery > 0 and completed_by_recipe.construction_assembly != PACKS):
+		return false
+	var ready: int = completed_by_recipe.construction_assembly - assembly_counts.refinery * PACKS
+	var belt := entity_at(PACK_BELT)
+	if belt.get("type") != "belt" or belt.cargo not in ["", "construction_pack"]:
+		return false
+	return ready == core.items.get("construction_pack", 0) + press.output.get("construction_pack", 0) + int(belt.cargo == "construction_pack")
+
+
+func plate_offer(id: int, putting: bool) -> Dictionary:
+	if supply_id != SUPPLY or not started() or connected_corner() == Vector2i.ZERO:
+		return failure("接通主炉回程后才能取放板材")
+	if assembly_counts.refinery > 0 or completed_by_recipe.construction_assembly >= PACKS:
+		return failure("本次扩建已备齐板材")
+	var unit := by_id(id)
+	var press := entity_at(PRESS)
+	if unit.is_empty() or (id != core.id and id != press.id):
+		return failure("此设备不接收扩建板材")
+	if not near_entity(unit):
+		return failure("已离开设备，请回到两格以内")
+	var carried: int = bag.get("metal_plate", 0)
+	if not putting:
+		if id != core.id:
+			return failure("已投入的板材由组装机加工")
+		var need := plates_needed()
+		if need <= 0:
+			return failure("领料已足，请到组装机投料")
+		var stock: int = core.items.get("metal_plate", 0)
+		if stock <= 0:
+			return failure("等待主炉送来金属板")
+		var space := BAG_CAPACITY - Items.count(bag)
+		if space <= 0:
+			return failure("背包已满")
+		return success({"limit": mini(need, mini(stock, space))})
+	if carried <= 0:
+		return failure("背包里没有金属板")
+	var room := input_room(unit, "metal_plate", true)
+	if id == press.id:
+		room = mini(room, PLATES - plates_fed())
+	if room <= 0:
+		return failure("核心没有空位" if id == core.id else "组装机暂时不能收料")
+	return success({"limit": mini(carried, room)})
+
+
+func move_plates(id: int, putting: bool, amount: Variant) -> Dictionary:
+	if not amount is int or amount <= 0:
+		return failure("数量必须是正整数")
+	var offer := plate_offer(id, putting)
+	if not offer.ok:
+		return offer
+	if amount > offer.limit:
+		return failure("当前最多可转移 %d 块，请重新选择" % offer.limit)
+	var stock: Dictionary = core.items if id == core.id else by_id(id).input
+	Items.add(stock, "metal_plate", amount if putting else -amount)
+	Items.add(bag, "metal_plate", -amount if putting else amount)
+	revision += 1
+	return success({"amount": amount})
+
+
 func collect_plates() -> Dictionary:
+	if supply_id not in [PREWIRED_SUPPLY, FIXED_SUPPLY]:
+		return failure("当前供给不能整批领取起步板材")
 	if not started() or not near_entity(core):
 		return failure("请靠近已启动的基地核心")
 	if bag.get("metal_plate", 0) > 0 or packs_in_progress():
 		return failure("本次装配已领料")
-	if core.items.get("metal_plate", 0) < PLATES or Items.count(bag) + PLATES > 200:
+	if core.items.get("metal_plate", 0) < PLATES or Items.count(bag) + PLATES > BAG_CAPACITY:
 		return failure("需要 %d 块金属板和足够的背包空间" % PLATES)
 	Items.add(core.items, "metal_plate", -PLATES)
 	Items.add(bag, "metal_plate", PLATES)

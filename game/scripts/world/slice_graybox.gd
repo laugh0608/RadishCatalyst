@@ -3,6 +3,7 @@ extends RefCounted
 ## Graybox dimensions only. Occupancy, port locations and intake are still
 ## owned by the model. North is the far side in the fixed C2 view.
 const Integrated := preload("res://data/factory/integrated_rules.gd")
+const Logistics := preload("res://scripts/core/logistics.gd")
 const Passage := preload("res://scripts/core/first_passage.gd")
 const OuterPassage := preload("res://scenes/world/OuterPassage.tscn")
 const SolventReactor := preload("res://scenes/world/SolventReactor.tscn")
@@ -10,6 +11,8 @@ const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
 const IN_COLOR := Color("e0a23a")
 const OUT_COLOR := Color("46c8c0")
 const ARRIVAL_TIME := 0.45
+const DECK := 0.24
+const PORT_DEPTH := 0.60
 
 var sightlines: Sightlines
 var north_marks := {}
@@ -34,16 +37,24 @@ func build(node: Node3D, entity: Dictionary, size: Vector3, color: Color) -> voi
 			_receiving = null
 			_pulse = 0.0
 			north_marks.clear()
-			_box(node, Vector3(size.x, 0.24, size.z), Vector3.ZERO, Color("34465a"))
-			_box(node, Vector3(size.x - 0.24, 0.92, size.z - 1.62),
-				Vector3(0.12, 0.24, 1.5), color.darkened(0.17))
-			_box(node, Vector3(size.x - 1.5, size.y - 1.16, size.z - 3.28),
-				Vector3(0.75, 1.16, 2.83), color)
-			_north_ports(node)
+			_box(node, Vector3(size.x, DECK, size.z), Vector3.ZERO, Color("34465a"))
+			_box(node, Vector3(size.x - 1.6, 0.92, size.z - 2.3),
+				Vector3(0.8, DECK, 1.5), color.darkened(0.17))
+			_box(node, Vector3(size.x - 2.6, size.y - 1.16, size.z - 3.85),
+				Vector3(1.3, 1.16, 2.83), color)
 		"assembler":
-			_box(node, Vector3(size.x, 0.40, size.z), Vector3.ZERO, color.darkened(0.30))
-			_box(node, Vector3(size.x - 0.2, size.y - 0.40, size.z - 1.05),
-				Vector3(0.1, 0.40, 1.0), color)
+			# The carrier belt runs behind the whole press. Leave the far
+			# edge low enough to see the load even from the south at 16.
+			_box(node, Vector3(size.x, DECK, size.z), Vector3.ZERO, color.darkened(0.36))
+			_box(node, Vector3(1.66, 0.31, 1.14), Vector3(0.67, DECK, 0.86), color.darkened(0.16))
+			_box(node, Vector3(1.46, size.y - 0.55, 0.72), Vector3(0.77, 0.55, 1.28), color)
+		"collector", "refinery", "crusher", "reactor", "storage", "cell_generator":
+			# Keep the terminal cells on the deck clear of the housing.
+			var left := 0.08 if entity.type == "collector" else PORT_DEPTH
+			var right := 0.08 if entity.type in ["storage", "cell_generator"] else PORT_DEPTH
+			_box(node, Vector3(size.x - left - right, size.y - DECK, size.z - 0.12),
+				Vector3(left, DECK, 0.06), color)
+			_box(node, Vector3(size.x, DECK, size.z), Vector3.ZERO, color.darkened(0.35))
 		_:
 			_box(node, size, Vector3.ZERO, color)
 
@@ -51,9 +62,9 @@ func build(node: Node3D, entity: Dictionary, size: Vector3, color: Color) -> voi
 func build_catalyst_store(node: Node3D, color: Color) -> void:
 	# At the south site the main plate return runs right along the far edge.
 	# Keep the 2 × 2 pad, with the tall part and its label on the near side.
-	_box(node, Vector3(2, 0.22, 2), Vector3.ZERO, color.darkened(0.18))
-	_box(node, Vector3(1.88, 0.26, 1.36), Vector3(0.06, 0.22, 0.64), color.darkened(0.08))
-	_box(node, Vector3(1.76, 0.60, 0.78), Vector3(0.12, 0.48, 1.22), color)
+	_box(node, Vector3(2, DECK, 2), Vector3.ZERO, color.darkened(0.18))
+	_box(node, Vector3(1.34, 0.24, 1.36), Vector3(PORT_DEPTH, DECK, 0.64), color.darkened(0.08))
+	_box(node, Vector3(1.18, 0.60, 0.78), Vector3(0.70, 0.48, 1.22), color)
 
 
 func build_solvent_reactor(node: Node3D, entity: Dictionary) -> void:
@@ -96,18 +107,44 @@ func _box(node: Node3D, size: Vector3, corner: Vector3, color: Color) -> void:
 		sightlines.blockers.append(body)
 
 
-func _north_ports(node: Node3D) -> void:
+func build_ports(node: Node3D, model: RefCounted, entity: Dictionary) -> void:
+	# Called only at layout rebuild. A physical connection is independent
+	# of whether the belt is empty or the machine is currently powered.
+	if entity.type == "belt":
+		return
+	var compact := Logistics.transport(entity)
 	for role in ["input", "output"]:
-		for port in Integrated.ports(Vector2i.ZERO, role):
-			if port.dz != -1:
-				continue
-			var incoming: bool = role == "input"
-			_box(node, Vector3(0.85, 0.07, 0.76), Vector3(port.x + 0.075, 0.24, 0.0), Color("1d2a3c"))
-			var material := Sightlines.indicator_material(IN_COLOR if incoming else OUT_COLOR)
-			var mark := sightlines.direction_mark(node, Vector3(port.x + 0.5, 0.321, 0.35),
-				Vector2i.DOWN if incoming else Vector2i.UP, material)
-			if incoming:
+		var incoming: bool = role == "input"
+		for port in Logistics.ports(model, entity, role):
+			var link := Logistics.input_connection(model, entity, port) if incoming else Logistics.output_connection(model, port)
+			var normal := Vector3(port.dx, 0, port.dz)
+			var center := Vector3(port.x - entity.x + 0.5, Sightlines.BELT_HEIGHT if compact else DECK, port.z - entity.z + 0.5)
+			var tray := Node3D.new()
+			tray.name = "%s_%d" % [role, port.index]
+			tray.position = center + normal * 0.5
+			tray.rotation.y = atan2(normal.x, normal.z)
+			if compact:
+				tray.scale = Vector3.ONE * 0.40
+			node.add_child(tray)
+			var mark := _port_tray(tray, incoming, link.ok)
+			if entity.type == Integrated.CORE and incoming and port.dz == -1:
 				north_marks[port.index] = mark
+
+
+func _port_tray(tray: Node3D, incoming: bool, connected: bool) -> MeshInstance3D:
+	# Local +Z faces out. Only connected trays reach the edge of the pad.
+	var depth := PORT_DEPTH if connected else PORT_DEPTH - 0.14
+	_box(tray, Vector3(0.76, 0.07, depth), Vector3(-0.38, 0, -PORT_DEPTH), Color("1d2a3c"))
+	if connected:
+		for x in [-0.43, 0.36]:
+			_box(tray, Vector3(0.07, 0.14, depth), Vector3(x, 0, -PORT_DEPTH), Color("708698"))
+	var material := Sightlines.indicator_material(IN_COLOR if incoming else OUT_COLOR)
+	var mark := sightlines.direction_mark(tray, Vector3(0, 0.081, -PORT_DEPTH + depth * 0.5),
+		Vector2i.UP if incoming else Vector2i.DOWN, material)
+	mark.name = "Flow"
+	if not connected:
+		mark.scale = Vector3.ONE * 0.70
+	return mark
 
 
 func update_delivery(delta: float) -> void:

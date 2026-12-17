@@ -93,6 +93,7 @@ func _save_continue(expected: Step) -> void:
 
 
 func _claim() -> void:
+	var initial_supply: String = world.model.supply_id
 	_step_is(Step.OFFER)
 	expect(world.target_label.text.contains("可选"), "optional after completion")
 	await _move(-11, -10)
@@ -110,13 +111,13 @@ func _claim() -> void:
 	await _shot("01-claim")
 	await _key(KEY_F)
 	await _mouse(Vector2(450, 450))
-	expect(world.model.supply_id == Line.SUPPLY and world.model.bag.is_empty(), "only Enter accepts")
+	expect(world.model.supply_id == initial_supply and world.model.bag.is_empty(), "only Enter accepts")
 	await _key(KEY_ESCAPE)
 	expect(not world.placement.active, "cancel claim")
 	if shots.is_empty():
 		await _key(KEY_B)
 		world._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
-		expect(not world.placement.active and world.model.supply_id == Line.SUPPLY, "focus cancels")
+		expect(not world.placement.active and world.model.supply_id == initial_supply, "focus cancels")
 		await _key(KEY_B)
 		await _save_continue(Step.OFFER)
 	await _key(KEY_B)
@@ -203,14 +204,19 @@ func _construction() -> void:
 	world.camera_distance = 21
 	_step_is(Step.INPUT)
 	expect(not world.placement.active and _ordinary_view(), "clear preview after mouse commit")
+	_check_port(world.model.entity_at(ore), "output_0", Vector2i.RIGHT, false)
+	_check_port(world.journey.chemistry.line.reactor(), "input_0", Vector2i.RIGHT, false)
 	await _key(KEY_F)
 	_step_is(Step.STORE)
+	_check_port(world.model.entity_at(ore), "output_0", Vector2i.RIGHT, true)
+	_check_port(world.journey.chemistry.line.reactor(), "input_0", Vector2i.RIGHT, true)
 	var store: Vector2i = Chemistry.STORES[ore]
 	await _move(store.x + 1, store.y + 3)
 	await _key(KEY_B)
 	await _shot("08-warehouse")
 	await _key(KEY_ENTER)
 	_step_is(Step.OUTPUT)
+	_check_port(world.journey.chemistry.line.warehouse(), "input_0", Vector2i.RIGHT, false)
 
 
 func _production() -> void:
@@ -219,6 +225,8 @@ func _production() -> void:
 	await _key(KEY_F)
 	_step_is(Step.SHIP)
 	expect(world.model.kits.belt < before, "output paid")
+	_check_port(world.journey.chemistry.line.reactor(), "output_0", Vector2i.RIGHT, true)
+	_check_port(world.journey.chemistry.line.warehouse(), "input_0", Vector2i.RIGHT, true)
 	world.model.advance(5)
 	await _shot("09-processing")
 	var start: float = world.model.time

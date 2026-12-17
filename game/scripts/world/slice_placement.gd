@@ -2,13 +2,14 @@ extends Node3D
 
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
+const Graybox := preload("res://scripts/world/slice_graybox.gd")
 const ReturnPreview := preload("res://scripts/world/slice_return_preview.gd")
 const Chemistry := preload("res://scripts/world/slice_catalyst_journey.gd")
 const Step := Chemistry.Step
 const GOOD := Color(0.23, 0.97, 0.68, 0.55)
 const BAD := Color(1.0, 0.24, 0.19, 0.62)
-const INCOMING := Color(0.32, 0.82, 1.0, 0.8)
-const OUTGOING := Color(1.0, 0.78, 0.25, 0.8)
+const INCOMING := Color(Graybox.IN_COLOR, 0.8)
+const OUTGOING := Color(Graybox.OUT_COLOR, 0.8)
 var model: Line
 var cell := Line.DEFAULT_SITE
 var status_label: Label3D
@@ -169,8 +170,7 @@ func refresh() -> void:
 	site_material.albedo_color = GOOD if result.ok else BAD
 	status_label.text = "可建造  ·  2 × 3" if result.ok else "无法放置"
 	status_label.position = Vector3(1, 1.45, 2.1)
-	west.visible = Line.on_lane(cell)
-	east.visible = west.visible
+	_show_ports(Line.on_lane(cell))
 	if west.visible:
 		var left := cell.x - Line.INLET.x
 		var right := Line.OUTLET.x - cell.x - 1
@@ -178,6 +178,13 @@ func refresh() -> void:
 		east.position = Vector3(2 + right * 0.5, 0.12, 0.5)
 		west.scale = Vector3(left, 0.18, 0.86)
 		east.scale = Vector3(right, 0.18, 0.86)
+
+
+func _show_ports(enabled: bool) -> void:
+	west.visible = enabled
+	east.visible = enabled
+	for port in ports:
+		port.visible = enabled
 
 
 func _refresh_chemistry() -> void:
@@ -197,10 +204,7 @@ func _refresh_chemistry() -> void:
 	status_label.visible = _status.ok
 	status_label.text = "可建造  ·  %d × %d" % [shape.w, shape.d]
 	status_label.position = preview.position + Vector3.UP * (height * 0.5 + 0.16)
-	west.visible = chemistry.step == Step.REACTOR
-	east.visible = west.visible
-	for port in ports:
-		port.visible = west.visible
+	_show_ports(chemistry.step == Step.REACTOR)
 	if not west.visible:
 		return
 	var left := Line.Catalyst.path(chemistry.ore, cell, false).size()

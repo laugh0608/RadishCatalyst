@@ -42,11 +42,12 @@ func _stage() -> Stage:
 	if not model.entity_at(Line.MINE).enabled:
 		return Stage.MINE
 	if model.assembly_counts.refinery == 0:
-		if model.supply_id == Line.SUPPLY and model.connected_corner() == Vector2i.ZERO:
+		if model.has_manual_return() and model.connected_corner() == Vector2i.ZERO:
 			return Stage.RETURN
 		if model.bag.has("metal_plate"):
 			return Stage.CARRY
-		if not model.packs_in_progress():
+		var needs_pickup: bool = model.plates_needed() > 0 if model.supply_id == Line.SUPPLY else not model.packs_in_progress()
+		if needs_pickup:
 			return Stage.PLATES
 		return Stage.ASSEMBLE if model.core.items.get("construction_pack", 0) >= Line.PACKS else Stage.PROCESS
 	if not furnace.is_empty() and model.north_delivered():
@@ -68,7 +69,7 @@ func target() -> Dictionary:
 		Stage.MINE: return model.entity_at(Line.MINE)
 		Stage.RETURN: return model.entity_at(Line.RETURN_HEAD)
 		Stage.PLATES:
-			if model.supply_id != Line.SUPPLY and model.completed_by_recipe.get("direct_refining", 0) == 0:
+			if (not expanded or not model.has_manual_return()) and model.completed_by_recipe.get("direct_refining", 0) == 0:
 				return model.entity_at(Line.PRIMARY)
 			return model.core
 		Stage.CARRY, Stage.PROCESS: return model.entity_at(Line.PRESS)
@@ -94,14 +95,22 @@ func objective() -> String:
 		Stage.PLATES:
 			if not expanded:
 				return "预置线   等待第一块金属板送入核心"
+			if model.supply_id == Line.SUPPLY:
+				var need: int = model.plates_needed()
+				if plates == 0:
+					return "2/5   等待金属板入库   ·   还需领取 %d 块" % need
+				return "2/5   核心按 F 取板   ·   可取 %d 块，还需领取 %d 块" % [mini(plates, need), need]
 			if plates < Line.PLATES:
-				if model.supply_id == Line.SUPPLY:
+				if model.supply_id == Line.FIXED_SUPPLY:
 					return "2/5   回程已接通   ·   核心收到金属板 %d / %d" % [plates, Line.PLATES]
 				if model.completed_by_recipe.direct_refining == 0:
 					return "2/5   跟随矿带到精炼炉，等待首批金属板"
 				return "2/5   顺着出料带返回核心   ·   金属板 %d / %d" % [plates, Line.PLATES]
 			return "2/5   在核心按 F 领取 %d 块金属板" % Line.PLATES
-		Stage.CARRY: return "2/5   走到核心西侧组装机，按 F 投入金属板"
+		Stage.CARRY:
+			if model.supply_id == Line.SUPPLY and model.plates_needed() > 0:
+				return "2/5   西侧组装机按 F 投板   ·   还需从核心补领 %d 块" % model.plates_needed()
+			return "2/5   走到核心西侧组装机，按 F 投入金属板"
 		Stage.PROCESS:
 			return "2/5   组装机正在供货   ·   构件包入库 %d / %d" % [model.core.items.get("construction_pack", 0), Line.PACKS]
 		Stage.ASSEMBLE: return "3/5   在核心按 F，用 %d 个构件包装配精炼炉" % Line.PACKS
@@ -125,15 +134,28 @@ func objective() -> String:
 	return ""
 
 
+func inventory_targets() -> Array[Dictionary]:
+	var nearby: Array[Dictionary] = []
+	if model.supply_id != Line.SUPPLY or stage not in [Stage.PLATES, Stage.CARRY, Stage.PROCESS]:
+		return nearby
+	var press: Dictionary = model.entity_at(Line.PRESS)
+	for unit: Dictionary in [model.core, press] if stage == Stage.PLATES else [press, model.core]:
+		if model.near_entity(unit):
+			nearby.append(unit)
+	return nearby
+
+
 func action() -> String:
 	match stage:
 		Stage.FEED: return "F  输送 2 份多孔载体"
 		Stage.MINE: return "F  启动采集器"
 		Stage.RETURN: return "B  铺设回程传送带"
 		Stage.PLATES:
+			if model.supply_id == Line.SUPPLY:
+				return "F  打开核心仓库"
 			if expanded and model.core.items.get("metal_plate", 0) >= Line.PLATES:
 				return "F  领取金属板 ×%d" % Line.PLATES
-		Stage.CARRY: return "F  投入背包中的金属板"
+		Stage.CARRY: return "F  打开组装机" if model.supply_id == Line.SUPPLY else "F  投入背包中的金属板"
 		Stage.ASSEMBLE: return "F  装配精炼炉（消耗 %d 个构件包）" % Line.PACKS
 		Stage.START: return "F  启动发电机（持续耗电芯）"
 		Stage.BUILD:
@@ -149,6 +171,8 @@ func action() -> String:
 
 
 func interact() -> Dictionary:
+	if model.supply_id == Line.SUPPLY and stage in [Stage.PLATES, Stage.CARRY]:
+		return model.failure("请在面板选择板材和数量")
 	match stage:
 		Stage.FEED: return model.start_feed()
 		Stage.MINE: return model.set_device_enabled(target().id, true)

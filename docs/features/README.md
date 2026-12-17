@@ -1,6 +1,6 @@
 # Feature Development Docs
 
-更新时间：2026-12-12
+更新时间：2026-12-17
 
 正式项目 `game/` 以[灰盒首程](factory-first-journey-guidance-v1.md#正式项目灰盒首程)为活跃专题，归属生产物流，协同能源、科技成长与探索、设备交互、存档和视觉验证。范围见 [Formal Project Reset V1](../planning/formal-project-reset-v1.md)。
 
@@ -69,6 +69,7 @@
 
 | 子专题 | 任务状态与验收来源 | 阶段 / 协同 |
 | --- | --- | --- |
+| 首程设备面板与背包 | [核心与组装机的板材取放](factory-first-journey-guidance-v1.md#inventory-transfer) | 正式灰盒首程，与生产、存档、视觉协同 |
 | 设备选择与操作 | [设备交互](factory-device-interaction-v1.md) | 旧设备基线及后续整合；生产、视觉 |
 | 首程引导 | [首次旅程](factory-first-journey-guidance-v1.md) | 旧首程 / 新路径协同；成长与探索 |
 | 生产统计 | [统计专题](factory-production-statistics-v1.md) | 旧 D3 / D4；生产、能源 |

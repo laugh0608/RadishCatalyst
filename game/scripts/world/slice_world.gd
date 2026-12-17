@@ -3,6 +3,7 @@ extends Node3D
 const Integrated := preload("res://data/factory/integrated_rules.gd")
 
 const Journey := preload("res://scripts/world/slice_journey.gd")
+const Inventory := preload("res://scripts/world/slice_inventory.gd")
 const Stage := Journey.Stage
 const Placement := preload("res://scripts/world/slice_placement.gd")
 const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
@@ -26,6 +27,8 @@ var marker: MeshInstance3D
 var hud: Control
 var target_label: Label
 var inventory_label: Label
+var inventory: Inventory
+var hint := Label.new()
 var power_label: Label
 var prompt_label: Label
 var toast_label: Label
@@ -35,6 +38,7 @@ var completion_label: Label
 var camera_distance := 21.0
 var _build_pan := Vector3.ZERO
 var device_nodes := {}
+var inventory_labels := {}
 var last_revision := -1
 var journey: Journey
 var placement: Placement
@@ -76,6 +80,11 @@ func _ready() -> void:
 	_rebuild_devices()
 	_build_marker()
 	_build_hud()
+	if model is Line and (model.supply_id == Line.SUPPLY or model.has_catalyst_line()):
+		inventory = Inventory.new(journey, font)
+		inventory.transferred.connect(_update_quest)
+		hud.add_child(inventory)
+		hint.text = "黄进青出 · 按住 Alt 查看物流 · WASD 移动 · 滚轮缩放 · I 背包 · F 交互 · B 建造 · F5 保存"
 	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
 	last_revision = model.revision
 	_update_camera(0.0, true)
@@ -88,7 +97,7 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	if model == null:
 		return
-	if not completion_panel.visible:
+	if not completion_panel.visible and not _inventory_open():
 		_handle_movement(delta)
 	model.advance(minf(delta, 0.1))
 	_update_quest()
@@ -119,11 +128,17 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		sightlines.clear()
+		if _inventory_open():
+			inventory.cancel_drag()
 		if placement != null:
 			placement.cancel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _inventory_open():
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F5:
+			_save()
+		return
 	if event is InputEventKey and event.physical_keycode == KEY_ALT:
 		if not event.echo:
 			sightlines.inspecting = event.pressed and not completion_panel.visible
@@ -150,6 +165,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						_confirm_build()
 			return
 		match event.physical_keycode:
+			KEY_I:
+				if inventory != null:
+					_open_inventory(0)
 			KEY_F: _interact()
 			KEY_UP, KEY_DOWN:
 				if journey.expanded and journey.chemistry.step == ChemStep.COLLECTOR:
@@ -272,6 +290,7 @@ func _rebuild_devices() -> void:
 	for child in devices_root.get_children():
 		child.queue_free()
 	device_nodes.clear()
+	inventory_labels.clear()
 	cargo_lights.clear()
 	sightlines.begin_layout()
 	var passage: bool = model.supply_id == Line.PASSAGE_SUPPLY
@@ -293,6 +312,8 @@ func _rebuild_devices() -> void:
 			graybox.build_solvent_reactor(node, entity)
 		else:
 			graybox.build(node, entity, Vector3(width, height, depth), _type_color(entity.type))
+		if not manual:
+			graybox.build_ports(node, model, entity)
 		if entity.has("cargo"):
 			var light := MeshInstance3D.new()
 			var cargo_mesh := BoxMesh.new()
@@ -311,11 +332,13 @@ func _rebuild_devices() -> void:
 			label.font_size = 44
 			label.outline_size = 10
 			label.modulate = Color(0.9, 0.95, 1.0)
+			if entity.type in [Integrated.CORE, "assembler"]:
+				inventory_labels[entity.id] = label
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			label.no_depth_test = true
 			label.position = _label_anchor(entity.type, shape)
 			if catalyst_store:
-				label.position = Vector3(1, 1.05, 1.73)
+				label.position = Vector3(1.30, 1.05, 1.73)
 			elif manual:
 				label.position = Vector3(1.5, 1.03, 2.65)
 			node.add_child(label)
@@ -414,15 +437,14 @@ func _build_hud() -> void:
 	toast_label.offset_bottom = -88
 	hud.add_child(toast_label)
 
-	var hint := Label.new()
 	_style_label(hint, 16)
-	hint.text = "WASD 移动 · 滚轮缩放 · 按住 Alt 查看物流 · F 交互 · B 建造 · F5 保存"
+	hint.text = "黄进青出，大箭头已接通 · 按住 Alt 查看物流 · WASD 移动 · 滚轮缩放 · F 交互 · B 建造 · F5 保存"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.anchor_left = 1.0
 	hint.anchor_right = 1.0
 	hint.anchor_top = 1.0
 	hint.anchor_bottom = 1.0
-	hint.offset_left = -635
+	hint.offset_left = -770
 	hint.offset_right = -24
 	hint.offset_top = -42
 	hint.offset_bottom = -14
@@ -509,11 +531,13 @@ func _label_anchor(type: String, shape: Dictionary) -> Vector3:
 	if type == Integrated.CORE:
 		return center + Vector3(0, 0.35, 1.95)
 	if type == "assembler":
-		return center + Vector3(0, 0.0, 0.8)
+		return center + Vector3(0, 0.06, 0.8)
+	if type == "collector":
+		return center + Vector3(-0.26, -0.20, 0.48)
+	if type in ["cell_generator", "storage"]:
+		return center + Vector3(0.26, -0.20, 0.48)
 	if type in ["refinery", "reactor"]:
 		return center + Vector3(0, 0.06, 1.1)
-	if type in ["cell_generator", "storage", "collector"]:
-		return center + Vector3(0, -0.20, 0.7)
 	return center + Vector3.UP * 0.9
 
 
@@ -523,13 +547,12 @@ func _type_height(type: String) -> float:
 		"collector": return 1.6
 		"refinery": return 2.4
 		"reactor": return 2.1
-		"assembler": return 1.9
+		"assembler": return 1.0
 		"storage": return 1.8
 		"cell_generator": return 2.0
 		"power_source": return 1.4
 		"power_junction": return 0.7
-		"belt": return Sightlines.BELT_HEIGHT
-		"splitter", "merger", "admission_gate": return 0.6
+		"belt", "splitter", "merger", "admission_gate", Integrated.Timed.TYPE: return Sightlines.BELT_HEIGHT
 		_: return 1.0
 
 
@@ -561,7 +584,7 @@ func _device_label(entity: Dictionary) -> String:
 		Integrated.CORE: return "基地核心"
 		"collector": return "晶矿采集器" if entity.mineral == "crystal" else "铁采集器"
 		"refinery": return "北线精炼炉" if entity.x != Line.PRIMARY.x else "精炼炉"
-		"reactor": return "制剂机" if _is_solvent_reactor(entity) else "反应器"
+		"reactor": return "制剂机（手动）" if _is_solvent_reactor(entity) else "反应器"
 		"assembler": return "组装机"
 		"storage": return "催化剂仓" if _is_catalyst_store(entity) else "北线终端仓"
 		"cell_generator": return "发电机"
@@ -594,6 +617,8 @@ func _update_quest() -> void:
 	if placement != null and journey.stage != Stage.BUILD:
 		placement.cancel()
 	if journey.stage == Stage.DONE:
+		if _inventory_open():
+			inventory.close()
 		sightlines.clear()
 		completion_panel.visible = true
 		_save()
@@ -628,14 +653,25 @@ func _handle_movement(delta: float) -> void:
 func _update_camera(delta: float, snap: bool) -> void:
 	if player == null or camera == null:
 		return
-	var horizontal := cos(deg_to_rad(50.0)) * camera_distance
-	var vertical := sin(deg_to_rad(50.0)) * camera_distance
+	var viewing_devices := _inventory_open() and inventory.device_id != 0
+	var distance := maxf(22.0, camera_distance) if viewing_devices else camera_distance
+	var horizontal := cos(deg_to_rad(50.0)) * distance
+	var vertical := sin(deg_to_rad(50.0)) * distance
 	var desired := player.position + Vector3(0.0, vertical, horizontal)
 	# Translate both ends of the existing C2 camera arm together. Even the
 	# closest zoom must include the open end, all five rows and the inlets.
 	var pan := Vector3.ZERO
 	if placement != null and placement.routing:
 		pan = placement.route.camera_focus() - player.position
+	elif _inventory_open():
+		# Frame both sets of ports in the open area, even when switching in place.
+		if viewing_devices:
+			var west := minf(Line.PRESS.x - 1, player.position.x - 1)
+			var east := maxf(model.core.x + model.CATALOG[Integrated.CORE].w, player.position.x + 1)
+			pan.x = (west + east) * 0.5 - player.position.x
+			pan.z = Line.PRESS.y - player.position.z
+		var width := inventory.size.x + 32
+		pan.x += distance * tan(deg_to_rad(camera.fov * 0.5)) * width / get_viewport().get_visible_rect().size.y
 	if snap or delta <= 0.0:
 		camera.position = desired
 		_build_pan = pan
@@ -649,11 +685,19 @@ func _update_camera(delta: float, snap: bool) -> void:
 
 func _update_marker() -> void:
 	var goal := journey.target()
-	marker.visible = not completion_panel.visible and not goal.is_empty() and not (placement != null and placement.active)
+	var active_id := inventory.device_id if _inventory_open() else 0
+	for id in inventory_labels:
+		var label: Label3D = inventory_labels[id]
+		label.modulate = Color("8be9d4") if id == active_id else Color(0.9, 0.95, 1.0)
+		label.outline_modulate = Color("07504a") if id == active_id else Color.BLACK
+		label.font_size = 54 if id == active_id else 44
+	marker.visible = not _inventory_open() and not completion_panel.visible and not goal.is_empty() and not (placement != null and placement.active)
 	if not marker.visible:
 		return
+	var in_range := journey.in_range()
 	var shape: Dictionary = model.CATALOG[goal.type]
 	var anchor := _label_anchor(goal.type, shape) + Vector3.UP * 0.9
+	marker.scale = Vector3.ONE * (0.8 if goal.type == "assembler" else 1.0)
 	if journey.expanded and journey.chemistry.passage.phase in [Phase.BUILD, Phase.FEED, Phase.WORK, Phase.COLLECT] and goal.type == "reactor":
 		anchor = Vector3(1.5, 2.18, 1.5)
 	elif journey.expanded and (journey.chemistry.step == ChemStep.STORE or journey.chemistry.passage.phase == Phase.PICKUP):
@@ -665,12 +709,17 @@ func _update_marker() -> void:
 	elif journey.stage == Stage.RETURN:
 		anchor.y = 1.0
 	elif goal.type == "assembler":
-		anchor += Vector3(-1.0, -0.55, 0)
+		# The north inlet is directly above the label on screen. Point at
+		# the empty shoulder until the local interaction prompt takes over.
+		if in_range:
+			marker.visible = false
+			return
+		anchor = Vector3(2.52, 1.80, 1.68)
 	var goal_point := Vector3(goal.x, 0.0, goal.z) + anchor
 	marker.position = goal_point + Vector3.UP * sin(elapsed * 3.0) * 0.18
 	# In reach the prompt already identifies the target. Keep the cue out
 	# of the actor's silhouette, including the rim through a taller device.
-	if journey.in_range():
+	if in_range:
 		var offset := camera.to_local(goal_point) - camera.to_local(player.position + Vector3.UP * 0.75)
 		if absf(offset.x) < 0.75 and absf(offset.y) < 1.1:
 			marker.visible = false
@@ -678,9 +727,14 @@ func _update_marker() -> void:
 
 func _update_hud(delta: float) -> void:
 	var building := placement != null and placement.active
+	var browsing := _inventory_open()
+	power_label.get_parent().visible = not browsing
+	inventory_label.get_parent().visible = not browsing
+	hint.visible = not browsing
+	prompt_label.visible = not browsing
 	target_label.text = journey.objective()
 	var direction := journey.direction()
-	if not direction.is_empty():
+	if not browsing and not direction.is_empty():
 		target_label.text += "\n" + direction
 	inventory_label.text = "核心库存\n金属板  %d" % model.core.items.get("metal_plate", 0)
 	var state: Dictionary = model.power_state()
@@ -710,7 +764,14 @@ func _update_hud(delta: float) -> void:
 			power_label.text += "\n新炉  " + model.feedback(journey.furnace).label
 		if journey.chemistry.step > ChemStep.OFFER:
 			inventory_label.text = journey.chemistry.inventory()
-	if building and placement.chemistry != null:
+	var nearby := journey.inventory_targets() if inventory != null else []
+	if browsing:
+		if inventory.device_id:
+			target_label.text = "2/5   扩建备料   ·   已投板 %d / %d   ·   构件包入库 %d / %d" % [
+				model.plates_fed(), Line.PLATES, model.core.items.get("construction_pack", 0), Line.PACKS]
+		if not target_label.text.contains("\n"):
+			target_label.text += "\nEsc  关闭面板    ·    F5  保存进度"
+	elif building and placement.chemistry != null:
 		target_label.text = placement.chemistry.preview_title() + "\n" + placement.hint()
 		if placement.claiming():
 			var verb := "改装" if placement.chemistry.passage.phase == Phase.OFFER else "领板"
@@ -723,6 +784,12 @@ func _update_hud(delta: float) -> void:
 	elif building:
 		target_label.text = "4/5   北线选址   ·   移动鼠标或按 ← →\n" + placement.hint()
 		prompt_label.text = "左键 / Enter 放置    ·    右键 / Esc 取消"
+	elif not nearby.is_empty():
+		prompt_label.text = "F  打开核心仓库" if nearby[0].id == model.core.id else "F  打开组装机"
+		if nearby[0].id != model.core.id and model.bag.has("metal_plate"):
+			prompt_label.text += " · 投入板材"
+		if nearby.size() > 1:
+			prompt_label.text += "    ·    面板内 Tab 切换"
 	elif not journey.action().is_empty() and journey.in_range():
 		prompt_label.text = journey.action()
 	else:
@@ -765,7 +832,21 @@ func _prompt_text(entity: Dictionary) -> String:
 	return "F  查看" + _device_label(entity)
 
 
+func _inventory_open() -> bool:
+	return inventory != null and inventory.visible
+
+
+func _open_inventory(id: int) -> void:
+	sightlines.clear()
+	toast_label.hide()
+	inventory.open(id)
+
+
 func _interact() -> void:
+	var nearby := journey.inventory_targets()
+	if not nearby.is_empty():
+		_open_inventory(nearby[0].id)
+		return
 	var offer := journey.expanded and journey.chemistry.confirmation()
 	if not offer and not journey.action().is_empty() and journey.in_range():
 		var result := journey.interact()
@@ -818,6 +899,8 @@ func _save() -> bool:
 
 
 func _toast(message: String, until_in_range := false) -> void:
+	toast_label.offset_left = -900 if _inventory_open() else -420
+	toast_label.offset_right = -60 if _inventory_open() else 420
 	_until_in_range = until_in_range
 	toast_label.text = message
 	toast_label.visible = true

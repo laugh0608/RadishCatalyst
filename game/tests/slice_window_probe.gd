@@ -36,3 +36,16 @@ func _run() -> void:
 		return
 	print("Window probe shots: ", shots)
 	await super._run()
+
+
+func _click(button: Button) -> void:
+	# The initial mode switch can emit focus_exited before the menu is
+	# drawn. The menu shot and super._click both require actual focus.
+	if not root.focus_exited.is_connected(_focus_lost):
+		root.focus_exited.connect(_focus_lost)
+	await super._click(button)
+
+
+func _focus_lost() -> void:
+	push_error("Window lost focus, stopping input")
+	quit(2)

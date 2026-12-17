@@ -40,6 +40,9 @@ func _run() -> void:
 	await _shot("01-core")
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.MINE, "feed opened")
+	await _move(-15.8, 26.6)
+	world.model.advance(1.4)
+	await _shot("01-carriers")
 	await _move(-29, -11)
 	await _shot("02-mine")
 	await _key(KEY_F)
@@ -54,11 +57,14 @@ func _run() -> void:
 	await _shot("03-iron")
 	await _move(-10, 21)
 	expect(world.model.core.items.get("metal_plate", 0) >= 4, "four plates available")
-	await _key(KEY_F)
+	await _transfer_plates()
 	expect(world.journey.stage == Stage.CARRY, "withdraw exactly four")
+	expect(world.marker.visible, "point to the press from the core")
+	await _shot("03-carry")
 	await _move(-14, 23)
+	expect(not world.marker.visible and world.prompt_label.text.contains("投入"), "handoff prompt leaves ports clear")
 	await _shot("04-press")
-	await _key(KEY_F)
+	await _transfer_plates()
 	expect(world.journey.stage == Stage.PROCESS, "assembly started")
 	world.model.advance(25)
 	await _move(-10, 21)
@@ -79,19 +85,33 @@ func _run() -> void:
 	expect(world.player.position.is_equal_approx(Vector3(-10.5, 0, -8.2)), "position restored")
 	await _key(KEY_B)
 	expect(world.placement.active, "preview")
+	expect(world.placement.west.material_override.albedo_color.is_equal_approx(Color("e0a23acc")), "amber inlet preview")
+	expect(world.placement.east.material_override.albedo_color.is_equal_approx(Color("46c8c0cc")), "teal outlet preview")
 	expect(world.placement.focus_points().size() >= 11, "both belt spans and the furnace are in the preview")
 	expect(_guides_visible(), "show nearby flow during placement")
 	await _key(KEY_ESCAPE)
 	expect(not world.placement.active and world.model.kits.refinery == 1, "cancel retains kit")
 	expect(_ordinary_view(), "cancel removes preview and restores the buildings")
 	await _key(KEY_B)
+	await _point(Line.INLET)
+	expect(not world.placement.west.visible and not world.placement.east.visible
+			and world.placement.ports.all(func(port): return not port.visible),
+		"off-lane preview has no belt spans or floating port labels")
+	await _shot("05-off-lane")
 	await _point(Vector2i(-6, -7))
+	expect(world.placement.west.visible and world.placement.east.visible,
+		"unpowered site on the lane still shows both belt spans")
 	await _shot("05-invalid")
 	await _point(Vector2i(-6, -7), true)
 	expect(world.model.kits.refinery == 1 and not world.model.first_expansion_placed, "invalid click")
-	await _point(Line.DEFAULT_SITE)
+	# Deliver hover and key press together. A real pointer event between
+	# them would change the starting cell for the keyboard adjustment.
+	_motion(_furnace_cursor(Line.DEFAULT_SITE))
+	expect(world.placement.cell == Line.DEFAULT_SITE, "hover before key: %s" % world.placement.cell)
 	await _key(KEY_LEFT)
-	expect(world.placement.cell == Vector2i(-11, -7), "keyboard adjustment")
+	expect(world.placement.cell == Vector2i(-11, -7), "keyboard adjustment: %s" % world.placement.cell)
+	expect(world.placement.west.visible and world.placement.ports.all(func(port): return port.visible),
+		"valid preview restores port labels")
 	await _shot("06-preview")
 	await _point(Vector2i(-11, -7), true)
 	expect(world.journey.stage == Stage.INPUT and world.model.first_expansion_placed, "mouse placement: %s / %s" % [world.placement.cell, world.toast_label.text])
@@ -99,11 +119,20 @@ func _run() -> void:
 		quit(1)
 		return
 	expect(world.model.kits.refinery == 0, "placed once")
+	var furnace: Dictionary = world.model.second_furnace()
+	_check_port(furnace, "input_0", Vector2i.RIGHT, false)
+	_check_port(furnace, "output_0", Vector2i.RIGHT, false)
 	await _shot("07-install")
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.OUTPUT, "input belt")
+	_check_port(furnace, "input_0", Vector2i.RIGHT, true)
+	_check_port(furnace, "output_0", Vector2i.RIGHT, false)
+	await _shot("07-input")
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.SHIP, "output belt")
+	_check_port(furnace, "output_0", Vector2i.RIGHT, true)
+	_check_port(furnace, "output_1", Vector2i.RIGHT, false)
+	_check_port(world.model.entity_at(Line.TERMINAL), "input_0", Vector2i.RIGHT, true)
 	for end in [Line.INLET, Line.OUTLET]:
 		var belt: Dictionary = world.model.entity_at(end)
 		var node: Node3D = world.device_nodes[belt.id]
@@ -127,6 +156,7 @@ func _run() -> void:
 		return
 	expect(world.journey.stage == Stage.DONE and not world.completion_panel.visible, "no repeated objective")
 	expect(world.model.linked() and world.model.kits.refinery == 0, "no second charge")
+	_check_port(world.model.second_furnace(), "output_0", Vector2i.RIGHT, true)
 	expect(world.model.entity_at(Vector2i(-11, -7)).get("type") == "refinery", "installed device restored")
 	world.model.advance(20)
 	expect(world.model.shipped() > count and world.model.material_balance().balanced, "north line still operating")
@@ -167,6 +197,7 @@ func _return_belt() -> void:
 	expect(world.placement.route.corner == Vector2i(-8, 18), "keyboard changes the bend")
 	await _key(KEY_ESCAPE)
 	expect(_ordinary_view() and world.model.kits.belt == original, "no charge on escape")
+	_check_port(world.model.core, "input_2", Vector2i.DOWN, false)
 	await _key(KEY_B)
 	await _key(KEY_RIGHT)
 	world._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -264,6 +295,15 @@ func _move(x: float, z: float) -> void:
 	await process_frame
 
 
+func _transfer_plates() -> void:
+	await _key(KEY_F)
+	expect(world.inventory.visible and world.inventory.quantity == Line.PLATES, "panel offers all four")
+	await _key(KEY_ENTER)
+	expect(world.inventory.selected == null, "commit clears selection")
+	await _key(KEY_ESCAPE)
+	expect(not world.inventory.visible, "return to world")
+
+
 func _key(code: Key) -> void:
 	for down in [true, false]:
 		await _key_state(code, down)
@@ -278,6 +318,20 @@ func _key_state(code: Key, down: bool) -> void:
 	await process_frame
 
 
+func _check_port(device: Dictionary, slot: String, flow: Vector2i, connected: bool) -> void:
+	var node: Node3D = world.device_nodes[device.id]
+	var mark := node.get_node_or_null(slot + "/Flow") as MeshInstance3D
+	var label := "%s %s" % [device.type, slot]
+	expect(mark != null and mark.is_visible_in_tree(), label + " permanent mark")
+	if mark == null:
+		return
+	var direction := mark.global_basis.z.normalized()
+	expect(direction.is_equal_approx(Vector3(flow.x, 0, flow.y)), label + " world flow direction")
+	var color := Color("e0a23a") if slot.begins_with("input_") else Color("46c8c0")
+	expect(mark.material_override.albedo_color.is_equal_approx(color), label + " role color")
+	expect(is_equal_approx(mark.scale.x, 1.0 if connected else 0.70), label + " connection size")
+
+
 func _guides_visible() -> bool:
 	return world.sightlines.guides.any(func(guide): return guide.visible)
 
@@ -286,18 +340,19 @@ func _ordinary_view() -> bool:
 	return not _guides_visible() and world.sightlines.blockers.all(func(body): return body.transparency == 0.0)
 
 
+func _furnace_cursor(cell: Vector2i) -> Vector2:
+	return world.camera.unproject_position(Vector3(cell.x + 1, 0, cell.y + 1.5))
+
+
 func _point(cell: Vector2i, confirm := false) -> void:
-	var pos: Vector2 = world.camera.unproject_position(Vector3(cell.x + 1, 0, cell.y + 1.5))
-	await _aim(pos, confirm)
+	await _aim(_furnace_cursor(cell), confirm)
 
 
 func _aim(pos: Vector2, confirm: bool) -> void:
 	if confirm:
 		await _mouse(pos)
 	else:
-		var motion := InputEventMouseMotion.new()
-		motion.position = pos
-		root.push_input(motion, true)
+		_motion(pos)
 		# process_frame is emitted before the world's _process. After a
 		# screenshot, the first signal precedes the HUD update.
 		await process_frame
@@ -319,12 +374,16 @@ func _click(button: Button) -> void:
 	expect(activations[0] == 1, "single click activation: " + button.text)
 
 
-func _mouse(pos: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
-	# A single gesture must not interleave with a physical pointer move.
+func _motion(pos: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = pos
 	motion.window_id = root.get_window_id()
 	root.push_input(motion, true)
+
+
+func _mouse(pos: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+	# A single gesture must not interleave with a physical pointer move.
+	_motion(pos)
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = button

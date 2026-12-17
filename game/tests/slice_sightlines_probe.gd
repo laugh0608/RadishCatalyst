@@ -6,6 +6,7 @@ const INLET := Vector2i(-8, 21)
 const VIEW := Vector2(-12.1, 20.5)
 const NEAR := Vector2(-9.5, 21.4)
 const ASSEMBLER := Vector2(-15.8, 26.6)
+const HANDOFF := Vector2(-14, 23)
 
 
 func _run() -> void:
@@ -35,6 +36,9 @@ func _run() -> void:
 	world.set_process(false)
 	_view(NEAR, 21)
 	expect(world.journey.stage == Stage.FEED and _ordinary_view(), "solid roofs on an empty line")
+	_check_port(world.model.core, "input_2", Vector2i.DOWN, false)
+	_check_service_ports()
+	_view(NEAR, 21)
 	var goal: Vector3 = world.camera.to_local(world.marker.position)
 	for mark in world.graybox.north_marks.values():
 		var offset: Vector3 = world.camera.to_local(mark.global_position) - goal
@@ -44,6 +48,7 @@ func _run() -> void:
 	await _check_inspection()
 	_view(NEAR, 21)
 	await _key(KEY_F)
+	await _check_service_belt(Vector2i(-14, 23), "porous_carrier", "06-carrier")
 	_view(Vector2(-29, -11), 21)
 	await _key(KEY_F)
 	expect(world.journey.stage == Stage.RETURN, "mine started from Boot")
@@ -53,13 +58,99 @@ func _run() -> void:
 	await _key(KEY_ENTER)
 	_view(NEAR, 21)
 	expect(world.journey.stage == Stage.PLATES and world.model.connected_corner() == Line.PREWIRED_CORNER, "player restores the reference shape")
+	_check_port(world.model.core, "input_2", Vector2i.DOWN, true)
 	if not failures.is_empty():
 		quit(1)
 		return
 	await _shot("06-connected")
 	await _check_intake()
+	if failures.is_empty():
+		_view(HANDOFF, 21)
+		expect(not world.marker.visible, "no marker over the north port during handoff")
+		await _shot("11-handoff")
+		await _transfer_plates()
+		_view(ASSEMBLER, 21)
+		expect(world.journey.stage == Stage.PROCESS, "hand delivery starts assembly")
+		await _check_service_belt(Vector2i(-12, 25), "construction_pack", "12-pack")
+		world.model.advance(12.0)
+		_view(ASSEMBLER, 21)
+		expect(world.journey.stage == Stage.ASSEMBLE and world.model.material_balance().balanced,
+			"both construction packs reach the core")
 	print("Sightline probe: %d assertions, %d failures, elapsed=%dms" % [checks, failures.size(), Time.get_ticks_msec() - start])
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_service_ports() -> void:
+	var press: Dictionary = world.model.entity_at(Line.PRESS)
+	_check_port(world.model.core, "output_3", Vector2i.LEFT, true)
+	_check_port(world.model.core, "input_10", Vector2i.RIGHT, true)
+	_check_port(press, "input_0", Vector2i.RIGHT, true)
+	_check_port(press, "input_1", Vector2i.RIGHT, false)
+	_check_port(press, "input_2", Vector2i.DOWN, false)
+	_check_port(press, "output_0", Vector2i.RIGHT, true)
+	_check_port(world.model.entity_at(Line.MINE), "output_0", Vector2i.RIGHT, true)
+	_check_port(world.model.entity_at(Line.GENERATOR), "input_0", Vector2i.RIGHT, false)
+	var fork: Dictionary = world.model.entity_at(Line.FORK)
+	_check_port(fork, "input_0", Vector2i.DOWN, true)
+	_check_port(fork, "output_0", Vector2i.DOWN, true)
+	_check_port(fork, "output_1", Vector2i.RIGHT, true)
+	_check_port(fork, "output_2", Vector2i.LEFT, false)
+	var core: Node3D = world.device_nodes[world.model.core.id]
+	var unit: Node3D = world.device_nodes[press.id]
+	for zoom in [16, 21, 28]:
+		for station in [ASSEMBLER, HANDOFF]:
+			_view(station, zoom)
+			for tray in [core.get_node("output_3"), core.get_node("input_10"),
+					unit.get_node("input_0"), unit.get_node("input_1"),
+					unit.get_node("input_2"), unit.get_node("output_0")]:
+				var arrow: Node3D = tray.get_node("Flow")
+				expect(_unblocked(arrow.global_position), "%s visible from %s at %d" % [tray.name, station, zoom])
+			for x in range(-16, -11):
+				expect(_unblocked(Vector3(x + 0.5, 0.16, 23.5)), "carrier route clear at %d, zoom %d" % [x, zoom])
+
+
+func _unblocked(point: Vector3) -> bool:
+	for body in world.sightlines.blockers:
+		var bounds: AABB = body.global_transform * body.get_aabb()
+		if bounds.intersects_segment(world.camera.global_position, point) != null:
+			return false
+	return true
+
+
+func _check_service_belt(cell: Vector2i, item: String, prefix: String) -> void:
+	var belt: Dictionary = world.model.entity_at(cell)
+	for tick in 300:
+		if belt.cargo == item and belt.progress >= 0.45 and belt.progress < 0.6:
+			break
+		world.model.advance(world.model.STEP)
+	expect(belt.cargo == item and belt.progress >= 0.45 and belt.progress < 0.6, item + " at belt midpoint")
+	if belt.cargo != item:
+		return
+	var before: float = world.model.time
+	for zoom in [16, 21, 28]:
+		_view(ASSEMBLER, zoom)
+		var cargo: MeshInstance3D = world.device_nodes[belt.id].get_child(1)
+		var top := cargo.global_position + Vector3.UP * 0.09
+		expect(cargo.visible and _unblocked(top), "%s visible at %d" % [item, zoom])
+		await _shot("%s-%d" % [prefix, zoom])
+		if not shots.is_empty():
+			_check_service_pixel(top, item)
+			if zoom == 21:
+				root.size = Vector2i(960, 540)
+				await _shot(prefix + "-small")
+				_check_service_pixel(top, item)
+				root.size = Vector2i(1440, 810)
+	expect(world.model.time == before and belt.cargo == item, "same cargo and tick across zooms")
+
+
+func _check_service_pixel(point: Vector3, item: String) -> void:
+	var image := root.get_texture().get_image()
+	var pixel := image.get_pixelv(_pixel(image, point))
+	print(item, " zoom=", world.camera_distance, " size=", image.get_size(), " pixel=", pixel.to_html(false))
+	if item == "porous_carrier":
+		expect(pixel.r > 0.72 and pixel.b > 0.85 and pixel.b > pixel.g, "purple carrier visible")
+	else:
+		expect(pixel.g > 0.80 and pixel.b > 0.65 and pixel.g > pixel.r, "green pack visible")
 
 
 func _check_actor() -> void:
@@ -106,13 +197,9 @@ func _check_inspection() -> void:
 	await _shot("05-assembler")
 	await _key_state(KEY_ALT, true)
 	_view(ASSEMBLER, 21)
-	var press: Dictionary = world.model.entity_at(Line.PRESS)
-	var housing: MeshInstance3D = world.device_nodes[press.id].get_child(1)
-	expect(_guides_visible() and housing.transparency > 0.0, "Alt reveals the belt behind the assembler")
-	for body in world.sightlines.blockers:
-		if body.transparency > 0.0:
-			print("inspect: ", body.get_parent().name, " ", body.position)
-	expect(world.sightlines.blockers.all(func(body): return body == housing or body.transparency == 0.0), "other housings stay solid")
+	expect(_guides_visible(), "Alt shows nearby belt directions")
+	expect(world.sightlines.blockers.all(func(body): return body.transparency == 0.0),
+		"clear service belt no longer requires a transparent press")
 	await _shot("06-inspect")
 	_view(NEAR, 21)
 	await _shot("06-north")
@@ -122,6 +209,18 @@ func _check_inspection() -> void:
 	await _key_state(KEY_ALT, false)
 	_view(ASSEMBLER, 21)
 	expect(_ordinary_view(), "Alt release restores the ordinary view")
+	# Keep a positive obstruction control after lowering the press.
+	var covered := PackedVector3Array([Vector3(-13.5, 0.16, 25.6)])
+	world.sightlines.update(world.camera, world.player.global_position, covered)
+	var press: Node3D = world.device_nodes[world.model.entity_at(Line.PRESS).id]
+	var faded := 0
+	for body in world.sightlines.blockers:
+		if body.transparency > 0.0:
+			expect(body.get_parent() == press, "unrelated housings remain solid")
+			faded += 1
+	expect(faded > 0, "a covered preview still fades the obstructing press")
+	_view(ASSEMBLER, 21)
+	expect(_ordinary_view(), "removing the preview restores the press")
 	await _key_state(KEY_ALT, true)
 	_view(ASSEMBLER, 21)
 	world._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -179,7 +278,15 @@ func _check_intake() -> void:
 	await _shot("09-delivered")
 	world.graybox.update_delivery(0.5)
 	expect(mark.albedo_color == resting, "short arrival cue expires")
-	await _key(KEY_F)
+	await _transfer_plates()
+	var press: Node3D = world.device_nodes[model.entity_at(Line.PRESS).id]
+	var inlet: Node3D = press.get_node("input_2/Flow")
+	for zoom in [16, 21, 28]:
+		for station in [VIEW, Vector2(-10, 21)]:
+			_view(station, zoom)
+			var right: Vector2 = world.camera.unproject_position(inlet.global_position + Vector3.RIGHT * 0.21)
+			var left: Vector2 = world.camera.unproject_position(world.marker.position + Vector3.LEFT * 0.23)
+			expect(world.marker.visible and left.x > right.x, "distant objective clear of press inlet at %d" % zoom)
 	_view(Vector2(-14.2, 22.6), 21)
 	expect(world.journey.stage == Stage.CARRY and model.bag.get("metal_plate") == 4, "nearby pickup unchanged")
 	await _shot("10-carry")

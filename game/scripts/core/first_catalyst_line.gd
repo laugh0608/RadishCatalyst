@@ -72,7 +72,7 @@ func received() -> int:
 
 func step() -> Step:
 	if not model.has_catalyst_line():
-		if model.supply_id == model.SUPPLY and model.linked() and model.shipped() > 0 and model.first_expansion_placed:
+		if model.has_manual_return() and model.linked() and model.shipped() > 0 and model.first_expansion_placed:
 			return Step.OFFER
 		return Step.LOCKED
 	if not model.discovery.sample_taken:

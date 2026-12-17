@@ -48,7 +48,7 @@ static func build() -> Dictionary:
 	# the edge of the building lane until the player connects both ends.
 	var service_belts := [
 		FirstRun.belt_cells([Vector2i(-12, 23), Vector2i(-16, 23), Vector2i(-16, 24)]),
-		FirstRun.belt_cells([Vector2i(-12, 25)]),
+		FirstRun.belt_cells([FirstRun.PACK_BELT]),
 		FirstRun.belt_cells([Vector2i(-25, -7), Vector2i(-15, -7)]),
 	]
 	for path: Array[Vector2i] in service_belts:

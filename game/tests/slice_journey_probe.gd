@@ -117,11 +117,11 @@ func _prepare() -> void:
 	_record("at core")
 	if not await _until(func(): return world.model.core.items.get("metal_plate", 0) >= Line.PLATES, 120):
 		return
-	await _key(KEY_F)
+	await _transfer_plates()
 	_record("plates collected")
 	if not await _walk(0, -14) or not await _walk(2, 23):
 		return
-	await _key(KEY_F)
+	await _transfer_plates()
 	_record("press loaded")
 	if not await _walk(2, 20.5) or not await _walk(0, -10.4):
 		return

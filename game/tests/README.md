@@ -2,6 +2,8 @@
 
 正式项目使用 Godot 4.7。包括 headless 在内，启动前须取得本次明确授权，见 [Godot 启动授权](../../docs/process/agent-collaboration.md#godot-启动授权)。以下命令从仓库根目录运行。自动存读探针使用忽略提交的 `tools/runtime-intake/check-runs/formal-first-run/` 独立批次。[人工试玩](#隔离试玩)另用 `review-worlds/`，两工程内核对照另用 `formal-catalyst-parity/`。保留证据，退出时不递归清理。需要同时检查退出码、断言摘要、`SCRIPT ERROR` 和 `ERROR:`。
 
+首次检出或更新物品图标后，先在授权范围内运行 `godot --headless --path game --import`，确保 SVG 已导入。
+
 ## 内核与首程
 
 ```bash
@@ -23,7 +25,22 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 - `first_return_probe` 让未接通的主炉先生产 108 秒。从有货排队的同一状态分别铺设 15 条可选路线，验证扣料与流向、三种接收端口、存读继续、错误方向、带尾缺失、重复确认、非法施工和旧供给。
 - `first_catalyst_probe` 从真实首程生产准备北仓两块板，验证旧供给、领空续档、唯一取样、背包付款、两处晶矿六种布局、分段施工、断电暂停与恢复、错误档、在途与入仓。显式推进模拟时间，断电只注入到测试模型。
 - `first_passage_probe` 检查改装前后供给、两矿八个制剂机位、整批领料、分次取料与续批、停电、四份开路、单次采集、三份入包、在制与待取存读以及异常档。
-- `slice_scene_probe` 经 Boot 按钮、合成键盘和鼠标进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。人物定点和模型快进仅作定向检查。
+- `slice_scene_probe` 经 Boot 按钮、合成键盘和鼠标进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。对照组装机远近标记、北线炉预览、空口、仅接进料、两端接通和重进后的标识。人物定点和模型快进仅作定向检查。
+
+<a id="inventory"></a>
+
+## 设备面板与背包
+
+```bash
+inventory_batch="transfer_$(date +%Y%m%d_%H%M%S)"
+"$GODOT" --headless --path game --script res://tests/first_inventory_probe.gd -- write "$inventory_batch"
+"$GODOT" --headless --path game --script res://tests/first_inventory_probe.gd -- read "$inventory_batch"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_inventory_probe.gd
+```
+
+- 写入使用全新标识符。读回使用同一批次的 `inventory/<批次>/`。部分领取、投 1 块后退回余量、首批在制、首包在途各保存一个独立世界。第二个进程逐档检查剩余需求、补料、两包回库、装配和守恒。另查 v2 原操作、非法数量、容量、超领与旁路拒绝。
+- 场景探针从正式 Boot 新建 `inventory_scene/<随机批次>/`，用定点、快进和合成键鼠检查 I、F、Tab、仓库双向拖放、拖板入组装机、按量确认、失焦保留面板和选量、库存变化、F5 存读、自动回库和端口位置。生产推进要跨过模拟刻度。无窗口时另查缺载体和出口阻塞的提示，断开测试组装机电源再恢复，核对批次和进度。
+- 窗口验证另需明确授权，命令为 `"$GODOT" --windowed --resolution 1440x810 --max-fps 60 --path game --script res://tests/slice_inventory_probe.gd`。自动设置 1920 × 1080、1100 × 720 两档窗口，保留原比例，截图为视口内容。PNG 位于本批次 `shots/`，覆盖菜单、取板、拖放、查包、整批和少量投板、补领与加工。合成失焦后，确认面板未关闭、原选择和数量保留、松手不扣板。实际窗口失焦会终止自动截图，切换应用的真实体验需另行手测。对照[首次实测](../../docs/devlogs/2026-W51.md#inventory-runtime)与[拖放修正后复测](../../docs/devlogs/2026-W51.md#inventory-manual)，与真人试玩分列。
 
 ## 三个进程的自然时钟回归
 
@@ -34,7 +51,7 @@ for mode in prepare build continue; do
 done
 ```
 
-每轮使用新批次名，限合法标识符。三个独立进程使用同一隔离目录 `natural/<batch>/`。从正式 Boot 新建，启矿后走到带尾，用键盘选第一入口和第 4 行拐点，发电后保存。按自然时钟模拟按键移动，不设坐标、不注入产物或推进时间。无窗口模式不验证原生焦点、渲染或人工体验。
+每轮使用新批次名，限合法标识符。三个独立进程使用同一隔离目录 `natural/<batch>/`。从正式 Boot 新建，启矿后走到带尾，用键盘选第一入口和第 4 行拐点，按 F、Enter、Esc 分别完成核心取板与组装机投料，发电后保存。按自然时钟模拟按键移动，不设坐标、不注入产物或推进时间。无窗口模式不验证原生焦点、渲染或人工体验。
 
 两次点击「继续」时，在世界首次推进前比对主档哈希、序号、完整生产状态和角色位置，检查预览和完成面板未恢复。第一次继续先取消再重新选址，分别核对炉和两侧传送带的扣料，等北仓收板后并网保存。再次继续要看到核心和北仓都增加库存，完成面板没有重弹，序号不变。日志包含阶段、墙钟、模型时间、供电、存档序号和仓储数量。复核结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return-pace)。
 
@@ -104,7 +121,9 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 "$GODOT" --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
 ```
 
-从正式 Boot 新建隔离档，定点检查空载、角色全遮、半遮、走出、按住 Alt、松开和失焦。启矿后用键盘选择北侧第三个进料口和第 1 行拐点。显式推进至第四块板，在相同模型时刻切换 16 / 21 / 28 格，核对末格板材、端口反馈、交付和近身取板。无窗口只检查状态和视线。窗口另用关闭人物轮廓的相同站位对照核验遮挡像素，检查普通窗口和 960 × 540 小窗口的板材。截图在 `assets/art-intake/<日期>-sightlines-preview/<批次>/`。失焦的前台采样无效，结果见[实心设备复核](../../docs/devlogs/2026-W50.md#solid-sightlines)。
+从正式 Boot 新建隔离档，定点检查空载、角色全遮、半遮、走出、按住 Alt、松开和失焦。核对[组装机与设备出入口](../../docs/devlogs/2026-W51.md#port-review)时，从机前 `(-15.8, 26.6)` 和交板处 `(-14, 23)` 检查机后五格横带、组装机四个口和核心西侧两个接通口。
+
+核心送出载体后，检查机后在途货物。启矿后用键盘选择北侧第三个进料口和第 1 行拐点。显式推进至第四块板，核对末格板材、端口反馈、交付和近身取板。再交板、检查构件包回程与最终入库。每种货物分别在同一模型时刻切换 16 / 21 / 28 格。无窗口检查状态和视线。窗口另查普通窗口及 960 × 540 下的货物像素，并用关闭人物轮廓的同站位画面对照[遮挡像素](../../docs/devlogs/2026-W50.md#solid-sightlines)。截图在 `assets/art-intake/<日期>-sightlines-preview/<批次>/`。失焦的前台采样无效。
 
 ## 隔离试玩
 
@@ -118,8 +137,8 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 ### 如何读首玩计时
 
-隔离试玩和自然路线共用 `slice_review_clock.gd`。仅对 `FirstRun` 扩建供给向标准输出打印 `review` 事件，原预置线不计时。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板，不采集按键或鼠标轨迹，不写入游戏存档。
+隔离试玩和自然路线共用 `slice_review_clock.gd`。仅对 `FirstRun` 扩建供给向标准输出打印 `review` 事件，原预置线不计时。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板。`inventory_open`、`bag_plates`、`fed` 分别表示背包或设备面板是否打开、随身板材数和累计投入组装机的板数。不采集按键或鼠标轨迹，不写入游戏存档。
 
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
-- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后静止且板材未齐时按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
+- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后在取板阶段静止且核心实存不足剩余需求时，按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
 - 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂曾真实入仓。`catalyst` 是原线累计交付数，领料后与专仓实存分开核对。`passage` 单列改装至取回报阶段，`doses`、`rich_crystal` 和 `bag_catalyst` 为随身量。用 `passage = COMPLETE` 与 `bag_catalyst = 3` 确认回报到账，`COLLECT` 仍是待取。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。

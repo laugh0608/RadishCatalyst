@@ -88,13 +88,13 @@ func run_line(m: Line) -> void:
 	expect(m.entity_at(Line.PRESS).input.get("porous_carrier") == 2, "carriers reach press")
 	locate(m, -10, 21)
 	var count: int = m.core.items.get("metal_plate", 0)
-	expect(m.collect_plates().ok and not m.collect_plates().ok, "one withdrawal")
+	expect(m.move_plates(m.core.id, false, Line.PLATES).ok and not m.move_plates(m.core.id, false, Line.PLATES).ok, "one withdrawal")
 	expect(m.core.items.get("metal_plate", 0) == count - 4, "four plates debited")
 	m = roundtrip(m)
 	if m == null:
 		return
 	locate(m, -14, 23)
-	expect(m.transfer(m.entity_at(Line.PRESS).id, "metal_plate", true, true).ok, "load press")
+	expect(m.move_plates(m.entity_at(Line.PRESS).id, true, Line.PLATES).ok, "load press")
 	m.advance(8.5)
 	m = roundtrip(m)
 	if m == null:
