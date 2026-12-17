@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="rim" x2=".6" y2="1"><stop stop-color="#f6fcff"/><stop offset=".52" stop-color="#a1bdcd"/><stop offset="1" stop-color="#61788f"/></linearGradient>
+    <linearGradient id="oxide" x2=".8" y2="1"><stop stop-color="#ffbd79"/><stop offset="1" stop-color="#a55530"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke="#253748" stroke-width="1.3">
+    <path fill="#4b647a" d="M5 39 38 24l17 6 4 10-31 16-4-5-7 1-9-5Z"/>
+    <path fill="url(#rim)" d="m5 39 30-15 22 8-17 10-5-2-11 8-9-1Z"/>
+    <path fill="#506575" d="m8 29 7-11 16-6 5 6-11 9-3 9-13 5Z"/>
+    <path fill="url(#oxide)" d="m8 29 5-14 16-5-6 13Z"/>
+    <path fill="#35495d" d="m20 34 9-13 22-11 5 8-7 7 4 6-23 12-2-6Z"/>
+    <path fill="url(#rim)" d="m20 34 7-14L49 9l-8 16-11 5-3 6Z"/>
+    <path fill="url(#oxide)" d="m26 37 19-9 5-7 3 10-23 12Z"/>
+    <path fill="none" stroke="#f4ffff" stroke-width="1.8" d="m22 32 6-11 20-10M8 38l8 5 7 1m13-10 9-4"/>
+  </g>
+  <path fill="#475768" d="m29 24 10-5-2 4-10 5Z"/>
+</svg>

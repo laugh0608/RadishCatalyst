@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.52, 0.7, 0.82, 1)
+metallic = 0.32
+roughness = 0.54
+
+[sub_resource type="StandardMaterial3D" id="Oxide"]
+albedo_color = Color(0.84, 0.31, 0.12, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Carbon"]
+albedo_color = Color(0.12, 0.21, 0.29, 1)
+
+[sub_resource type="BoxMesh" id="Plate"]
+material = SubResource("Iron")
+size = Vector3(0.96, 0.12, 0.42)
+
+[sub_resource type="BoxMesh" id="Rib"]
+material = SubResource("Oxide")
+size = Vector3(0.69, 0.16, 0.2)
+
+[sub_resource type="BoxMesh" id="Beam"]
+material = SubResource("Carbon")
+size = Vector3(0.77, 0.27, 0.29)
+
+[node name="Salvage" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0.04, 0.07, 0.12)
+rotation = Vector3(0, 0.72, 0)
+mesh = SubResource("Plate")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.19, -0.13)
+rotation = Vector3(0.23, -0.5, 0)
+mesh = SubResource("Beam")
+
+[node name="Flange" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06, 0.33, -0.16)
+rotation = Vector3(0.17, -0.5, -0.17)
+mesh = SubResource("Rib")
+
+[node name="Wing" type="MeshInstance3D" parent="."]
+position = Vector3(-0.05, 0.41, 0.05)
+rotation = Vector3(0.48, 0.56, 0.59)
+mesh = SubResource("Plate")
+
+[node name="Strip" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.23, 0.23)
+rotation = Vector3(-0.12, 1.16, 0.5)
+mesh = SubResource("Rib")

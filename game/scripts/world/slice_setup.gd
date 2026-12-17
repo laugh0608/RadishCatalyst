@@ -7,7 +7,9 @@ const JUNCTIONS := [
 ]
 
 
-static func build() -> Dictionary:
+static func build(core_start := false) -> Dictionary:
+	if core_start:
+		return {"ok": true, "model": preload("res://scripts/core/core_start_model.gd").new()}
 	var model := FirstRun.new()
 	# Start inside the core's interaction radius.
 	model.actor.z = 20.5

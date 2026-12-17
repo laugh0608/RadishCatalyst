@@ -4,7 +4,7 @@ extends RefCounted
 ## or model-wide batch count can stand in for a shipment on the new line.
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Chemistry := preload("res://scripts/world/slice_catalyst_journey.gd")
-enum Stage { FEED, MINE, RETURN, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE }
+enum Stage { FEED, MINE, RETURN, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE, GATHER, CRAFT, REPAIR, ONLINE }
 
 var model: RefCounted
 var expanded: bool
@@ -209,6 +209,10 @@ func _bearing() -> String:
 		return ""
 	var shape: Dictionary = model.CATALOG[goal.type]
 	var delta := Vector2(goal.x + shape.w * 0.5 - model.actor.x, goal.z + shape.d * 0.5 - model.actor.z)
+	return compass(delta)
+
+
+static func compass(delta: Vector2) -> String:
 	var bearing := roundi(delta.angle() / (PI / 4.0))
 	var label: String = ["东 →", "东南 ↘", "南 ↓", "西南 ↙", "西 ←", "西北 ↖", "北 ↑", "东北 ↗"][posmod(bearing, 8)]
 	return "%s   %d 格" % [label, ceili(delta.length())]

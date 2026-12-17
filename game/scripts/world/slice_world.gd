@@ -3,6 +3,8 @@ extends Node3D
 const Integrated := preload("res://data/factory/integrated_rules.gd")
 
 const Journey := preload("res://scripts/world/slice_journey.gd")
+const StartJourney := preload("res://scripts/world/core_start_journey.gd")
+const StartInventory := preload("res://scripts/world/core_start_inventory.gd")
 const Inventory := preload("res://scripts/world/slice_inventory.gd")
 const Stage := Journey.Stage
 const Placement := preload("res://scripts/world/slice_placement.gd")
@@ -61,7 +63,7 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
-	journey = Journey.new(model)
+	journey = StartJourney.new(model) if model is StartJourney.Opening else Journey.new(model)
 	if journey.expanded:
 		placement = Placement.new(model, font, sightlines)
 		add_child(placement)
@@ -80,11 +82,15 @@ func _ready() -> void:
 	_rebuild_devices()
 	_build_marker()
 	_build_hud()
-	if model is Line and (model.supply_id == Line.SUPPLY or model.has_catalyst_line()):
+	if journey is StartJourney:
+		inventory = StartInventory.new(journey, font)
+		hint.text = "WASD 移动 · 滚轮缩放 · I 背包与合成 · F 采集或查看核心 · F5 保存"
+	elif model is Line and (model.supply_id == Line.SUPPLY or model.has_catalyst_line()):
 		inventory = Inventory.new(journey, font)
+		hint.text = "黄进青出 · 按住 Alt 查看物流 · WASD 移动 · 滚轮缩放 · I 背包 · F 交互 · B 建造 · F5 保存"
+	if inventory != null:
 		inventory.transferred.connect(_update_quest)
 		hud.add_child(inventory)
-		hint.text = "黄进青出 · 按住 Alt 查看物流 · WASD 移动 · 滚轮缩放 · I 背包 · F 交互 · B 建造 · F5 保存"
 	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
 	last_revision = model.revision
 	_update_camera(0.0, true)
@@ -344,6 +350,8 @@ func _rebuild_devices() -> void:
 			node.add_child(label)
 		devices_root.add_child(node)
 		device_nodes[entity.id] = node
+	if journey is StartJourney:
+		journey.build_sites(devices_root, font)
 	for cell in model.ore_sites():
 		if passage and cell.x >= Line.Passage.GATE.x:
 			continue
@@ -558,7 +566,10 @@ func _type_height(type: String) -> float:
 
 func _type_color(type: String) -> Color:
 	match type:
-		Integrated.CORE: return Color(0.32, 0.42, 0.58)
+		Integrated.CORE:
+			if journey is StartJourney:
+				return Color("327e82") if model.core.repaired else Color("505b69")
+			return Color(0.32, 0.42, 0.58)
 		"collector": return Color(0.22, 0.55, 0.38)
 		"refinery": return Color(0.62, 0.38, 0.18)
 		"reactor": return Color("ac4678")
@@ -581,7 +592,10 @@ func _is_solvent_reactor(entity: Dictionary) -> bool:
 
 func _device_label(entity: Dictionary) -> String:
 	match entity.type:
-		Integrated.CORE: return "基地核心"
+		Integrated.CORE:
+			if journey is StartJourney:
+				return "基地核心 · 已供电" if model.core.repaired else "基地核心 · 密封失效"
+			return "基地核心"
 		"collector": return "晶矿采集器" if entity.mineral == "crystal" else "铁采集器"
 		"refinery": return "北线精炼炉" if entity.x != Line.PRIMARY.x else "精炼炉"
 		"reactor": return "制剂机（手动）" if _is_solvent_reactor(entity) else "反应器"
@@ -663,10 +677,14 @@ func _update_camera(delta: float, snap: bool) -> void:
 	var pan := Vector3.ZERO
 	if placement != null and placement.routing:
 		pan = placement.route.camera_focus() - player.position
+	elif journey is StartJourney and not _inventory_open():
+		# Fit the core and the two nearby sites above the bottom prompts.
+		var separation := Vector2(player.position.x - Integrated.SPAWN.x, player.position.z - 20.5).length()
+		pan.z = 2.6 * (1.0 - smoothstep(1.0, 6.5, separation))
 	elif _inventory_open():
 		# Frame both sets of ports in the open area, even when switching in place.
 		if viewing_devices:
-			var west := minf(Line.PRESS.x - 1, player.position.x - 1)
+			var west := minf(model.core.x if journey is StartJourney else Line.PRESS.x - 1, player.position.x - 1)
 			var east := maxf(model.core.x + model.CATALOG[Integrated.CORE].w, player.position.x + 1)
 			pan.x = (west + east) * 0.5 - player.position.x
 			pan.z = Line.PRESS.y - player.position.z
@@ -690,7 +708,13 @@ func _update_marker() -> void:
 		var label: Label3D = inventory_labels[id]
 		label.modulate = Color("8be9d4") if id == active_id else Color(0.9, 0.95, 1.0)
 		label.outline_modulate = Color("07504a") if id == active_id else Color.BLACK
+		if journey is StartJourney and model.core.repaired:
+			label.modulate = Color("f0fffc")
+			label.outline_modulate = Color("123139")
 		label.font_size = 54 if id == active_id else 44
+	if journey.stage == Stage.GATHER and not _inventory_open():
+		journey.site_marker(marker, elapsed)
+		return
 	marker.visible = not _inventory_open() and not completion_panel.visible and not goal.is_empty() and not (placement != null and placement.active)
 	if not marker.visible:
 		return
@@ -740,7 +764,10 @@ func _update_hud(delta: float) -> void:
 	var state: Dictionary = model.power_state()
 	power_label.text = "电网  ·  kW\n负载 %.0f   可用 %.0f\n余量 %.0f   缺口 %.0f" % [
 		state.request_kw, state.available_kw, state.available_kw - state.supplied_kw, state.deficit_kw]
-	if journey.expanded:
+	if journey is StartJourney:
+		inventory_label.text = journey.inventory_text()
+		power_label.text = "基地核心\n" + model.feedback(model.core).label
+	elif journey.expanded:
 		inventory_label.text += "\n构件包  %d\n背包板材  %d" % [
 			model.core.items.get("construction_pack", 0), model.bag.get("metal_plate", 0)]
 		if journey.stage <= Stage.PROCESS:
@@ -766,7 +793,9 @@ func _update_hud(delta: float) -> void:
 			inventory_label.text = journey.chemistry.inventory()
 	var nearby := journey.inventory_targets() if inventory != null else []
 	if browsing:
-		if inventory.device_id:
+		if inventory is StartInventory:
+			target_label.text = inventory.panel_objective()
+		elif inventory.device_id:
 			target_label.text = "2/5   扩建备料   ·   已投板 %d / %d   ·   构件包入库 %d / %d" % [
 				model.plates_fed(), Line.PLATES, model.core.items.get("construction_pack", 0), Line.PACKS]
 		if not target_label.text.contains("\n"):
@@ -784,6 +813,8 @@ func _update_hud(delta: float) -> void:
 	elif building:
 		target_label.text = "4/5   北线选址   ·   移动鼠标或按 ← →\n" + placement.hint()
 		prompt_label.text = "左键 / Enter 放置    ·    右键 / Esc 取消"
+	elif journey is StartJourney:
+		prompt_label.text = journey.action()
 	elif not nearby.is_empty():
 		prompt_label.text = "F  打开核心仓库" if nearby[0].id == model.core.id else "F  打开组装机"
 		if nearby[0].id != model.core.id and model.bag.has("metal_plate"):
@@ -843,6 +874,17 @@ func _open_inventory(id: int) -> void:
 
 
 func _interact() -> void:
+	if journey is StartJourney:
+		var site: String = model.nearest_site("", INTERACT_RANGE)
+		if not site.is_empty():
+			var result: Dictionary = model.gather(site)
+			_update_quest()
+			_toast("已放入背包    %s ×%d" % [StartJourney.Start.NAMES[result.item], result.amount] if result.ok else result.reason)
+		elif model.near_entity(model.core):
+			_open_inventory(model.core.id)
+		else:
+			_toast("请靠近采集点或基地核心。")
+		return
 	var nearby := journey.inventory_targets()
 	if not nearby.is_empty():
 		_open_inventory(nearby[0].id)
@@ -901,6 +943,9 @@ func _save() -> bool:
 func _toast(message: String, until_in_range := false) -> void:
 	toast_label.offset_left = -900 if _inventory_open() else -420
 	toast_label.offset_right = -60 if _inventory_open() else 420
+	if journey is StartJourney and _inventory_open():
+		toast_label.offset_left = 24
+		toast_label.offset_right = inventory.position.x - 16
 	_until_in_range = until_in_range
 	toast_label.text = message
 	toast_label.visible = true

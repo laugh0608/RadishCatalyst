@@ -1,6 +1,6 @@
 # Formal Project Reset V1
 
-更新时间：2026-12-16
+更新时间：2026-12-17
 
 状态：萝卜SAMA已确认。正式项目从产品层重置；已验证的模拟内核与核心玩法吸收，旧 Demo 代码与资源转入对照 / 归档线。
 
@@ -92,7 +92,7 @@ RadishCatalyst/
 
 ### 首程试玩与续档
 
-使用隔离测试存档和正式 Boot，按[运行验证指南](../reference/godot-runtime-verification-guide.md)取得窗口与人工路径证据，保留原内核对照要求。玩法与完成依据见[正式项目灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，验证范围见 [W50 对照与续档](../devlogs/2026-W50.md#daily-review-1212)和 [W51 试玩记录](../devlogs/2026-W51.md#full-review)。[单核心开局](../features/factory-first-journey-core-start-v1.md)尚在评审，以下路径仍按当前正式版本执行。
+使用隔离测试存档和正式 Boot，按[运行验证指南](../reference/godot-runtime-verification-guide.md)取得窗口与人工路径证据，保留原内核对照要求。玩法与完成依据见[正式项目灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，验证范围见 [W50 对照与续档](../devlogs/2026-W50.md#daily-review-1212)和 [W51 试玩记录](../devlogs/2026-W51.md#full-review)。[单核心开局第一批](../features/factory-first-journey-core-start-v1.md#repair)仅在独立 v6 档开放到核心恢复供电，以下默认路径仍使用 v5。
 
 1. 原预置线已复现完成后重进回退到最后一步。原 `factory_integrated_starter_v1` 没有保存末次确认动作，继续时只展示实际生产进度。新档以第二炉、北仓交付与并网事实判定完成，重进既不要求再次确认，也不重新弹出完成面板。
 2. 新档启矿后，在主炉出料带末端选择核心北侧进料口与拐点并铺带。观察待接通、真实交付、角色受遮和临时物流查看。新游戏 v5 在[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)之间按量取退金属板，分批送到组装机。两个构件包回库后装配精炼炉，启动发电机，选择位置、接通供电与物流。对照扩建前后的耗材、电力余量和实际产出。选路和放置失败或取消都不扣料、不重复生成设备。

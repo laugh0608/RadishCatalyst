@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1, 0.57, 0.095, 1)
+roughness = 0.26
+emission_enabled = true
+emission = Color(0.33, 0.085, 0.003, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ochre"]
+albedo_color = Color(0.72, 0.31, 0.07, 1)
+roughness = 0.45
+
+[sub_resource type="SphereMesh" id="Nodule"]
+material = SubResource("Amber")
+radius = 0.34
+height = 0.92
+radial_segments = 8
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Crust"]
+material = SubResource("Ochre")
+top_radius = 0.37
+bottom_radius = 0.53
+height = 0.21
+radial_segments = 7
+
+[node name="Resin" type="Node3D"]
+
+[node name="Crust" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+mesh = SubResource("Crust")
+
+[node name="Heart" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, -0.15)
+rotation = Vector3(0.1, 0.24, -0.24)
+mesh = SubResource("Nodule")
+
+[node name="Bud" type="MeshInstance3D" parent="."]
+position = Vector3(-0.29, 0.23, 0.08)
+scale = Vector3(0.69, 0.67, 0.78)
+rotation = Vector3(0.15, 0.53, 0.55)
+mesh = SubResource("Nodule")
+
+[node name="Sap" type="MeshInstance3D" parent="."]
+position = Vector3(0.19, 0.24, 0.23)
+scale = Vector3(0.86, 0.57, 0.71)
+rotation = Vector3(-0.18, -0.13, -0.41)
+mesh = SubResource("Nodule")

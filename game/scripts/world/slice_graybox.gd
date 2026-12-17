@@ -42,6 +42,14 @@ func build(node: Node3D, entity: Dictionary, size: Vector3, color: Color) -> voi
 				Vector3(0.8, DECK, 1.5), color.darkened(0.17))
 			_box(node, Vector3(size.x - 2.6, size.y - 1.16, size.z - 3.85),
 				Vector3(1.3, 1.16, 2.83), color)
+			if entity.has("repaired"):
+				var lamp := MeshInstance3D.new()
+				var strip := BoxMesh.new()
+				strip.size = Vector3(2.8, 0.07, 0.16)
+				lamp.mesh = strip
+				lamp.position = Vector3(3.0, size.y + 0.04, 3.08)
+				lamp.material_override = Sightlines.indicator_material(Color("62ffcb") if entity.repaired else Color("ff7848"))
+				node.add_child(lamp)
 		"assembler":
 			# The carrier belt runs behind the whole press. Leave the far
 			# edge low enough to see the load even from the south at 16.

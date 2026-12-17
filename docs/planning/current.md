@@ -31,8 +31,9 @@ flowchart TB
     Resume --> Review
     Full --> Ports["组装机与端口 · 自动复核通过，真人到接通回程"]
     Ports --> Inventory["设备面板与背包 · 修正后反馈可继续"]
-    Inventory --> Start["单核心开局 · 设计待确认，未实施"]
-    Start --> Review
+    Inventory --> Start["单核心开局 · 真人已修复供电并保存"]
+    Start --> MineFirst["下一批 · 装配采集器、配电与首矿"]
+    MineFirst --> Review
     Review -->|验收通过后| Archive["Step 3 · 旧线归档待启动"]
 ```
 
@@ -42,7 +43,7 @@ flowchart TB
 
 ### 接下来的事项
 
-1. **确认[单核心开局方案](../features/factory-first-journey-core-start-v1.md)。** 先确定密封件与首批机架的来源、首线施工方式及[新档如何接回 v5](../features/factory-first-journey-core-start-v1.md#save)。确认后第一批只做到近身采集、背包合成、核心恢复供电和存读。保留现有工业供给总量与产率。
+1. **推进[单核心开局第二批](../features/factory-first-journey-core-start-v1.md#batches)，让玩家装配的采集器产出第一份铁矿。** [第一批真人试玩](../devlogs/2026-W51.md#core-repair-manual)已独立完成修复和保存。下一批在 v6 隔离档接入核心装配、配电预览、矿床放置与启动，核对待放置、已放置未启动和已出矿三处存读。默认新游戏仍为 v5。
 2. **后续整段试玩复核[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)。** [组装机拖放与失焦修正](../devlogs/2026-W51.md#inventory-manual)后玩家反馈可继续。下次经过投料时顺带观察切换应用、分次补料、构件包回库和北线端口。
 3. **继续 Step 2 评审。** 结合[新档体验与反馈](../devlogs/2026-W51.md#full-review)和[内核对照、续档证据](../devlogs/2026-W50.md#daily-review-1212)复核第一里程碑。验收前保留 `client/` 原位，归档和检查入口迁移留给 Step 3。
 

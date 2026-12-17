@@ -27,6 +27,34 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 - `first_passage_probe` 检查改装前后供给、两矿八个制剂机位、整批领料、分次取料与续批、停电、四份开路、单次采集、三份入包、在制与待取存读以及异常档。
 - `slice_scene_probe` 经 Boot 按钮、合成键盘和鼠标进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。对照组装机远近标记、北线炉预览、空口、仅接进料、两端接通和重进后的标识。人物定点和模型快进仅作定向检查。
 
+<a id="core-start"></a>
+
+## 单核心开局与修复
+
+[第一批](../../docs/features/factory-first-journey-core-start-v1.md#repair)在正式 Boot 显式选择 v6。普通新游戏和下方背包测试仍用 v5。
+
+```bash
+core_batch="repair_$(date +%Y%m%d_%H%M%S)"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/core_start_probe.gd -- write "$core_batch"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/core_start_probe.gd -- read "$core_batch"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/core_start_scene_probe.gd
+```
+
+- 模型探针核对采集组合、合成、维修、实际供电、封存库存和非法档。在 `core_start/<批次>/` 下分别保存采过一处、已合成、已修复三个世界。读进程会续玩再保存，复跑须另建批次。
+- 场景探针在 `core_start_scene/<随机批次>/` 定点并模拟键鼠，检查缺料、合成选量、维修位拖放、模拟失焦、F5 和继续。无窗口时另在 `core_start_walk/<随机批次>/` 从出生点模拟按键步行，先取树脂，后取残片，合成一个密封件再回核心安装。该路线不改坐标、不快进。
+- 自动截图须另获本轮窗口授权。运行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_start_scene_probe.gd`，检查宽窄两档，原图在本批次 `shots/`。失焦或关窗即停。[窗口记录](../../docs/devlogs/2026-W51.md#core-repair)与真人体验分列。
+
+### 单核心真人试玩
+
+获本轮真人试玩授权后使用全新标识符。以下命令只记录阶段，不注入操作。
+
+```bash
+core_batch="manual_$(date +%Y%m%d_%H%M%S)"
+"$GODOT" --path game --script res://tests/slice_window_probe.gd -- core-review "$core_batch"
+```
+
+确认菜单为「单核心开局 · 修复供电」。新游戏从空背包开始，观察玩家能否自己找到材料、合成并安装密封件。看到 360 kW 后按 F5 保存，关窗即停。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。复核继续时保留原档，使用获准的独立副本。
+
 <a id="inventory"></a>
 
 ## 设备面板与背包

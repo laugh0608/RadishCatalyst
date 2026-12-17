@@ -5,7 +5,11 @@ const Line := preload("res://scripts/core/first_run_model.gd")
 const Items := preload("res://scripts/core/items.gd")
 const PLATE := "metal_plate"
 const PACK := "construction_pack"
+const Start := preload("res://data/factory/core_start_rules.gd")
 const ICONS := {
+	Start.SCRAP: preload("res://assets/ui/inventory/iron_scrap.svg"),
+	Start.RESIN: preload("res://assets/ui/inventory/resin.svg"),
+	Start.SEAL: preload("res://assets/ui/inventory/seal.svg"),
 	PLATE: preload("res://assets/ui/inventory/metal_plate.svg"),
 	PACK: preload("res://assets/ui/inventory/construction_pack.svg"),
 	"porous_carrier": preload("res://assets/ui/inventory/porous_carrier.svg"),
@@ -43,6 +47,7 @@ var cancel := Button.new()
 var confirm := Button.new()
 var ghost := Panel.new()
 var ghost_count := Label.new()
+var ghost_icon: TextureRect
 var tiles: Array[Panel] = []
 var sources: Array[Panel] = []
 var carried: Array[Panel] = []
@@ -168,7 +173,8 @@ func _build_view(font: Font) -> void:
 	ghost.mouse_filter = MOUSE_FILTER_IGNORE
 	ghost.add_theme_stylebox_override("panel", _picked)
 	ghost.size = Vector2(96, 96)
-	_picture(ghost).texture = ICONS[PLATE]
+	ghost_icon = _picture(ghost)
+	ghost_icon.texture = ICONS[PLATE]
 	_label(ghost, ghost_count, 24, WHITE)
 	ghost_count.add_theme_color_override("font_outline_color", DARK)
 	ghost_count.add_theme_constant_override("outline_size", 5)
@@ -229,7 +235,7 @@ func _show_tile(slot: Panel, item: String, count: int, picked: bool, caption := 
 	icon.texture = ICONS.get(item)
 	icon.modulate.a = 0.42 if count == 0 else 1.0
 	number.text = str(count) if not item.is_empty() else ""
-	title.text = caption if not caption.is_empty() else Items.NAMES.get(item, "")
+	title.text = caption if not caption.is_empty() else Items.NAMES.get(item, Start.NAMES.get(item, ""))
 	check.visible = picked
 	slot.add_theme_stylebox_override("panel", _picked if picked else (_empty if item.is_empty() else _tile))
 

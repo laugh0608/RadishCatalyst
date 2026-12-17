@@ -2,6 +2,7 @@ extends Node
 
 ## Test-only wall clock. Observe the Boot world after simulation. Do not
 ## infer player intent from time spent standing still or record raw input.
+const Opening := preload("res://scripts/core/core_start_model.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Stage := preload("res://scripts/world/slice_journey.gd").Stage
 const Step := Line.Catalyst.Step
@@ -49,7 +50,8 @@ func _process(_delta: float) -> void:
 			return
 		# A resumed, completed world can already have more than two plates.
 		# Report the next delivery once, without streaming every later batch.
-		north_threshold = maxi(2, world.model.shipped() + 1)
+		if not world.model is Opening:
+			north_threshold = maxi(2, world.model.shipped() + 1)
 		world.tree_exiting.connect(_finish)
 	var now := Time.get_ticks_msec()
 	var pos: Vector3 = world.player.position
@@ -62,9 +64,13 @@ func _process(_delta: float) -> void:
 	var plates: int = model.core.items.get("metal_plate", 0)
 	var step: Step = world.journey.chemistry.step
 	var phase: Phase = world.journey.chemistry.passage.phase
-	var event := [stage, step, phase, model.bag.get("crust_solvent", 0), boot.store.sequence, world.placement.active, world.completion_panel.visible,
-		mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked(),
-		world._inventory_open(), model.bag.get("metal_plate", 0), model.plates_fed()]
+	var event: Array
+	if model is Opening:
+		event = [stage, model.collected.size(), model.crafted, boot.store.sequence, world._inventory_open()]
+	else:
+		event = [stage, step, phase, model.bag.get("crust_solvent", 0), boot.store.sequence, world.placement.active, world.completion_panel.visible,
+			mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked(),
+			world._inventory_open(), model.bag.get("metal_plate", 0), model.plates_fed()]
 	if previous_ms < 0 or event != last_event:
 		_report("start_or_resume" if previous_ms < 0 else "change")
 		last_event = event
@@ -96,6 +102,15 @@ func _finish() -> void:
 
 func _report(event: String) -> void:
 	var model: Line = world.model
+	if model is Opening:
+		print("review ", JSON.stringify({
+			"event": event, "mode": "synthetic" if headless else "manual",
+			"elapsed_ms": elapsed_ms, "totals_ms": totals, "stage": Stage.keys()[world.journey.stage],
+			"model_s": snappedf(model.time, 0.05), "sequence": boot.store.sequence,
+			"sites": model.collected.size(), "crafted": model.crafted, "repaired": model.core.repaired,
+			"inventory_open": world._inventory_open(), "kw": model.power_state().available_kw
+		}))
+		return
 	print("review ", JSON.stringify({
 		"event": event, "mode": "synthetic" if headless else "manual",
 		"elapsed_ms": elapsed_ms, "totals_ms": totals,

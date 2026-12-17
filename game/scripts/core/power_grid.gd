@@ -21,7 +21,7 @@ static func is_endpoint(type: String) -> bool:
 
 static func base_capacity(e: Dictionary) -> float:
 	match e.type:
-		"base_core": return Rules.Integrated.BASE_KW
+		"base_core": return Rules.Integrated.BASE_KW if e.get("repaired", true) else 0.0
 		"power_source": return Rules.SOURCE_KW
 	return 0.0
 

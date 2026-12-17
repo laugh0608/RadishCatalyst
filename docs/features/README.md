@@ -14,7 +14,7 @@
 
 ## 当前阶段包
 
-[主动接带](factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)和扩建并网属于五步主线。开局调整提案见[单核心开局与首条产线](factory-first-journey-core-start-v1.md)。[样本工艺](factory-first-journey-guidance-v1.md#并网后的可选样本工艺)与[制剂开路](factory-first-journey-guidance-v1.md#用催化剂打通外矿道)是两次独立选择。恢复依据见[正式项目运行时与存档](../architecture/formal-game-runtime-v1.md#facts)。
+[主动接带](factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)和扩建并网属于五步主线。隔离新档的玩法和验收见[单核心开局与首条产线](factory-first-journey-core-start-v1.md)。[样本工艺](factory-first-journey-guidance-v1.md#并网后的可选样本工艺)与[制剂开路](factory-first-journey-guidance-v1.md#用催化剂打通外矿道)是两次独立选择。恢复依据见[正式项目运行时与存档](../architecture/formal-game-runtime-v1.md#facts)。
 
 ## 旧 Demo 阶段包与能力对照
 

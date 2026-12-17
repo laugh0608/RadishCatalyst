@@ -159,7 +159,10 @@ func energy_balance() -> Dictionary:
 
 func feedback(e: Dictionary) -> Dictionary:
 	if e.type == Integrated.CORE:
-		return {"kind": "ready", "label": "基础供电 %.0f kW" % Integrated.BASE_KW}
+		var capacity := Grid.base_capacity(e)
+		if capacity == 0.0:
+			return {"kind": "waiting", "label": "密封失效 · 供电 0 kW"}
+		return {"kind": "ready", "label": "基础供电 %.0f kW" % capacity}
 	if e.type == Energy.GENERATOR:
 		if not e.enabled:
 			return {"kind": "waiting", "label": "已停用 · 保留燃烧余时，仍可导通"}

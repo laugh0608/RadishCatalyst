@@ -13,7 +13,7 @@ godot --path game
 
 包括 headless 在内，启动前须取得本次明确授权，见 [Godot 启动授权](../docs/process/agent-collaboration.md#godot-启动授权)。
 
-开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。
+开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。默认新游戏仍为 v5。[单核心开局 v6](tests/README.md#core-start)使用独立入口，第一批可近身采集、随身合成、修复核心并按 F5 保存。
 
 ## 结构
 

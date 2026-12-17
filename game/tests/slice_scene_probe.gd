@@ -7,6 +7,7 @@ const Paths := preload("res://tests/probe_paths.gd")
 var failures: Array[String] = []
 var checks := 0
 var test_root := ""
+var core_start := false
 var shots := ""
 var boot
 var world
@@ -274,6 +275,7 @@ func _enter(fresh: bool) -> void:
 		await process_frame
 	boot = BootScene.instantiate()
 	boot.save_root = test_root
+	boot.core_start = core_start
 	root.add_child(boot)
 	await process_frame
 	await process_frame

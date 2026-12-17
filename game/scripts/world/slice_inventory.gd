@@ -109,15 +109,7 @@ func refresh() -> void:
 		switch_button.visible = nearby.size() > 1
 		switch_button.text = "Tab  组装机" if _core() else "Tab  核心"
 		_device_stock()
-	var contents := model.bag.keys()
-	var count := Items.count(model.bag)
-	capacity.text = "%d / %d" % [count, Line.BAG_CAPACITY]
-	bag_note.text = "背包为空" if count == 0 else "已携带 %d 种物品" % contents.size()
-	for i in carried.size():
-		var item: String = contents[i] if i < contents.size() else ""
-		var slot := carried[i]
-		slot.visible = i < (5 if single or _compact else 3)
-		_show_tile(slot, item, model.bag.get(item, 0), slot == selected and not item.is_empty())
+	_bag_stock(single)
 	_actions()
 	guidance.visible = not single and not confirm.visible
 	if guidance.visible:
@@ -130,6 +122,18 @@ func refresh() -> void:
 		_keys.text = "↑ ↓  选择物品     ·     F / Esc  返回现场"
 	if ghost.visible:
 		_drag_hint(_landing_ready)
+
+
+func _bag_stock(single: bool) -> void:
+	var contents := model.bag.keys()
+	var count := Items.count(model.bag)
+	capacity.text = "%d / %d" % [count, Line.BAG_CAPACITY]
+	bag_note.text = "背包为空" if count == 0 else "已携带 %d 种物品" % contents.size()
+	for i in carried.size():
+		var item: String = contents[i] if i < contents.size() else ""
+		var slot := carried[i]
+		slot.visible = i < (5 if single or _compact else 3)
+		_show_tile(slot, item, model.bag.get(item, 0), slot == selected and not item.is_empty())
 
 
 func _next_action() -> String:
@@ -335,10 +339,14 @@ func _pick(event: InputEventMouseButton) -> void:
 		if slot.get_meta("item") == "":
 			return
 		_select(slot)
-		if confirm.visible and (_core() or _putting()):
+		if _can_drag(slot):
 			_start = event.position
 			_held = slot
 		return
+
+
+func _can_drag(_slot: Panel) -> bool:
+	return confirm.visible and (_core() or _putting())
 
 
 func _can_drop(point: Vector2) -> bool:

@@ -2,6 +2,7 @@ extends RefCounted
 
 const IntegratedModel := preload("res://scripts/core/integrated_model.gd")
 const FirstRun := preload("res://scripts/core/first_run_model.gd")
+const CoreStart := preload("res://scripts/core/core_start_model.gd")
 const Items := preload("res://scripts/core/items.gd")
 const Integrated := preload("res://data/factory/integrated_rules.gd")
 const Progression := preload("res://data/factory/integrated_progression.gd")
@@ -29,7 +30,7 @@ static func snapshot(model: RefCounted, id: String, title: String, sequence: int
 	entities.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	var research: Array = model.researched.keys()
 	research.sort()
-	return {
+	var document := {
 		"world_kind": KIND,
 		"save_schema_version": VERSION,
 		"world_id": id,
@@ -64,6 +65,9 @@ static func snapshot(model: RefCounted, id: String, title: String, sequence: int
 			"statistics_ticks": model.statistics.ticks,
 		},
 	}
+	if model is CoreStart:
+		document.state.core_start = {"collected": model.collected.duplicate(), "crafted": model.crafted}
+	return document
 
 
 static func decode(value: Variant, expected_id: String) -> Dictionary:
@@ -74,7 +78,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID:
 		return failure("规则身份不匹配。")
 	if value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.PREWIRED_SUPPLY, FirstRun.FIXED_SUPPLY,
-			FirstRun.CATALYST_SUPPLY, FirstRun.PASSAGE_SUPPLY, FirstRun.SUPPLY]:
+			FirstRun.CATALYST_SUPPLY, FirstRun.PASSAGE_SUPPLY, FirstRun.SUPPLY, CoreStart.Start.SUPPLY]:
 		return failure("不支持的正式起步供给。")
 	if not _valid_id(value.get("world_id")) or value.world_id != expected_id:
 		return failure("世界身份无效。")
@@ -85,7 +89,13 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	var state: Variant = value.get("state")
 	if not state is Dictionary:
 		return failure("存档状态缺失。")
-	var model: IntegratedModel = IntegratedModel.new() if value.supply_id == Integrated.SUPPLY_ID else FirstRun.new(value.supply_id)
+	if state.has("core_start") != (value.supply_id == CoreStart.Start.SUPPLY):
+		return failure("起步记录与供给版本不符。")
+	var model: IntegratedModel
+	match value.supply_id:
+		Integrated.SUPPLY_ID: model = IntegratedModel.new()
+		CoreStart.Start.SUPPLY: model = CoreStart.new()
+		_: model = FirstRun.new(value.supply_id)
 	var loaded := _load_state(model, state)
 	if not loaded.ok:
 		return loaded
@@ -111,7 +121,8 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 		return failure("交付数大于完工数。")
 	if not _items(state.get("kits"), model.kits.keys(), Progression.MAX_OWNED):
 		return failure("构件库存无效。")
-	if not _items(state.get("bag"), model.item_ids, 200):
+	var bag_items: Array = CoreStart.Start.NAMES.keys() if model is CoreStart else model.item_ids
+	if not _items(state.get("bag"), bag_items, FirstRun.BAG_CAPACITY):
 		return failure("背包无效。")
 	if not _discovery(state.get("discovery"), model):
 		return failure("发现状态无效。")
@@ -187,6 +198,8 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	var actor: Dictionary = state.actor
 	if not _number(actor.get("x"), -31.7, 31.7) or not _number(actor.get("z"), -31.7, 31.7) or not _number(actor.get("angle"), -PI, PI):
 		return failure("人物位置或朝向无效。")
+	if model is CoreStart and not _load_start(model, state, core_source):
+		return failure("单核心开局的采集、维修或设备记录无效。")
 	var loaded_entities: Array[Dictionary] = []
 	for source in entities:
 		loaded_entities.append(source.duplicate(true))
@@ -237,6 +250,37 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	if model is FirstRun:
 		return model.check_restored_line()
 	return success()
+
+
+## Before the first installation, production, discovery and industry counts
+## must still match an untouched model. Check links before automatic rebuild.
+static func _load_start(model: CoreStart, state: Dictionary, core: Dictionary) -> bool:
+	var start: Variant = state.core_start
+	if not start is Dictionary or not start.get("collected") is Array or start.size() != 2:
+		return false
+	if not _integer(start.get("crafted"), 0, CoreStart.Start.FRAMES.size() + 1):
+		return false
+	for site in start.collected:
+		if not site is String or not CoreStart.Start.SITES.has(site) or site in model.collected:
+			return false
+		model.collected.append(site)
+	model.crafted = int(start.crafted)
+	if state.entities.size() != 1 or state.next_id != model.next_id or state.next_batch != 1:
+		return false
+	if not state.power_links.is_empty() or not state.automatic_power or state.first_expansion_placed:
+		return false
+	if state.generated or state.completed or state.delivered or state.delivered_batch or not state.batch_recipes.is_empty():
+		return false
+	if _normalized_items(state.kits) != model.kits or _normalized_items(state.assembly_counts) != model.assembly_counts:
+		return false
+	if _normalized_items(state.extracted_by_item) != model.extracted_by_item or _normalized_items(state.completed_by_recipe) != model.completed_by_recipe:
+		return false
+	if core.level != 1 or core.dir != 0 or not core.input_cursors.is_empty() or not core.output_cursors.is_empty():
+		return false
+	for port in core.outputs.values():
+		if port.enabled or not port.item.is_empty() or port.cooldown_ticks != 0:
+			return false
+	return state.research == ([Progression.BASE, Progression.ASSEMBLY] if core.repaired else [Progression.BASE])
 
 
 static func _valid_id(value: Variant) -> bool:
@@ -307,6 +351,8 @@ static func _discovery(value: Variant, model: RefCounted) -> bool:
 	for key in ["outer", "inner"]:
 		if not value.passages.get(key) is bool:
 			return false
+	if model is CoreStart and value != model.discovery:
+		return false
 	model.discovery = value.duplicate(true)
 	return true
 
@@ -322,6 +368,11 @@ static func _entity_geometry(source: Dictionary, model: RefCounted) -> bool:
 
 
 static func _core(source: Dictionary, model: RefCounted) -> bool:
+	if model is CoreStart:
+		if not source.get("repaired") is bool or source.size() != model.core.size():
+			return false
+	elif source.has("repaired"):
+		return false
 	if not _integer(source.get("level"), 1, model.core_upgrades.size() + 1):
 		return false
 	if not _items(source.get("items"), model.item_ids, Integrated.ITEM_LIMIT):

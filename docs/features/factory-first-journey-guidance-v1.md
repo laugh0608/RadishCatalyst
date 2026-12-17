@@ -128,7 +128,7 @@
 
 ### 单核心开局
 
-[单核心开局与首条产线](factory-first-journey-core-start-v1.md)是本专题的评审稿。建议玩家用随身工具制作密封件，修复核心，装配并摆放采集器、主炉和组装机。首线建好并送出载体后接回分批备料。详见[材料和供电核算](factory-first-journey-core-start-v1.md#materials)、[存档交接](factory-first-journey-core-start-v1.md#save)和[分批验收](factory-first-journey-core-start-v1.md#batches)。待确认，现行 v5 开局不变。
+[单核心开局与首条产线](factory-first-journey-core-start-v1.md)已接入[第一批](factory-first-journey-core-start-v1.md#repair)。[真人试玩](../devlogs/2026-W51.md#core-repair-manual)已在 v6 隔离新档完成采集、合成密封件、修复核心和保存。默认 v5 开局不变。装配采集器、主炉和组装机，以及接回分批备料属于后续批次。详见[材料和供电核算](factory-first-journey-core-start-v1.md#materials)、[存档交接](factory-first-journey-core-start-v1.md#save)和[分批验收](factory-first-journey-core-start-v1.md#batches)。
 
 ## 旧 Demo 首程基线
 
