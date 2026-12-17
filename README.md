@@ -11,6 +11,7 @@ RadishCatalyst 是一款以异星化工生产经营为核心、探索反哺生�
 ## Start Here
 
 - 项目文档总入口：[docs/README.md](docs/README.md)
+- [项目架构与进度图](docs/architecture/architecture-map.html)（在本地浏览器打开，可搜索模块与查看上下游）
 - 正式项目工程：[game/README.md](game/README.md) · [运行时架构图](docs/architecture/formal-game-runtime-v1.md#runtime)
 - 旧二维空间工厂玩家帮助：[wiki/guides/spatial-factory-basics.md](wiki/guides/spatial-factory-basics.md)
 - 日常推进短入口：[docs/planning/daily-start.md](docs/planning/daily-start.md)

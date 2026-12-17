@@ -2,46 +2,50 @@
 
 更新时间：2026-12-17
 
-本文说明 [`game/`](../../game/README.md) 的灰盒首程。玩家操作与验收见[首程专题](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，当前进度见[阶段进度图](../planning/current.md#progress)。旧 Demo 的整合 schema 9、工厂 schema 1 和二维切片各自独立。
+项目全貌见[项目架构与进度图](architecture-map.html)。本文说明 [`game/`](../../game/README.md) 的灰盒首程。玩家操作与验收见[首程专题](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，当前进度见[阶段进度图](../planning/current.md#progress)。旧 Demo 的整合 schema 9、工厂 schema 1 和二维切片各自独立。
 
 <a id="runtime"></a>
 
 ## 运行时架构图
 
-实线标出创建、调用和读写方向。虚线表示从同一份模型读取事实。启动时只有新游戏执行场景预置。
+同一世界只有一份模型。实线表示创建、读写或提交操作，虚线表示从模型读取状态。新游戏由入口选定起步布局，继续按存档中的 `supply_id` 恢复，跳过布局初始化。
 
 ```mermaid
 flowchart TB
-    Boot["Boot · 新游戏 / 继续"] -->|新游戏| Setup["SliceSetup · 起步布局"]
-    Boot -->|传入模型和 Store| World["SliceWorld · 输入与帧循环"]
-    Boot -->|建档或读档| Store["Store · 世界目录与文件事务"]
-    World -->|保存| Store
-    Store -->|快照与解码| Codec["FormalCodec · schema v1"]
-    Codec -->|恢复| Model["权威模型 · 20 Hz"]
-    Setup -->|默认新档| Model
-    Setup -->|隔离新档 v6| Start["CoreStartModel · 采集、合成、维修"]
-    Codec -->|恢复 v6| Start
-    Start -->|作为首程模型| Model
-    World -->|F 交互 / B 预览| Commands["旅程操作与施工确认"]
-    Commands -->|提交操作| Model
-    World -->|I 查看 / F 近身| Inventory["背包与设备面板"]
-    Model -.->|实存、在制和在途| Inventory
-    Inventory -->|确认或松手时按量转移| Model
-    World -->|推进模拟| Model
-    Model -.->|设备与物流| View["灰盒场景 · 端口、货物与视线"]
-    Model -.->|库存、批次与发现| Journey["目标、指引与 HUD"]
+    Boot["Boot · 菜单"] -->|新游戏| Setup["SliceSetup"]
+    Boot -->|建档或继续| Store["Store · 存读"]
+    Store -->|快照与解码| Codec["FormalCodec"]
+    Setup -->|默认 v5| Line["FirstRun"]
+    Setup -->|隔离 v6| Core["CoreStartModel"]
+    Codec -->|首程 v1–v5| Line
+    Codec -->|隔离 v6| Core
+    Codec -->|原预置线| Legacy["IntegratedModel"]
+    Line --> Model["世界模型 · 20 Hz"]
+    Core --> Model
+    Legacy --> Model
+    Boot -->|传入模型与 Store| World["SliceWorld"]
+    World -->|F5 或扩建完成| Store
+    World -->|推进与近身交互| Model
+    World -->|按供给选择| Panel["背包与设备面板"]
+    Panel -->|v5 取板、退板、投料| Model
+    Panel -->|v6 合成与维修| Model
+    Model -.-> View["灰盒场景与物流"]
+    Model -.-> Goals["旅程目标与 HUD"]
 ```
 
 - [Boot](../../game/scripts/boot/boot.gd) 调用 [SliceSetup](../../game/scripts/world/slice_setup.gd) 初始化新游戏。默认预置设备、供电与带尾，隔离入口可选仅有停机核心的 v6。建档成功后进入世界。「继续」按 `saved_at` 倒序选第一个世界，读回成功后走同一个 `_start_world()`。读档失败留在菜单并显示原因。
 - [SliceWorld](../../game/scripts/world/slice_world.gd) 在场景入树前接收模型和 Store。每帧向 `advance()` 传入至多 0.1 秒，[模型](../../game/scripts/core/model.gd)累积余量，每 0.05 秒推进一步。完成面板、背包、设备面板和施工预览期间生产继续。
-- [设备交互](../../game/scripts/world/slice_inventory.gd)从旅程读取近身候选，[面板布局](../../game/scripts/world/slice_inventory_view.gd)显示同一模型中的物品。面板打开时屏蔽移动和施工。背包可独立查看。鼠标出窗或失焦只取消拖放，保留面板、当前设备与选量。核心取退与组装机投板统一调用 `move_plates()`，在修改双方库存前复核供给、设备、距离、方向、数量、余量及容量。
+- v5 [设备交互](../../game/scripts/world/slice_inventory.gd)在取板、携带、加工三个阶段从旅程读取近身候选，[面板布局](../../game/scripts/world/slice_inventory_view.gd)显示同一模型中的物品。面板打开时屏蔽移动和施工。背包可独立查看。鼠标出窗或失焦只取消拖放，保留面板、当前设备与选量。核心取退与组装机投板统一调用 `move_plates()`，在修改双方库存前复核供给、设备、距离、方向、数量、余量及容量。
 - [FirstRun](../../game/scripts/core/first_run_model.gd) 继承 [IntegratedModel](../../game/scripts/core/integrated_model.gd)，复用[工厂规则](../../game/data/factory/)、供电、加工、物流与物料账。起步物资单列在 `starting_items`，不计作采集。化工与外矿道规则操作同一个模型，制剂机沿用反应器的批次与耗电。
 - [CoreStartModel](../../game/scripts/core/core_start_model.gd) 继承 FirstRun，按[起步规则](../../game/data/factory/core_start_rules.gd)结算一次性采集、合成和维修。[开局旅程](../../game/scripts/world/core_start_journey.gd)按缺料定位，已采点不再显示。[随身合成与维修页](../../game/scripts/world/core_start_inventory.gd)复用面板选量和拖放，只有维修位接收密封件。维修时同步结算封存库存、研究和电网容量。
+- [保存入口](../../game/scripts/world/slice_world.gd)通过 Boot 传入的 Store 写当前模型。v5 扩建进入 `DONE` 时触发保存，v6 进入 `ONLINE` 只更新维修结果和 F5 提示。两条路径都能在面板打开时保存已结算的状态。
 - [施工预览](../../game/scripts/world/slice_placement.gd)与[回程选路](../../game/scripts/world/slice_return_preview.gd)检查位置、方向与费用。确认时模型复核条件，成功才扣料。常态设备保持实心，[人物受遮轮廓](../../game/assets/shaders/graybox_sightlines.gdshader)只作用于角色。Alt / ⌥ 或预览期间临时[显示物流与淡化遮挡](../../game/scripts/world/slice_sightlines.gd)。失焦仍清除施工预览和临时物流查看状态。
 
 ### 灰盒场景与模型路径
 
 [灰盒视图](../../game/scripts/world/slice_graybox.gd)在布局重建时读取[物流规则](../../game/scripts/core/logistics.gd)的 `ports`、`input_connection` 和 `output_connection`，生成端口方向与连接标识。标识随当前布局恢复，不单独存档。货物位置和核心北侧实际收板反馈按帧更新。
+
+v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点位实例化[残骸](../../game/scenes/world/Salvage.tscn)和[树脂](../../game/scenes/world/Resin.tscn)。采集直接改变背包和已采列表，不生成工业采矿量。核心灯色、HUD 和[电网](../../game/scripts/core/power_grid.gd)都依据同一维修状态更新。
 
 灰盒视图直接实例化[制剂机](../../game/scenes/world/SolventReactor.tscn)和[外矿道](../../game/scenes/world/OuterPassage.tscn)。矿道随地形保留，按开路和采集事实更新。制剂机随设备布局重建，批次仍由模型持有。它通过手动投取与玩家交互，不展示反应器的自动端口。
 
@@ -51,10 +55,11 @@ flowchart TB
 
 ## 从生产事实恢复进度
 
-[五步引导](../../game/scripts/world/slice_journey.gd)、[化工引导](../../game/scripts/world/slice_catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/slice_passage_journey.gd)依次读取世界状态。可选目标沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
+默认扩建路线的[五步引导](../../game/scripts/world/slice_journey.gd)、[化工引导](../../game/scripts/world/slice_catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/slice_passage_journey.gd)依次读取世界状态。可选目标沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
 
 | 界面状态 | 可复核的依据 | 容易误判的情况 |
 | --- | --- | --- |
+| 隔离开局 `GATHER`、`CRAFT`、`REPAIR` | 未修复时先看背包有没有密封件，再看材料能否合成，否则指向缺料点 | 允许先采后看故障。背包里有可安装的成品且还能合成时优先提示维修 |
 | [隔离开局](../features/factory-first-journey-core-start-v1.md#repair) `ONLINE` | 核心实体已修复，基础容量由 0 恢复到 360 kW | 背包有密封件只表示可维修。核心恢复供电后仍未送载体，未完成扩建 |
 | 主炉回程接通 | 从带格与朝向还原入口和拐点 | 带尾积货仍未送到核心，领板要看核心实存 |
 | [分批备料](../features/factory-first-journey-guidance-v1.md#inventory-transfer) | 随身有板可投，尚缺板可补，4 块全投后等待回库 | 两个构件包实际入库才可装配，出口和在途不重复计数 |
@@ -66,11 +71,18 @@ flowchart TB
 
 ## 正式存档边界
 
-[FormalCodec](../../game/scripts/save/formal_codec.gd) 校验 `world_kind = factory_formal`、`save_schema_version = 1`、世界 ID、规则、地图和供给。原预置线恢复为 `IntegratedModel`，扩建供给 v1–v5 恢复为 `FirstRun`，隔离 v6 恢复为 `CoreStartModel`。默认新游戏从 `factory_first_run_v5` 起步，旧 v2 保留整批交板。两者在北仓领板成功后切换到 v3，确认改装后切换到 v4。各供给的准入、守恒与旧版读取限制见[供给表](../../game/scripts/save/README.md#首程供给)。
+[FormalCodec](../../game/scripts/save/formal_codec.gd) 校验 `world_kind = factory_formal`、`save_schema_version = 1`、世界 ID、规则、地图和供给。供给后缀标识玩法和恢复规则，编号大小不表示进度。完整标识和读档约束见[供给表](../../game/scripts/save/README.md#首程供给)。
+
+| 入口或操作 | 恢复模型与供给变化 |
+| --- | --- |
+| 原预置线、已接好回程的首程 v1 | 原预置线恢复为 `IntegratedModel`，扩建首程 v1 恢复为 `FirstRun`。各自保留原布局 |
+| 默认新游戏 v5 或旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。并网后在北仓[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
+| v3 化工线投产后 | [确认核心改装](../../game/scripts/core/first_passage.gd)才切到 v4。供给切换在下次保存成功后写盘 |
+| 单核心 v6 | 新建与继续都限隔离目录。`CoreStartModel` 继承 `FirstRun`，单独校验采集、维修与封存物资。第一批修复后仍是 v6，当前没有切换到 v5 的命令 |
 
 1. 保存角色、实体与带上货物、库存、在制批次、研究、发现、供电、计数和时钟余量。解码按 `statistics_ticks` 还原时间，重建索引和自动电网，再检查人物位置。扩建档还须通过 `check_restored_line()` 与物料守恒检查。
-2. 新建时写首档。v6 维修后须按 F5 保存。扩建首程进入 `DONE` 时弹出完成面板并尝试保存。面板按钮和 F5 可再次保存。继续时若已经完成，不因加载重弹面板或自动加序号。可选操作后的进度要另行保存。
-3. [Store](../../game/scripts/save/store.gd) 在 `user://saves/<world_id>/` 写临时档，核对哈希、读回解码、备份旧主档，再更名发布并更新摘要。主档不可读时尝试备份，显示实际恢复序号。恢复后首次成功保存保留可读备份。主档和备份都无效则返回失败。
+2. 新建时写首档。扩建完成面板的保存按钮和 F5 可再次保存。继续时若已经完成，不因加载重弹面板或自动加序号。可选操作后的进度要另行保存。
+3. [Store](../../game/scripts/save/store.gd) 在 `<save_root>/<world_id>/` 写临时档，核对哈希、读回解码、备份旧主档，再更名发布并更新摘要。默认根为 `user://saves`。主档不可读时尝试备份，显示实际恢复序号。恢复后首次成功保存保留可读备份，主档和备份都无效则返回失败。
 
 ## 对照与隔离
 

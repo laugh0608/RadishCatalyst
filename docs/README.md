@@ -8,7 +8,7 @@
 - `docs/planning/daily-start.md`、`docs/planning/current.md`、`docs/README.md` 和各目录 `README.md` 是新会话优先入口，应保持简约。
 - 入口文档只保留当前阶段、最近进度、下一步重点、验证入口和必要索引。
 - 历史过程、长完成清单、背景讨论和一次性分析应放入 `devlogs/`、专题文档、`reference/` 或 `archive/`，不要堆进入口文档。
-- 更新入口文档时优先链接到细节来源，不复制大段背景，避免 AI / Agent 在新会话中消耗不必要上下文。
+- 入口优先链接到细节来源，避免重复大段背景。
 - 日常推进类提示优先读取 [Daily Start](planning/daily-start.md)，再按任务选读细节文档。
 
 ## Documentation Size Budgets
@@ -44,8 +44,9 @@
 
 ## Core Documents
 
+- [项目架构与进度图](architecture/architecture-map.html)
 - [Project Definition](product/project-definition.md)
-- [正式首程架构图](architecture/formal-game-runtime-v1.md#runtime) · [灰盒首程](features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)
+- [正式首程架构图](architecture/formal-game-runtime-v1.md#runtime) · [灰盒首程](features/factory-first-journey-guidance-v1.md#正式项目灰盒首程) · [单核心开局与首条产线](features/factory-first-journey-core-start-v1.md)
 - [Production-Centered Direction](product/production-centered-direction.md)
 - [Creative Development Brief](product/creative-development-brief.md)
 - [Reference Positioning](product/reference-positioning.md)

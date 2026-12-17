@@ -159,14 +159,16 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 /Applications/Godot.app/Contents/MacOS/Godot --path game --script res://tests/slice_window_probe.gd -- review
 ```
 
-打开相同的 Boot 菜单，手动选择「新游戏」或「继续」。此模式不注入输入、不快进、不自动退出。默认目录为 `tools/runtime-intake/review-worlds/formal-first-run/`。可用 `-- review <batch_identifier>` 指定同级独立目录 `formal-first-run-<batch_identifier>/`，批次名须为合法标识符。续档必须沿用同一批次。复核旧档时仅在新批次放一份待测世界的副本，避免「继续」读到另一个更新的世界。
+普通 `review` 入口的「新游戏」创建 v5，测试单核心须走[单核心真人试玩](#单核心真人试玩)。两种入口均由玩家手动选择「新游戏」或「继续」。此模式不注入输入、不快进、不自动退出。默认目录为 `tools/runtime-intake/review-worlds/formal-first-run/`。可用 `-- review <batch_identifier>` 指定同级独立目录 `formal-first-run-<batch_identifier>/`，批次名须为合法标识符。同一轮新建后继续用同一批次。复核保留的人工档时，另取批次，只复制一个目标世界的主档、备份（如有）和摘要，核对哈希后从副本继续。
 
 要验证扩建前继续，请在启动北线发电机、出现选址目标时按 F5，看到新存档序号再退出。若功能键由系统接管，可尝试 Fn + F5。重复同一命令，点「继续」，再选址、接带、并网并保存。完成后再重进，观察北仓是否继续收板、是否还要求重复操作。
 
 ### 如何读首玩计时
 
-隔离试玩和自然路线共用 `slice_review_clock.gd`。仅对 `FirstRun` 扩建供给向标准输出打印 `review` 事件，原预置线不计时。按 `manual` 和 `synthetic` 区分人工入口与合成路线。按需将日志保存在各自的隔离目录，每次启动使用独立文件。记录阶段、建造预览、库存、供电、存档序号和完成面板。`inventory_open`、`bag_plates`、`fed` 分别表示背包或设备面板是否打开、随身板材数和累计投入组装机的板数。不采集按键或鼠标轨迹，不写入游戏存档。
+隔离试玩和自然路线共用 [slice_review_clock.gd](slice_review_clock.gd)。原预置线不计时。用 `manual` 和 `synthetic` 区分人工试玩与无窗口模拟。每次启动使用独立日志。计时器只打印阶段与状态，不记录按键或鼠标轨迹，不写入存档。
 
+- **单核心 v6** 记录 `stage`、已采点数 `sites`、累计合成数 `crafted`、维修状态 `repaired`、可用电力 `kw`、面板状态 `inventory_open` 和存档序号 `sequence`。到 `ONLINE` 表示已修好。要确认保存，另查序号变化和主档。日志无法区分拖入、点按钮或按键安装。
+- **扩建 v1–v5** 另记建造预览、库存、供电、完成面板与后续阶段。`bag_plates`、`fed` 分别表示随身板材数和已投进组装机的板数。下文中物流、加工和可选玩法的分项仅适用于扩建路径。
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
 - `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后在取板阶段静止且核心实存不足剩余需求时，按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
 - 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂曾真实入仓。`catalyst` 是原线累计交付数，领料后与专仓实存分开核对。`passage` 单列改装至取回报阶段，`doses`、`rich_crystal` 和 `bag_catalyst` 为随身量。用 `passage = COMPLETE` 与 `bag_catalyst = 3` 确认回报到账，`COLLECT` 仍是待取。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。

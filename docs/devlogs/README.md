@@ -32,7 +32,7 @@
 
 ## 当前已有周志
 
-- [2026-W51](2026-W51.md) · [单核心修复](2026-W51.md#core-repair) · [单核心开局设计](2026-W51.md#core-start-design) · [组装机拖放与失焦](2026-W51.md#inventory-manual) · [设备面板与背包接入](2026-W51.md#inventory-runtime) · [端口短试玩与存取设计](2026-W51.md#ports-manual) · [组装机遮挡与设备出入口](2026-W51.md#port-review) · [新档整段试玩与反馈](2026-W51.md#full-review) · [西南线外矿道人工试玩](2026-W51.md#passage-review)
+- [2026-W51](2026-W51.md) · [12 月 16–17 日提交回顾与交接](2026-W51.md#daily-review-1217) · [单核心真人试玩](2026-W51.md#core-repair-manual) · [单核心修复](2026-W51.md#core-repair) · [单核心开局设计](2026-W51.md#core-start-design) · [组装机拖放与失焦](2026-W51.md#inventory-manual) · [设备面板与背包接入](2026-W51.md#inventory-runtime) · [端口短试玩与存取设计](2026-W51.md#ports-manual) · [组装机遮挡与设备出入口](2026-W51.md#port-review) · [新档整段试玩与反馈](2026-W51.md#full-review) · [西南线外矿道人工试玩](2026-W51.md#passage-review)
 - [2026-W50](2026-W50.md) · [12 月 12 日提交回顾与交接](2026-W50.md#daily-review-1212)
 - [2026-W49](2026-W49.md)
 - [2026-W48](2026-W48.md)

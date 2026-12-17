@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>异星催化 · 项目架构与进度图</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f39;--muted:#516b74;--line:#d3dfe1;--sea:#006e65;--mint:#e1f5ef;--key:#00877a;--mono:"SFMono-Regular",Consolas,monospace;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f5f8f9}
+body,h1,h2,h3,p{margin:0}
+body{min-width:300px}
+button,input,select{color:inherit;font:inherit}
+button,select,a,summary{cursor:pointer}
+button{padding:0;background:none;border:0}
+a{color:var(--sea);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #107eae;outline-offset:3px}
+svg{flex:none;vertical-align:middle}
+.wrap{width:min(95%,1630px);margin:auto}
+header{background:#132f3b;color:#fff}
+header .wrap,nav,.brand,.intro,.actions,.toolbar,.control,.segment,.item,.state,.heading,.refs a,.relation,.stage-title,.tools,.tag,.keys,.key{display:flex;align-items:center}
+header .wrap{height:60px;gap:20px}
+.brand{gap:11px;letter-spacing:-.5px;font-size:19px;font-weight:720}
+.brand svg{width:30px;height:32px}
+.brand small{border-left:1px solid #ffffff47;padding-left:13px;color:#d9eeed;font-size:14px;letter-spacing:.12em;font-weight:500}
+header nav{gap:24px;margin-left:auto;font-size:13px}
+header a{color:#e1eef0}
+.stamp{font:12px var(--mono);padding-left:20px;border-left:1px solid #ffffff47;color:#ade1d9}
+.intro{justify-content:space-between;gap:16px;margin:23px 0 20px}
+h1{font-size:clamp(26px,2.2vw,36px);letter-spacing:-.035em;line-height:1.25}
+.intro p{margin-top:6px;color:var(--muted)}
+.stage-title{gap:12px}
+.tag{font:600 11px var(--mono);background:#dff2ed;color:#006b63;padding:6px 9px;border-radius:5px}
+.steps{display:flex;align-items:center;gap:12px}
+.segment{font-size:13px;font-weight:600;gap:7px;white-space:nowrap;color:#556d76;min-height:37px}
+.segment b{border:1px solid #c8d6da;border-radius:50%;width:23px;height:23px;font:600 11px/21px var(--mono)}
+.segment:hover,.segment[aria-current]{color:var(--sea)}
+.segment:first-child b{color:var(--sea);background:#dbf1ea;border-color:transparent}
+.segment[aria-current] b{color:white;background:#007c70;border-color:transparent;box-shadow:0 0 0 4px #d5f0e9}
+.steps i{height:1px;width:clamp(18px,3vw,66px);background:#becfd2}
+.sheet{border:1px solid #cbdadd;border-radius:14px;background:white;box-shadow:0 5px 20px #17394506;overflow:hidden}
+.toolbar{gap:10px;padding:14px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.control,select,.search{height:37px;gap:7px;border:1px solid #c9d8db;border-radius:7px;background:#fff;padding:0 13px;font-size:13px;font-weight:550}
+.control:hover:not(:disabled),select:hover,.search:focus-within{border-color:var(--key);color:var(--sea)}
+.search{display:flex;align-items:center;width:clamp(220px,24vw,350px);gap:9px;background:#f7fafb;color:#58737b}
+.search input{width:100%;min-width:0;outline:none;border:0;background:none;font-weight:400;color:var(--ink)}
+.search input::placeholder{color:#607983}
+kbd{border:1px solid var(--line);border-radius:4px;min-width:18px;text-align:center;font:12px/19px var(--mono);background:white}
+#count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.actions{margin-left:auto;gap:9px}
+#next{background:var(--sea);color:white;border-color:var(--sea);padding-inline:15px}
+#next:hover{background:#00564f}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(304px,25vw,380px);height:clamp(520px,calc(100dvh - 310px),860px)}
+.board{min-width:0;position:relative;background-color:#f2f7f8;background-image:radial-gradient(#d1dfe2 .9px,transparent 1px);background-size:17px 17px}
+#viewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;cursor:grab;scrollbar-width:thin}
+#viewport:focus-visible{outline-offset:-3px}
+#viewport.dragging{cursor:grabbing;user-select:none}
+#paper{position:relative;overflow:hidden;min-width:100%;min-height:100%}
+#graph{position:absolute;transform-origin:top left}
+.connections{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.connections path{stroke:#a5bdc5;stroke-width:1.5;fill:none}
+.connections .focus{stroke:var(--key);stroke-width:2}
+.node{display:flex;align-items:stretch;background:white;position:absolute;border:1px solid #c7d8dc;border-radius:9px;box-shadow:0 2px 4px #14394808}
+.node:hover{border-color:#568c95}
+.item{flex:1;gap:10px;text-align:left;min-width:0;padding:0 12px;border-radius:8px}
+.item strong{font-size:14px;font-weight:620;display:block;line-height:1.4}
+.item span,.item strong{white-space:nowrap}
+.node .index{display:grid;place-items:center;width:30px;height:30px;background:#edf3f5;color:#466472;border-radius:7px;font:600 12px var(--mono)}
+.children{color:#59747c;min-width:39px;border-left:1px solid #dfebed;border-radius:0 8px 8px 0}
+.children:hover{background:#ecf6f5;color:var(--sea)}
+.children b{font:600 15px var(--mono)}
+.children small{font-size:10px;display:block}
+.branch{border-color:#54a798}
+.branch .index{color:#02685e;background:#d9f3ec}
+.branch .children{color:var(--sea);border-color:#bfdfd9}
+.leaf .item{justify-content:space-between;gap:6px}
+.node.active{box-shadow:0 0 0 2px var(--key),0 4px 12px #0c816515;background:#effcf8;border-color:#fff}
+.active .item strong{color:#005f56}
+.state{gap:6px;color:var(--tone);font-size:11px;font-weight:600;line-height:1.55;white-space:nowrap}
+.state:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.root{background:#153947;color:#fff;border-color:#153947;box-shadow:0 6px 12px #15394717}
+.root .item{flex-direction:column;align-items:start;gap:4px;justify-content:center;padding:0 17px}
+.root .item strong{color:white;font-size:17px;letter-spacing:-.4px}
+.root small{color:#b0d8de;font-size:12px}
+.root .state{--tone:#76e4cb!important}
+.root.active{background:#153947;border-color:white}
+.tools{position:absolute;bottom:15px;left:16px;gap:2px;padding:4px;border:1px solid #ccdbdf;background:#fff;border-radius:8px;box-shadow:0 2px 6px #163e5010}
+.tools button{width:31px;height:29px;border-radius:5px;font-size:17px}
+.tools button:hover:not(:disabled){background:var(--mint)}
+#scale{font:12px var(--mono);width:50px}
+#fit{border-left:1px solid #d6e0e3;border-radius:0;width:38px}
+.empty{display:grid;place-items:center;height:100%;min-height:190px;text-align:center;color:var(--muted)}
+.empty button{margin:10px auto}
+aside{border-left:1px solid var(--line);background:white;overflow:auto;scrollbar-width:thin;padding:21px clamp(17px,1.5vw,28px)}
+.heading{justify-content:space-between;font-size:12px;color:var(--muted);gap:8px}
+.heading .state{padding:4px 9px;border-radius:5px;background:#f0f5f5;font-size:12px}
+h2{margin:14px 0 3px;font-size:24px;line-height:1.33;letter-spacing:-.4px}
+.eyebrow{font-size:12px;color:var(--sea);font-weight:550;margin-bottom:14px}
+aside p{font-size:14px;line-height:1.75;color:#354f5b}
+.proof{border-left:3px solid #43a999;border-radius:0 7px 7px 0;padding:11px 13px;margin-top:14px;background:#edf8f5}
+.proof p{font-size:13px;color:#28544f}
+h3{font-size:12px;font-weight:620;color:var(--muted);margin-bottom:7px}
+.proof h3{color:#096e61;margin-bottom:3px}
+.block{margin-top:17px}
+.relations{display:flex;flex-wrap:wrap;gap:6px}
+.relation{border:1px solid #cfdee3;border-radius:6px;font-size:12px;gap:6px;background:#f8fafb;padding:5px 9px;color:#204b59}
+.relation:hover{color:var(--sea);background:var(--mint);border-color:#8ccabc}
+.refs{border-top:1px solid #dfe8ea;padding-top:15px}
+.refs a{font-size:13px;justify-content:space-between;gap:7px;padding:5px 0}
+.refs span{overflow-wrap:anywhere}
+.keys{border-top:1px solid var(--line);padding:11px 18px;gap:15px;flex-wrap:wrap;color:var(--muted)}
+.key{gap:5px;font-size:11px}
+.key .state:before{width:8px;height:8px}
+.key:hover,.key[aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px}
+footer{padding:14px 1px 18px;color:var(--muted);font-size:12px}
+summary{width:fit-content}
+footer p{margin-top:7px;max-width:96ch}
+[hidden]{display:none!important}
+@media(max-width:1100px){.wrap{width:96%}.steps{gap:8px}.steps i{width:14px}.toolbar{gap:6px;padding:12px}.actions{gap:6px}.control,select{padding-inline:9px}.workspace{grid-template-columns:minmax(0,1fr) 286px}.keys{gap:11px}}
+@media(max-width:930px){.intro{flex-wrap:wrap;margin-block:16px}.workspace{grid-template-columns:1fr;height:auto}.board{height:565px}aside{border-left:none;border-top:1px solid var(--line)}#count{display:none}.stamp{display:none}.intro p{font-size:13px}.toolbar{gap:9px}.steps{width:100%}.steps i{flex:1}.segment{min-height:29px}.keys{gap:8px 14px}.actions{margin-left:0}.actions #next{margin-left:auto}.search{flex:1;min-width:170px}}
+@media(max-width:680px){.wrap{width:94%}header .wrap{height:50px;gap:8px}.brand{font-size:16px;gap:6px}.brand svg{width:24px}.brand small,nav a:nth-child(2),kbd{display:none}header nav{gap:10px;font-size:12px}.intro p{margin-top:3px}.intro{gap:9px}.actions{width:100%}.board{height:51dvh;min-height:325px}.control,select{font-size:12px;height:34px;gap:4px}.steps{gap:7px}.segment{font-size:12px;gap:5px}.segment b{width:19px;height:19px;line-height:17px}.steps i{min-width:4px;width:6px}.keys{gap:8px 13px}.toolbar{gap:8px}.tools{display:none}#viewport{cursor:auto}#next{padding-inline:9px}.sheet{border-radius:10px}.search{min-width:115px;padding:0 8px}#count{display:block;width:100%;line-height:1.1}.item{padding:0 10px}.item strong{font-size:13px}aside{padding:16px}.group .state{margin-left:auto}.group .item>span:not(.index){display:flex;align-items:center;flex:1;gap:8px}.node .index{width:24px;height:24px;font-size:11px}.group .children small{display:none}.root .item{flex-direction:row;align-items:center;justify-content:space-between}.root .item strong{font-size:15px}.root small{display:none}}
+@media(max-width:390px){.brand small,nav a:nth-child(3),.group .state{display:none}.actions .control{padding-inline:7px}.steps{gap:4px}.segment{font-size:11px}.segment b{width:17px;height:17px;line-height:15px}#next{font-size:11px}.item{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand">
+<svg viewBox="0 0 32 34" aria-hidden="true"><path fill="#8cf4d8" d="m16 0 14 8-7 4-7-4-7 4-7-4z"/><path fill="#3fc3b4" d="m2 10 7 4v8l7 4v8L2 26z"/><path fill="#a0f3ee" d="m30 10-7 4v8l-7 4v8l14-8z"/><path fill="#e6b855" d="m16 11 5 3v6l-5 3-5-3v-6z"/></svg>
+RadishCatalyst <small>异星催化</small></div>
+<nav aria-label="文档入口"><a href="../planning/current.md#next-actions">当前规划 ↗</a><a href="formal-game-runtime-v1.md#runtime">运行时架构 ↗</a><a href="../devlogs/2026-W51.md#daily-review-1217">开发周志 ↗</a></nav>
+<span class="stamp">2026.12.17</span>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><div class="stage-title"><h1>架构与进度图</h1><span class="tag">STEP 02</span></div>
+<p>选择节点，查看模块实现、上下游与验收依据。</p></div>
+<nav class="steps" aria-label="项目阶段">
+<button class="segment" data-id="layout"><b>✓</b>工程定稿</button><i></i>
+<button class="segment" data-id="step2" aria-current="step"><b>02</b>灰盒首程</button><i></i>
+<button class="segment" data-id="archive"><b>03</b>旧线归档</button>
+</nav></div>
+<div class="sheet">
+<div class="toolbar" role="search">
+<label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+<input type="search" id="search" aria-label="搜索模块、代码或证据" placeholder="搜索模块、代码或证据"><kbd>/</kbd></label>
+<select id="status" aria-label="筛选进度"><option value="">全部状态</option></select>
+<span id="count" aria-live="polite"></span>
+<div class="actions"><button class="control" id="reset">重置视图</button><button class="control" id="expand">展开全部</button>
+<button class="control" id="next">下一步 · 装配采集器 <span aria-hidden="true">→</span></button></div>
+</div>
+<div class="workspace">
+<section class="board" aria-label="项目架构树">
+<div id="viewport" tabindex="0" aria-label="架构树，滚动查看或拖动空白处平移"><div id="paper"><div id="graph"></div></div></div>
+<div class="tools" aria-label="缩放">
+<button id="minus" aria-label="缩小">−</button><button id="scale" aria-label="还原为百分之百">100%</button><button id="plus" aria-label="放大">+</button>
+<button id="fit" aria-label="适应画布" title="适应画布"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+</section>
+<aside id="detail" aria-label="节点详情" aria-live="polite"></aside></div>
+<div class="keys" id="legend" aria-label="按状态筛选"></div>
+</div>
+<noscript>请启用 JavaScript 查看架构树，或直接查阅<a href="../planning/current.md">当前规划</a>。</noscript>
+</main>
+<footer class="wrap"><details><summary>状态说明与维护方式 · 2026-12-17</summary>
+<p>树枝表示模块归属。详情中的上下游是主要数据依赖、操作前提或交接关系。搜索结果保留父级路径，点状态图例可筛选，再点取消。按 / 搜索，Esc 清除筛选。</p>
+<p>已确认表示方案或结构已确定。已接入表示已有代码路径。自动验证和真人走通均以节点所列范围为限。进行中和待复核仍有未完事项，下一步和规划中尚未交付。各状态计数包含分组，不折算完成百分比。</p>
+<p>本页为离线快照。阶段切换时，对照<a href="../planning/current.md">当前规划</a>、<a href="formal-game-runtime-v1.md">运行时架构</a>与<a href="../devlogs/README.md">周志</a>更新内嵌节点、状态和日期。链接相对于本文件，须保留仓库目录结构。</p>
+</details></footer>
+<script type="application/json" id="map-data">
+[
+  {"id":"rc","parent":"","title":"RadishCatalyst","status":"进行中","stage":"异星催化 · Step 2","note":"以异星化工生产经营为核心。玩家建设产线，利用工业制品开拓矿道，再把探索收获带回基地。","check":"正式工程在 game/。默认 v5 可完成扩建和两段可选玩法，独立 v6 开局目前到核心恢复供电。","source":"../planning/current.md#progress","code":"../../game/README.md","upstream":[]},
+  {"id":"runtime","parent":"rc","title":"工程与运行时","status":"已接入","stage":"正式工程 · game/","note":"Godot 4.7 单机工程，Boot 创建或恢复世界，SliceWorld 持有模型并驱动场景。","check":"运行时独立于旧 Demo。新游戏初始化和读档恢复分开执行。","source":"formal-game-runtime-v1.md#runtime","code":"../../game/project.godot","upstream":[]},
+  {"id":"layout","parent":"runtime","title":"工程结构定稿","status":"已确认","stage":"Step 1 · 目录与边界","note":"game/ 是唯一产品线。规则、模拟、场景、存档与测试各自分工。","check":"旧 Demo 暂留 client/，通过 Step 2 评审后再迁移。","source":"../planning/formal-project-reset-v1.md#三步迁移","code":"../../game/README.md#结构","upstream":[]},
+  {"id":"boot","parent":"runtime","title":"Boot 世界入口","status":"已接入","stage":"新游戏 · 继续 · 退出","note":"菜单接收存档根目录。新建时先建档，继续时按保存时间选择最近世界，加载失败显示原因。","check":"普通入口使用 user://saves。测试入口在 Boot 入树前指定隔离目录。","source":"formal-game-runtime-v1.md#runtime","code":"../../game/scripts/boot/boot.gd","upstream":["layout"]},
+  {"id":"setup","parent":"runtime","title":"新游戏布局","status":"已接入","stage":"SliceSetup","note":"默认新档放置产线、供电和带尾。隔离入口可显式选择停机核心。","check":"继续时跳过布局初始化，按存档的供给标识恢复。","source":"../../game/scripts/save/README.md#首程供给","code":"../../game/scripts/world/slice_setup.gd","upstream":["boot"]},
+  {"id":"world","parent":"runtime","title":"世界帧循环","status":"已接入","stage":"SliceWorld · 输入与视图","note":"移动、近身交互、建造预览和保存都在正式世界处理，模型统一决定操作能否生效。","check":"面板打开时停止行走和施工，生产继续。每帧最多向模拟传入 0.1 秒。","source":"formal-game-runtime-v1.md#runtime","code":"../../game/scripts/world/slice_world.gd","upstream":["boot","clock"]},
+  {"id":"v5","parent":"runtime","title":"预置产线 · v5","status":"已接入","stage":"默认新游戏","note":"起步已有采集器、主炉和组装机。先送出载体，再启矿、接带、备料和扩建。","check":"v5 支持分批取退投板。旧 v2 保留整领整投，打开旧档不会迁移。","source":"../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据","code":"../../game/scripts/core/first_run_model.gd","upstream":["setup"]},
+  {"id":"v6","parent":"runtime","title":"单核心档 · v6","status":"真人走通","stage":"独立新档 · 第一批","note":"场内只有一座停机核心。四个采集点、合成总数与维修状态归同一世界管理。","check":"新建和继续均限隔离目录。修复后仍为 v6，不能直接进入预置生产线。","source":"../features/factory-first-journey-core-start-v1.md#repair","code":"../../game/scripts/core/core_start_model.gd","upstream":["setup"]},
+  {"id":"model","parent":"rc","title":"工厂模拟","status":"已接入","stage":"生产内核 · 20 Hz","note":"设备、库存、加工、负载和在途货物共同组成世界状态。场景负责呈现与输入。","check":"自动对照覆盖主炉及两处晶矿的共同规则。首程专属流程另设探针。","source":"formal-game-runtime-v1.md#runtime","code":"../../game/scripts/core/integrated_model.gd","upstream":[]},
+  {"id":"clock","parent":"model","title":"模拟时钟","status":"已接入","stage":"权威模型 · 0.05 秒","note":"按固定步长推进生产与物流，渲染帧率和模拟刻度分开。","check":"保存统计刻度和时间余量，读档重建统计窗口。","source":"formal-game-runtime-v1.md#save-contract","code":"../../game/scripts/core/model.gd","upstream":["layout"]},
+  {"id":"recipes","parent":"model","title":"配方与构件","status":"已接入","stage":"工业生产 · 扩建","note":"主炉消耗铁矿加工金属板。板与多孔载体进入组装机，产出用于扩建的构件包。","check":"随身压制密封件单独计数，不计入工业完工批次。","source":"../features/factory-first-journey-core-start-v1.md#materials","code":"../../game/data/factory/expansion_rules.gd","upstream":["clock"]},
+  {"id":"power","parent":"model","title":"电网与燃料","status":"自动验证","stage":"基础容量 · 独立发电","note":"核心基础容量为 360 kW，未修复时为 0。扩建路线北线电芯发电机在并网前独立供电。","check":"检查断电与恢复、燃料耗尽、真实电网容量。仅修复核心不会生成北线设备。","source":"formal-game-runtime-v1.md#facts","code":"../../game/scripts/core/power_grid.gd","upstream":["clock"]},
+  {"id":"logistics","parent":"model","title":"端口与物流","status":"已接入","stage":"传送带 · 连接方向","note":"通过设备端口、相邻带格和朝向计算实际连接，连接状态和在途物品分开。","check":"箭头表示收发方向，接通并不保证有料或正在加工。","source":"../features/factory-first-journey-guidance-v1.md#full-review-followup","code":"../../game/scripts/core/logistics.gd","upstream":["clock"]},
+  {"id":"balance","parent":"model","title":"库存与物料守恒","status":"自动验证","stage":"库存 · 消耗 · 在途","note":"区分起步配发、实际采集、在制投入和已完成批次。检查背包、仓储、设备与带上物品。","check":"封存材料只结算一次。校验失败的状态不能进入游戏。","source":"../../game/scripts/save/README.md#首程供给","code":"../../game/scripts/core/first_run_model.gd","upstream":["recipes","logistics"]},
+  {"id":"research","parent":"model","title":"研究与解锁","status":"已接入","stage":"精密装配 · 样本工艺","note":"精密装配从初始物资支付。化工研究还依赖北仓供给、样本和实际背包材料。","check":"起步 4 块封存板不能作为玩家自产的扩建板。完整科技树尚未开放。","source":"../features/factory-first-journey-core-start-v1.md#materials","code":"../../game/scripts/core/integrated_model.gd","upstream":["balance"]},
+  {"id":"opening","parent":"rc","title":"单核心开局","status":"进行中","stage":"隔离 v6 · 三批实施","note":"让玩家从空背包开始修复基地，再亲手装配机器。第一批已到核心通电。","check":"下一批做到采集器出口有真实铁矿。主炉、组装机和供给交接归第三批。","source":"../features/factory-first-journey-core-start-v1.md#batches","code":"../../game/scripts/world/core_start_journey.gd","upstream":["v6"]},
+  {"id":"gather","parent":"opening","title":"近身采集","status":"真人走通","stage":"第一批 · GATHER","note":"靠近残骸或树脂点按 F，全量入包后该点消失。四处合计 8 份铁质残片和 4 份树脂。","check":"真人采集了出生点附近两处。自动探针另查采集组合、距离、满包和重复领取。","source":"../features/factory-first-journey-core-start-v1.md#materials","code":"../../game/data/factory/core_start_rules.gd","upstream":["v6"]},
+  {"id":"craft","parent":"opening","title":"随身合成","status":"真人走通","stage":"第一批 · CRAFT","note":"按 I 用 2 份铁质残片和 1 份树脂压制一个密封件。无需供电，支持分次或按最大量合成。","check":"真人只制作一个密封件。分次合成、缺料与错误数量另有自动验证。","source":"../devlogs/2026-W51.md#core-repair","code":"../../game/scripts/world/core_start_inventory.gd","upstream":["gather"]},
+  {"id":"repair","parent":"opening","title":"核心修复与供电","status":"真人走通","stage":"第一批 · ONLINE","note":"安装一个密封件，核心从 0 恢复到 360 kW。精密装配从封存物资结算，核心留下两份多孔载体。","check":"真人用时 31.1 秒恢复供电，59.0 秒手动保存。背包还剩 4 份残片、2 份树脂。","source":"../devlogs/2026-W51.md#core-repair-manual","code":"../../game/scripts/core/core_start_model.gd","upstream":["craft","power"]},
+  {"id":"collector","parent":"opening","title":"装配采集器","status":"下一步","stage":"第二批 · 待开发","note":"修好核心后，用一副封存机架和一个密封件装配采集器。装配和落位分开，成功落位才扣构件。","check":"先覆盖补做密封件和已有余量两条路径。保存后继续时，机架、构件和实体只能占一处。","source":"../features/factory-first-journey-core-start-v1.md#first-ore","code":"../planning/current.md#next-actions","upstream":["repair","balance"]},
+  {"id":"distribution","parent":"opening","title":"配电与矿床放置","status":"下一步","stage":"第二批 · 待开发","note":"从核心预览配电线路，在西北铁矿检查机位、方向和供电，再确认安装。","check":"取消、人物挡位和错误机位要保留构件。装好未放、已放未启都要能续档。","source":"../features/factory-first-journey-core-start-v1.md#first-ore","code":"../planning/current.md#next-actions","upstream":["collector","power"]},
+  {"id":"first-ore","parent":"opening","title":"第一份铁矿","status":"下一步","stage":"第二批 · 验收终点","note":"在玩家装好的采集器旁启动机器，以出口实际出现铁矿为准。","check":"停机或断电时不得出矿。确认玩家能识别出口积料，读回时首矿不能再次发放。","source":"../features/factory-first-journey-core-start-v1.md#first-ore","code":"../planning/current.md#next-actions","upstream":["distribution"]},
+  {"id":"starter-line","parent":"opening","title":"主炉与组装机","status":"规划中","stage":"第三批 · 自建产线","note":"再用两副机架装配主炉和组装机，逐段接入矿带分流、回程、组装机与北线预留设施。","check":"核对配电、实际供给、带向与回程选择，玩家仍需自己投板。","source":"../features/factory-first-journey-core-start-v1.md#route","code":"../planning/current.md#next-actions","upstream":["first-ore","logistics"]},
+  {"id":"handoff","parent":"opening","title":"接回分批备料","status":"规划中","stage":"第三批 · v6 至 v5","note":"计划在第一次成功送出载体时校验整线，在同一世界接回 v5。","check":"保持人物、时钟、在制、在途与库存。当前尚未实现交接，默认新游戏不变。","source":"../features/factory-first-journey-core-start-v1.md#save","code":"../planning/formal-project-reset-v1.md#首程试玩与续档","upstream":["starter-line","codec"]},
+  {"id":"journey","parent":"rc","title":"产线与探索","status":"待复核","stage":"默认首程 · 两段可选玩法","note":"主线目标是扩建、交付与并网。之后可以研究催化剂，再用工业制品开拓外矿道。","check":"12 月 16 日完整真人路线从 v2 起步。分批投板加入后的 v5 整段体验仍需复核。","source":"../devlogs/2026-W51.md#full-review","code":"../../game/scripts/world/slice_journey.gd","upstream":["v5"]},
+  {"id":"feed","parent":"journey","title":"送载体与启矿","status":"已接入","stage":"1 / 5 · 启动生产","note":"从核心向组装机送出两份载体，再去西北矿点启动铁矿采集器。","check":"核心西口启用和采集器启动分别保存。v6 修复状态不能代替送载体。","source":"../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据","code":"../../game/scripts/core/first_run_model.gd","upstream":["v5","power"]},
+  {"id":"return","parent":"journey","title":"接通主炉回程","status":"自动验证","stage":"2 / 5 · 接带","note":"主炉出料带尾有三个可选核心入口，每个入口有五种拐点。确认铺设后按实际路径扣带。","check":"自动覆盖 15 条路线、非法方向、取消和存读。真人已接通一条路线。","source":"../devlogs/2026-W50.md#first-return-pace","code":"../../game/scripts/world/slice_return_preview.gd","upstream":["feed","logistics"]},
+  {"id":"packs","parent":"journey","title":"分批备料与回库","status":"待复核","stage":"2 / 5 · v5 投板","note":"按量取退金属板，将 4 块板投入组装机。每两块板和一份载体制成一包，两个构件包入核心才能装炉。","check":"已自动验证部分领取、投一块、在制、在途的跨进程继续。真人分批投料与回库留待整段观察。","source":"../devlogs/2026-W51.md#inventory-runtime","code":"../../game/tests/first_inventory_probe.gd","upstream":["return","plate-drag"]},
+  {"id":"second","parent":"journey","title":"装炉与选址","status":"已接入","stage":"3–4 / 5 · 北线工程","note":"消耗两包构件装配第二台炉。启动独立发电机，在矿带和北仓之间选址。","check":"先装配后落地。检查人物碰撞、供电和进出带空间，失败或取消不消耗构件。","source":"../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据","code":"../../game/scripts/world/slice_placement.gd","upstream":["packs","preview"]},
+  {"id":"grid","parent":"journey","title":"交板与并网","status":"真人走通","stage":"5 / 5 · DONE","note":"第二台炉落地、北仓收到自产板并接通主网，五步主线完成。","check":"v2 真人路线已走通。完成时尝试保存，继续时不重弹完成面板。v5 新面板整段另验。","source":"../devlogs/2026-W51.md#full-review","code":"../../game/scripts/core/first_run_model.gd","upstream":["second","power"]},
+  {"id":"catalyst","parent":"journey","title":"样本工艺与投产","status":"真人走通","stage":"可选 · v3","note":"成功从北仓领取两块研究用板后转入 v3。玩家选择晶矿，建立工艺线，以首份催化剂实际入仓为准。","check":"西南线有真人记录，两处晶矿均有自动对照。后续领空仓库不会撤销投产。","source":"../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺","code":"../../game/scripts/core/first_catalyst_line.gd","upstream":["grid","research"]},
+  {"id":"solvent","parent":"journey","title":"制剂与开路","status":"真人走通","stage":"可选 · v4","note":"确认改装后沿用原催化剂线。用第二台反应器制作解壳剂，累计四份后打开西口。","check":"允许分次补料与续投。消耗一次之后，矿道保持开放。","source":"../devlogs/2026-W51.md#passage-review","code":"../../game/scripts/core/first_passage.gd","upstream":["catalyst"]},
+  {"id":"reward","parent":"journey","title":"富晶加工回报","status":"真人走通","stage":"可选 · COMPLETE","note":"到外矿道采一次富晶，回制剂机加工，再领取三份催化剂到随身背包。","check":"收到回报才完成。待取状态不算领取，回报也不计入原线累计入仓量。","source":"../devlogs/2026-W51.md#full-review","code":"../../game/scripts/world/slice_passage_journey.gd","upstream":["solvent"]},
+  {"id":"view","parent":"rc","title":"交互与美术","status":"进行中","stage":"3D 灰盒 · Godot Control","note":"让玩家从世界状态看懂设备、物流和下一步操作。面板和任务栏共用模型数据。","check":"灰盒验证先解决可读性和操作问题。正式美术沿独立验收路径推进。","source":"../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线","code":"../../game/scripts/world/slice_world.gd","upstream":["world"]},
+  {"id":"hud","parent":"view","title":"目标与近身交互","status":"已接入","stage":"HUD · F / I / B","note":"任务由库存、连接与交付事实推导。F 交互，I 打开背包，B 在适用阶段预览施工。","check":"v6 按缺料、能否合成、是否有密封件与维修状态推导目标，读档不重播任务。","source":"formal-game-runtime-v1.md#facts","code":"../../game/scripts/world/slice_journey.gd","upstream":["world"]},
+  {"id":"inventory","parent":"view","title":"背包与设备面板","status":"已接入","stage":"v5 · 核心仓库与组装机","note":"接通主炉回程后进入备料阶段。靠近设备按 F，两台均可操作时按 Tab 切换。","check":"第一次真人试玩已拿到 4 块板，退出时没有投板或保存进度。v3、v4 仍可按 I 查包。","source":"../features/factory-first-journey-guidance-v1.md#inventory-transfer","code":"../../game/scripts/world/slice_inventory.gd","upstream":["hud","v5"]},
+  {"id":"plate-drag","parent":"view","title":"拖放与失焦","status":"自动验证","stage":"按量转移 · 鼠标与键盘","note":"核心与背包可双向拖板。组装机接收待加工格或本栏空白处的投料，失焦只取消拖动。","check":"模拟失焦后保留选量与面板。切回桌面应用后的实际手感仍待整段复核。","source":"../devlogs/2026-W51.md#inventory-manual","code":"../../game/tests/slice_inventory_probe.gd","upstream":["inventory","balance"]},
+  {"id":"preview","parent":"view","title":"施工预览","status":"已接入","stage":"带尾 · 机位 · 供电","note":"根据当前步骤预览回程、北线或化工设施，确认时模型重新校验条件。","check":"失焦清除施工预览，未确认的候选位置不入存档。v6 起步线路还未接入。","source":"../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据","code":"../../game/scripts/world/slice_placement.gd","upstream":["hud"]},
+  {"id":"ports","parent":"view","title":"设备进出口","status":"待复核","stage":"灰盒 · 物流方向","note":"琥珀箭头向内收料，青绿箭头向外送料，接通口使用大箭头与侧边护栏。制剂机手动投取。","check":"已自动检查。短试玩到接通主炉回程，北线新炉接带前后的识别仍需观察。","source":"../devlogs/2026-W51.md#port-review","code":"../../game/scripts/world/slice_graybox.gd","upstream":["logistics"]},
+  {"id":"camera","parent":"view","title":"镜头与遮挡","status":"自动验证","stage":"C2 跟随 · 16–28 格","note":"保留核心和组装机轮廓，角色被遮挡时显示轮廓。按住 Alt 或 ⌥ 临时查看附近物流。","check":"自动检查不同缩放、交板位置、在途和交付。画面清楚程度由真人反馈补充。","source":"../features/factory-first-journey-guidance-v1.md#full-review-followup","code":"../../game/scripts/world/slice_sightlines.gd","upstream":["ports","world"]},
+  {"id":"art","parent":"view","title":"正式美术小样","status":"待复核","stage":"Gate 1 · 精密工程套件","note":"方向 A 和核心 L1 已确认。核心 L2-b 与精炼炉 L1 保留候选，当前场景仍是灰盒。","check":"先核对共享图集的磨损、板缝和环境遮蔽，再评审采集器、工程师与两屏效果。","source":"../design/formal-art-proof-plan-v1.md","code":"../design/formal-art-bible-v1.md","upstream":["camera"]},
+  {"id":"storage","parent":"rc","title":"世界与存档","status":"已接入","stage":"factory_formal · schema v1","note":"存档按世界隔离。供给决定布局与读回规则，编号不代表进度高低。","check":"新建世界写首档，按 F5 保存已确认结果。面板选择和施工预览都不入档。","source":"formal-game-runtime-v1.md#save-contract","code":"../../game/scripts/save/README.md","upstream":["boot"]},
+  {"id":"codec","parent":"storage","title":"编解码与校验","status":"自动验证","stage":"FormalCodec · schema v1","note":"校验身份、地图、供给、物品、设备和生产记录，再重建索引、电网与统计窗口。","check":"缺失起步字段、非法物料或供给与记录不符时拒绝读入。","source":"../../game/scripts/save/README.md#首程供给","code":"../../game/scripts/save/formal_codec.gd","upstream":["balance"]},
+  {"id":"store","parent":"storage","title":"写盘与备份恢复","status":"自动验证","stage":"Store · 世界目录","note":"临时档核对哈希和解码结果，备份旧主档，再发布主档和摘要。主档不可读时尝试备份。","check":"恢复后首次保存保护可读备份。主档和备份均损坏时明确失败。","source":"formal-game-runtime-v1.md#save-contract","code":"../../game/scripts/save/store.gd","upstream":["codec","boot"]},
+  {"id":"old-saves","parent":"storage","title":"预置线与旧接带档","status":"已接入","stage":"原整合档 · 首程 v1 / v2","note":"原预置线以板材抵达核心为据。首程 v1 已接回程，v2 自选路线、一次领齐四块板。","check":"旧供给沿原规则读回，避免补造未保存的确认动作。旧 Demo 的存档另行隔离。","source":"../../game/scripts/save/README.md#首程供给","code":"../../game/scripts/core/first_run_model.gd","upstream":["codec"]},
+  {"id":"switch","parent":"storage","title":"供给切换","status":"自动验证","stage":"v2 或 v5 → v3 → v4","note":"北仓领板成功进入 v3，确认核心改装后进入 v4。只有正常保存成功才写到磁盘。","check":"读档、预览、取消与失败不会改变供给。v6 尚无交接入口。","source":"formal-game-runtime-v1.md#save-contract","code":"../../game/scripts/core/first_catalyst_line.gd","upstream":["catalyst","solvent"]},
+  {"id":"resume","parent":"storage","title":"单核心续档","status":"自动验证","stage":"v6 · 三个检查点","note":"从已采点、合成总数、背包和维修状态重建。已采物资不会再生，精密装配不会重复扣费。","check":"只采一处、做出密封件、修好后三个世界已跨进程读回。真人序号 2 保留原档。","source":"../devlogs/2026-W51.md#core-repair","code":"../../game/tests/core_start_probe.gd","upstream":["store","repair"]},
+  {"id":"checks","parent":"rc","title":"验证与交付","status":"进行中","stage":"Step 2 · 证据与退出条件","note":"模型、自动路线、窗口画面和真人试玩分别记录。阶段评审需要对照每一项的实际适用范围。","check":"当前继续推进灰盒首程。完整时长、设备投料和新路线交接仍有待复核项。","source":"../planning/current.md#progress","code":"../../game/tests/README.md","upstream":[]},
+  {"id":"parity","parent":"checks","title":"模拟内核对照","status":"自动验证","stage":"主炉 · 两处晶矿","note":"使用相同规则对照旧 Demo 与正式工程的生产、电力、库存和恢复。","check":"仅对照共享规则，两工程各自读写存档。正式扩建和外矿道另验。","source":"../devlogs/2026-W50.md#daily-review-1212","code":"../../game/tests/kernel_probe.gd","upstream":["model"]},
+  {"id":"probes","parent":"checks","title":"自动探针与截图","status":"已接入","stage":"模型 · Boot · 窗口","note":"检查世界启动、保存、操作和布局。定点、快进、合成键鼠与真人体验分开记录。","check":"检查退出码、断言、引擎错误与原图。每轮启动 Godot 前核对授权。","source":"../../game/tests/README.md#core-start","code":"../../game/tests/core_start_scene_probe.gd","upstream":["world","store"]},
+  {"id":"manual","parent":"checks","title":"真人试玩与隔离","status":"已接入","stage":"review · core-review","note":"普通新游戏与单核心新档使用不同批次。退出时保留原档，复核继续使用独立副本。","check":"记录阶段和前台时间。切出时暂停计时，世界仍可生产，不能将后台生产算作前台耗时。","source":"../planning/daily-start.md#review-copy","code":"../../game/tests/slice_review_clock.gd","upstream":["probes"]},
+  {"id":"pace","parent":"checks","title":"首程体验与时长","status":"待复核","stage":"10–15 分钟 · 目标","note":"12 月 16 日旧供给从新档到领取富晶回报累计前台约 5 分 52 秒。玩家已分段体验过且中途有后台生产。","check":"完整新开局尚未走通。应单独记录到首矿、回板、并网与继续的体验，不能直接相加。","source":"../devlogs/2026-W51.md#full-review","code":"../planning/current.md#next-actions","upstream":["manual","reward"]},
+  {"id":"step2","parent":"checks","title":"灰盒首程评审","status":"进行中","stage":"Step 2 · 第一里程碑","note":"正式项目独立运行，核心规则与存读可对照。当前优先让玩家自己装配第一台设备。","check":"待核对全程可玩、保存继续和目标体验。单核心修好不代表整段完成。","source":"../planning/current.md#第一里程碑","code":"../planning/formal-project-reset-v1.md#首程试玩与续档","upstream":["parity","pace","resume"]},
+  {"id":"governance","parent":"checks","title":"仓库检查","status":"已接入","stage":"文档 · 资产 · 代码治理","note":"检查文档预算、相对链接、文本和仓库合同。旧客户端静态检查只覆盖旧 Demo。","check":"运行时行为需要独立的正式探针与试玩。开发分支本地提交和发布分开。","source":"../process/agent-collaboration.md","code":"../../scripts/check-repo.py","upstream":["layout"]},
+  {"id":"future","parent":"rc","title":"归档与长期规划","status":"规划中","stage":"阶段边界 · 后续方向","note":"当前优先打磨单机生产与探索。保留对照工程和长期设计，暂不扩展多人或完整科技树。","check":"完成 Step 2 评审后再动旧线归档。远期方向不计作当前已交付功能。","source":"../planning/current.md#本阶段边界","code":"../product/production-centered-direction.md","upstream":[]},
+  {"id":"archive","parent":"future","title":"旧 Demo 归档","status":"规划中","stage":"Step 3 · 尚未启动","note":"旧 client/ 仍用于规则对照。计划将旧工程、二维检查和资产按职责归入 legacy/。","check":"Step 2 通过后才开始移动，并同步更新检查入口和引用。","source":"../planning/formal-project-reset-v1.md#三步迁移","code":"../../legacy/README.md","upstream":["step2","governance"]},
+  {"id":"industry","parent":"future","title":"工业化与探索","status":"规划中","stage":"长期产品方向","note":"把探索发现转化为可复现的生产能力，再用工业制品拓展探索边界。","check":"现有样本、催化剂和外矿道是一条体验路径。完整研究树与更长成长线另行规划。","source":"../product/production-centered-direction.md","code":"../design/discovery-and-industrial-reproduction.md","upstream":["reward"]},
+  {"id":"coop","parent":"future","title":"联机与协作","status":"规划中","stage":"长期架构设计","note":"当前正式游戏是单机灰盒，协作与服务端仍属前置设计。","check":"未实施多人世界、联网存读或服务端部署。","source":"multiplayer-and-save-architecture.md","code":"../../server/README.md","upstream":["storage"]},
+  {"id":"platform","parent":"future","title":"目标平台验收","status":"规划中","stage":"发布准备","note":"日常开发与验证使用 macOS。Windows 仍为首发目标，Linux 范围留待发行决策。","check":"Mac 上的自动与真人证据不能替代目标机导出及原生验收。","source":"../planning/current.md#本阶段边界","code":"../planning/formal-project-reset-v1.md","upstream":["step2"]},
+  {"id":"wiki","parent":"future","title":"玩家知识库","status":"规划中","stage":"wiki/ · 玩家文档","note":"玩家可读的物品、设备和操作说明归 wiki/。项目开发合同留在 docs/。","check":"已有旧二维切片帮助，正式工程的完整玩家知识库仍待建设。","source":"../../wiki/README.md","code":"../../wiki/guides/spatial-factory-basics.md","upstream":["industry"]},
+  {"id":"tools","parent":"future","title":"玩家辅助工具","status":"规划中","stage":"official-tools/","note":"候选方向包括配方查询、工艺链规划和地区资源记录。开发脚本归 tools/ 和 scripts/。","check":"目前保留目录与规划，尚未接入正式游戏。","source":"../../official-tools/README.md","code":"../../tools/README.md","upstream":["wiki"]}
+]
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const nodes = JSON.parse($('map-data').textContent);
+const byId = new Map(nodes.map(node => [node.id, node]));
+const children = new Map(nodes.map(node => [node.id, []]));
+const downstream = new Map(nodes.map(node => [node.id, []]));
+for (const node of nodes) {
+  if (node.parent) children.get(node.parent).push(node.id);
+  for (const id of node.upstream) downstream.get(id).push(node.id);
+}
+const colors = {'已确认':'#405885','已接入':'#246592','自动验证':'#5f51a4','真人走通':'#06705a',
+  '进行中':'#087082','待复核':'#a65a12','下一步':'#a54529','规划中':'#62727e'};
+const viewport = $('viewport'), graph = $('graph'), detail = $('detail');
+const search = $('search'), statusSelect = $('status');
+const root = nodes[0].id, groups = children.get(root);
+const mobile = matchMedia('(max-width:680px)');
+const defaultNode = 'repair';
+const fromHash = () => byId.has(location.hash.slice(1)) ? location.hash.slice(1) : defaultNode;
+const groupOf = id => groups.includes(id) ? id : byId.get(id).parent;
+let active = fromHash(), opened = new Set([groupOf(active)]), zoom = 1, autoFit = true;
+let hits, filtered, fullWidth, fullHeight;
+const cards = new Map();
+
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+function button(name, title, fn) {
+  const b = el('button', name, title);
+  b.onclick = fn;
+  return b;
+}
+function badge(status) {
+  const mark = el('span', 'state', status);
+  mark.style.setProperty('--tone', colors[status]);
+  return mark;
+}
+function link(href, label) {
+  const a = el('a');
+  a.href = href;
+  a.append(el('span','',label),el('span','','↗'));
+  return a;
+}
+function relations(label, ids) {
+  if (!ids.length) return;
+  const area = el('div','block'), list = el('div','relations');
+  for (const id of ids) list.append(button('relation', byId.get(id).title, () => jump(id)));
+  area.append(el('h3','',label),list);
+  detail.append(area);
+}
+function describe(node) {
+  detail.replaceChildren();
+  detail.scrollTop = 0;
+  if (!node) {
+    detail.append(el('h2','','没有匹配项'),el('p','','请更换关键词或放宽状态筛选。'));
+    return;
+  }
+  const heading = el('div','heading');
+  heading.append(el('span','',node.parent ? byId.get(node.parent).title+'  /  节点详情' : '项目总览'),badge(node.status));
+  const proof = el('div','proof');
+  const upcoming = ['下一步','规划中'].includes(node.status);
+  proof.append(el('h3','',upcoming ? '实施与验收范围' : '验证与边界'),el('p','',node.check));
+  detail.append(heading, el('h2','',node.title),el('div','eyebrow',node.stage),el('p','',node.note),proof);
+  relations('上游',node.upstream);
+  relations('下游',downstream.get(node.id));
+  if (children.get(node.id).length) relations('包含模块',children.get(node.id));
+  const refs = el('div','block refs');
+  const evidence = node.source.includes('/devlogs/');
+  refs.append(el('h3','','关联文件'),link(node.source,evidence ? '查看验收记录' : '查看专题与依据'));
+  if (node.code) refs.append(link(node.code,node.code.split('#')[0].split('/').pop()));
+  detail.append(refs);
+  if (matchMedia('(max-width:930px)').matches)
+    detail.append(button('relation block','↑ 返回架构图',()=>viewport.focus()));
+}
+function select(id, focus) {
+  active = id;
+  for (const [key, card] of cards) {
+    card.classList.toggle('active',key===id);
+    card.firstChild.setAttribute('aria-pressed',String(key===id));
+  }
+  if (id) updateEdges();
+  for (const btn of document.querySelectorAll('.tools button')) btn.hidden=!id;
+  describe(byId.get(id));
+  if (id && location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+  const card = cards.get(id);
+  if (!card) return;
+  if (focus) card.firstChild.focus({preventScroll:true});
+  const area = viewport.getBoundingClientRect(), r = card.getBoundingClientRect();
+  if (r.top < area.top+6 || r.bottom > area.bottom-8) viewport.scrollTop += (r.top+r.bottom-area.top-area.bottom)/2;
+  if (r.left < area.left+6 || r.right > area.right-8) viewport.scrollLeft += (r.left+r.right-area.left-area.right)/2;
+}
+function addCard(id, type, x, y, w, h) {
+  const node = byId.get(id);
+  const card = el('div','node '+type);
+  card.dataset.id = id;
+  Object.assign(card.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  const pick = button('item',undefined,()=>{
+    if (!filtered && type==='group' && !opened.has(id)) jump(id);
+    else select(id,true);
+  });
+  const title = el('strong','',node.title);
+  if (type==='group') {
+    const words=el('span','');
+    words.append(title,badge(node.status));
+    pick.append(el('span','index',String(groups.indexOf(id)+1).padStart(2,'0')),words);
+  } else {
+    pick.append(title);
+    if (type==='root') pick.append(el('small','','异星催化  /  game/'));
+    pick.append(badge(node.status));
+  }
+  card.append(pick);
+  if (type==='group') {
+    card.classList.toggle('branch',id===groupOf(active));
+    if (!filtered) {
+      const shown = opened.has(id);
+      const fold = button('children','',()=>{
+        if (shown) opened.delete(id);
+        else opened.add(id);
+        if (shown && groupOf(active)===id) active=id;
+        draw();
+        const toggle=cards.get(id).lastChild;
+        toggle.focus({preventScroll:true});
+        const box=viewport.getBoundingClientRect(), r=toggle.getBoundingClientRect();
+        if (r.top<box.top || r.bottom>box.bottom) viewport.scrollTop += r.top-box.top-24;
+      });
+      fold.setAttribute('aria-label',(shown?'收起':'展开')+node.title);
+      fold.setAttribute('aria-expanded',String(shown));
+      fold.append(el('b','',shown?'−':'+'),el('small','',children.get(id).length));
+      card.append(fold);
+    }
+  }
+  cards.set(id,card);
+  graph.append(card);
+}
+function connect(svg,from,to,focus) {
+  const a=cards.get(from), b=cards.get(to);
+  const x=a.offsetLeft+a.offsetWidth, y=a.offsetTop+a.offsetHeight/2;
+  const end=b.offsetLeft, bottom=b.offsetTop+b.offsetHeight/2;
+  const mid=(x+end)/2;
+  const edge=document.createElementNS(svg.namespaceURI,'path');
+  edge.setAttribute('d','M'+x+','+y+' C'+mid+','+y+' '+mid+','+bottom+' '+end+','+bottom);
+  if (focus) edge.setAttribute('class','focus');
+  svg.append(edge);
+}
+function layout(rows) {
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('class','connections');
+  graph.append(svg);
+  if (mobile.matches) {
+    fullWidth=viewport.clientWidth;
+    addCard(root,'root',12,12,fullWidth-24,43);
+    let y=64;
+    for (const {id,kids} of rows) {
+      addCard(id,'group',12,y,fullWidth-24,44);
+      y+=51;
+      for (const kid of kids) {
+        addCard(kid,'leaf',32,y,fullWidth-44,42);
+        y+=49;
+      }
+    }
+    fullHeight=y+10;
+  } else {
+    const slot=67, leafSlot=59, many=rows.filter(row=>row.kids.length).length>1;
+    const height=row=>many?Math.max(slot,row.kids.length*leafSlot+12):slot;
+    const groupH=rows.reduce((sum,row)=>sum+height(row),0);
+    const span=Math.max(groupH,...rows.map(row=>row.kids.length*leafSlot),100);
+    fullHeight=span+56;
+    const gap=Math.max(58,Math.min(140,(viewport.clientWidth-715)/2));
+    const col=210+gap, last=col+218+gap;
+    fullWidth=rows.some(r=>r.kids.length)?last+295:col+250;
+    addCard(root,'root',24,fullHeight/2-46,186,92);
+    let y=(fullHeight-groupH)/2;
+    for (const row of rows) {
+      const mid=y+height(row)/2;
+      addCard(row.id,'group',col,mid-28,218,56);
+      const start=(many ? mid : fullHeight/2)-row.kids.length*leafSlot/2;
+      row.kids.forEach((id,j)=>addCard(id,'leaf',last,start+j*leafSlot+5,267,49));
+      y+=height(row);
+    }
+    svg.setAttribute('width',fullWidth);
+    svg.setAttribute('height',fullHeight);
+  }
+  graph.style.width=fullWidth+'px';
+  graph.style.height=fullHeight+'px';
+  scale();
+}
+function updateEdges(){
+  if (mobile.matches) return;
+  const svg=graph.querySelector('svg');
+  svg.replaceChildren();
+  for (const [id,card] of cards) {
+    if (id===root) continue;
+    const parent=byId.get(id).parent;
+    if (parent===root) card.classList.toggle('branch',id===groupOf(active));
+    connect(svg,parent,id,id===active || id===groupOf(active));
+  }
+}
+function scale(value) {
+  const w=viewport.clientWidth,h=viewport.clientHeight;
+  if (mobile.matches) zoom=1;
+  else if (value!==undefined) {zoom=Math.max(.6,Math.min(1.6,value));autoFit=false;}
+  else if (autoFit) zoom=Math.max(.75,Math.min(1.12,w/fullWidth,fullHeight<660?(h-12)/fullHeight:1));
+  const pw=Math.ceil(fullWidth*zoom),ph=Math.ceil(fullHeight*zoom);
+  $('paper').style.width=pw+'px';
+  $('paper').style.height=ph+'px';
+  Object.assign(graph.style,{transform:'scale('+zoom+')',left:Math.max(0,(w-pw)/2)+'px',top:Math.max(0,(h-ph)/2)+'px'});
+  $('scale').textContent=Math.round(zoom*100)+'%';
+  $('minus').disabled=zoom<=.6;
+  $('plus').disabled=zoom>=1.6;
+}
+function draw(focus=false) {
+  const query=search.value.trim().toLowerCase();
+  filtered=Boolean(query || statusSelect.value);
+  hits=nodes.filter(n=>(!statusSelect.value||statusSelect.value===n.status) &&
+    [n.title,n.status,n.stage,n.note,n.check,n.source,n.code].join(' ').toLowerCase().includes(query));
+  const matches=new Set(hits.map(n=>n.id));
+  if (filtered && !matches.has(active)) active=hits[0]?.id || defaultNode;
+  if (!filtered && !active) active=defaultNode;
+  if (!filtered && active!==root && !groups.includes(active) && !opened.has(groupOf(active))) opened=new Set([groupOf(active)]);
+  const rows=groups.map(id=>({id,kids:children.get(id).filter(kid=>filtered?matches.has(kid):opened.has(id))}))
+    .filter(row=>!filtered || row.kids.length || matches.has(row.id));
+  cards.clear();
+  graph.replaceChildren();
+  $('expand').disabled=filtered;
+  $('expand').textContent=opened.size===groups.length?'收起全部':'展开全部';
+  for (const key of $('legend').children) key.setAttribute('aria-pressed',String(key.dataset.value===statusSelect.value));
+  if (!hits.length) {
+    const empty = el('div','empty'), msg = el('div');
+    msg.append(el('p','','没有找到相关模块'),button('control','清除筛选',reset));
+    empty.append(msg);
+    graph.append(empty);
+    fullWidth=viewport.clientWidth;fullHeight=viewport.clientHeight;scale();
+    select(null,false);
+  } else {
+    layout(rows);
+    select(active,focus);
+  }
+  $('count').textContent=filtered?'匹配 '+hits.length+' / '+nodes.length+' 个节点':groups.length+' 个分支 · '+nodes.length+' 个节点';
+}
+function jump(id) {
+  search.value=statusSelect.value='';
+  active=id;
+  opened=new Set(groupOf(id)?[groupOf(id)]:[]);
+  viewport.scrollTo(0,0);
+  draw(true);
+}
+function reset(){autoFit=true;jump(defaultNode);}
+for (const [state,color] of Object.entries(colors)) {
+  const total=nodes.filter(n=>n.status===state).length;
+  statusSelect.add(new Option(state+' · '+total,state));
+  const key=button('key','',()=>{
+    statusSelect.value=statusSelect.value===state?'':state;
+    draw();
+  });
+  key.dataset.value=state;
+  key.append(badge(state),el('span','',total));
+  $('legend').append(key);
+}
+for (const btn of document.querySelectorAll('.segment')) btn.onclick=()=>jump(btn.dataset.id);
+$('next').onclick=()=>jump('collector');
+$('reset').onclick=reset;
+$('expand').onclick=()=>{
+  const close=opened.size===groups.length;
+  opened=new Set(close?[]:groups);
+  if (close) active=groupOf(active)||root;
+  draw();
+};
+$('minus').onclick=()=>scale(zoom-.1);
+$('plus').onclick=()=>scale(zoom+.1);
+$('scale').onclick=()=>scale(1);
+$('fit').onclick=()=>{autoFit=true;draw();};
+search.oninput=statusSelect.onchange=()=>draw();
+document.addEventListener('keydown',e=>{
+  if (e.key==='/' && !e.metaKey && !e.ctrlKey && e.target!==search){e.preventDefault();search.focus();search.select();}
+  if (e.key==='Escape' && filtered){e.preventDefault();reset();}
+  if (e.key==='Enter' && e.target===search && hits.length) select(hits[0].id,true);
+});
+let drag=null;
+viewport.onpointerdown=e=>{
+  if (e.pointerType!=='mouse'||e.button!==0||e.target.closest('button')) return;
+  viewport.setPointerCapture(e.pointerId);
+  drag=[e.clientX+viewport.scrollLeft,e.clientY+viewport.scrollTop];
+  viewport.classList.add('dragging');
+};
+viewport.onpointermove=e=>{if (drag) viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);};
+viewport.onlostpointercapture=()=>{drag=null;viewport.classList.remove('dragging');};
+window.addEventListener('hashchange',()=>jump(fromHash()));
+window.addEventListener('resize',()=>draw());
+draw();
+</script>
+</body>
+</html>

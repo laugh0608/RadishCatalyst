@@ -17,7 +17,7 @@ godot --path game
 
 ## 结构
 
-[运行时架构图](../docs/architecture/formal-game-runtime-v1.md#runtime) · [存档供给表](scripts/save/README.md#首程供给) · [阶段进度图](../docs/planning/current.md#progress)
+[项目架构与进度图](../docs/architecture/architecture-map.html) · [运行时架构图](../docs/architecture/formal-game-runtime-v1.md#runtime) · [存档供给表](scripts/save/README.md#首程供给) · [阶段进度图](../docs/planning/current.md#progress)
 
 - `scenes/boot/`、`scripts/boot/` 负责正式 Boot 菜单、创建与继续。
 - `scenes/world/`：灰盒首程世界。
@@ -38,9 +38,15 @@ godot --path game
 
 ## 当前状态
 
+### 单核心隔离档 v6
+
+通过[单核心试玩入口](tests/README.md#core-start)新建。近身按 F 采集，按 I 随身合成，回到核心按 F 打开维修页。把密封件拖到维修位，或按 Enter 安装一个。恢复 360 kW 后按 F5 保存。当前没有装配、启矿或接入下方生产线的操作。
+
+### 默认新游戏 v5
+
 Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已接入。WASD 移动、滚轮缩放、F 近身交互、F5 保存。新游戏先在核心按 F 送出载体，到西北铁矿启矿，再到核心北侧带尾按 B [接通回程](../docs/features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)。选择黄色入口前的方格，横向选入口、纵向选拐点。也可用左右、上下键调整。左键或 Enter 铺设，右键或 Esc 取消。
 
-**按 I 打开随身背包。** 接通回程后，靠近核心或组装机按 F 打开[设备面板](../docs/features/factory-first-journey-guidance-v1.md#inventory-transfer)。两台都够得着时可按 Tab 或点切换按钮。开面板时生产继续，Esc 收起，F5 仅保存已确认的操作。切换应用或鼠标移出窗口时，当前拖动取消，面板和已选数量保留。
+**按 I 打开随身背包。** 接通回程后，在备料阶段靠近核心或组装机按 F 打开[设备面板](../docs/features/factory-first-journey-guidance-v1.md#inventory-transfer)。两台都够得着时可按 Tab 或点切换按钮。开面板时生产继续，Esc 收起，F5 仅保存已确认的操作。切换应用或鼠标移出窗口时，当前拖动取消，面板和已选数量保留。
 
 - 在核心仓库和背包之间拖动金属板，松手即转移。直接拖取当前允许的最大量。也可以先点选，按左右键或加减按钮调整数量，再拖动同一格或点确认。拖动中按 Esc 可撤销这次拖动。
 - 把背包里的金属板拖到组装机「待加工板」或该栏空白处，松手投料。也可选板后点击「投入组装机」。键盘可用上下键选物、左右键调量、Enter 确认。共需 4 块板，支持分次领、退、投。组装机每批消耗 2 块板和 1 份自动送入的载体。

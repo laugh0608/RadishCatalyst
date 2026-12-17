@@ -1,6 +1,6 @@
 # Godot Runtime Verification Guide (For AI Agents)
 
-更新时间：2026-12-13
+更新时间：2026-12-17
 
 ## 用途与定位
 
@@ -14,8 +14,9 @@
 
 ## 正式工程 `game/`
 
-- [Game Probes](../../game/tests/README.md) 提供正式 Boot 的模型、场景、跨进程与普通窗口复核入口。自动首程存档使用 `tools/runtime-intake/check-runs/formal-first-run/` 下的独立批次，窗口原图进入 `assets/art-intake/`。先读退出码、断言和引擎错误，再审阅原图。
-- [隔离试玩](../../game/tests/README.md#隔离试玩)在 Boot 入树前设置 `save_root`，手动批次位于 `tools/runtime-intake/review-worlds/`。复核旧进度时在独立批次只放一个世界，复制主档、备份和摘要并核对哈希。直接启动 `godot --path game` 使用正式 `user://saves`，不用于隔离试玩。
+- [Game Probes](../../game/tests/README.md) 提供正式 Boot 的模型、场景、跨进程与普通窗口复核入口。自动首程存档使用 `tools/runtime-intake/check-runs/formal-first-run/` 下的独立批次。先读退出码、断言和引擎错误，再审阅原图。
+- [设备面板](../../game/tests/README.md#inventory)和[单核心开局](../../game/tests/README.md#core-start)的窗口原图分别在自动目录的 `inventory_scene/<批次>/shots/`、`core_start_scene/<批次>/shots/`。扩建、视线、化工与外矿道的窗口探针仍输出到 `assets/art-intake/`。
+- [隔离试玩](../../game/tests/README.md#隔离试玩)在 Boot 入树前设置 `save_root`，手动批次位于 `tools/runtime-intake/review-worlds/`。普通入口用 `review`，单核心入口用 `core-review <批次>`，两种入口均不注入操作。复核旧进度时在独立批次只放一个世界，复制主档、备份和摘要并核对哈希。直接启动 `godot --path game` 使用正式 `user://saves`，不用于隔离试玩。
 - [计时](../../game/tests/README.md#如何读首玩计时)在失焦时暂停前台采样，世界仍可生产。按[焦点约定](#焦点与用户桌面)操作，合成输入与真人体验分开记录。下文涉及 `client/`、旧菜单和旧存档服务的示例仅用于旧 Demo。
 
 ## 旧 Demo 定向检查

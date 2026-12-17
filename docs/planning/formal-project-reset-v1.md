@@ -64,7 +64,10 @@ RadishCatalyst/
 
 ### Step 2 当前覆盖
 
-[运行时架构](../architecture/formal-game-runtime-v1.md)已覆盖主动接带、设备面板与背包、建炉并网、可选样本工艺、第二台反应器制剂和外矿道回报。正式 schema v1 按供给区分布局与玩法。旧 Demo 与正式项目的共同规则已对照主炉单线和两处晶矿，首程专用的领板、改装与回报另由正式工程验证。[新档整段试玩](../devlogs/2026-W51.md#full-review)已走通西南线，体验目标与剩余验收见[阶段进度图](current.md#progress)。
+[运行时架构](../architecture/formal-game-runtime-v1.md)沿用正式 schema v1，按供给区分布局与玩法。旧 Demo 与正式项目已对照主炉单线和两处晶矿的共同规则。首程专用的领板、改装与回报另由正式工程验证。
+
+- [12 月 16 日整段试玩](../devlogs/2026-W51.md#full-review)从 v2 起步，经扩建并网、西南线投产走到外矿道回报。当前默认 v5 新增设备面板和分批投料，待复核项见[阶段进度图](current.md#progress)。
+- [隔离 v6](../features/factory-first-journey-core-start-v1.md#repair)从空背包和一座停机核心起步。第一批已到修复供电和保存。第二批以采集器产出首矿为终点。整线接回默认流程的设计见[供给交接](../features/factory-first-journey-core-start-v1.md#save)，尚未实施。
 
 ## 极简核心
 
@@ -92,7 +95,11 @@ RadishCatalyst/
 
 ### 首程试玩与续档
 
-使用隔离测试存档和正式 Boot，按[运行验证指南](../reference/godot-runtime-verification-guide.md)取得窗口与人工路径证据，保留原内核对照要求。玩法与完成依据见[正式项目灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，验证范围见 [W50 对照与续档](../devlogs/2026-W50.md#daily-review-1212)和 [W51 试玩记录](../devlogs/2026-W51.md#full-review)。[单核心开局第一批](../features/factory-first-journey-core-start-v1.md#repair)仅在独立 v6 档开放到核心恢复供电，以下默认路径仍使用 v5。
+使用隔离测试存档和正式 Boot，按[运行验证指南](../reference/godot-runtime-verification-guide.md)取得窗口与人工路径证据，保留原内核对照要求。玩法与完成依据见[正式项目灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，验证范围见 [W50 对照与续档](../devlogs/2026-W50.md#daily-review-1212)和 [W51 试玩记录](../devlogs/2026-W51.md#full-review)。按起步供给分别保留证据。
+
+**单核心隔离档 v6。** [自动复核](../devlogs/2026-W51.md#core-repair)覆盖只采一处、已合成、已维修三个存读节点。[真人试玩](../devlogs/2026-W51.md#core-repair-manual)到 F5 保存后退出，未重开原档。下一轮按[第二批路径](../features/factory-first-journey-core-start-v1.md#first-ore)验证装配、配电、矿床放置及首矿。
+
+**默认新档 v5 与早期供给。**
 
 1. 原预置线已复现完成后重进回退到最后一步。原 `factory_integrated_starter_v1` 没有保存末次确认动作，继续时只展示实际生产进度。新档以第二炉、北仓交付与并网事实判定完成，重进既不要求再次确认，也不重新弹出完成面板。
 2. 新档启矿后，在主炉出料带末端选择核心北侧进料口与拐点并铺带。观察待接通、真实交付、角色受遮和临时物流查看。新游戏 v5 在[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)之间按量取退金属板，分批送到组装机。两个构件包回库后装配精炼炉，启动发电机，选择位置、接通供电与物流。对照扩建前后的耗材、电力余量和实际产出。选路和放置失败或取消都不扣料、不重复生成设备。

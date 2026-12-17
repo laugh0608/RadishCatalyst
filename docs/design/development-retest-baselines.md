@@ -1,8 +1,8 @@
 # Development Retest Baselines
 
-更新时间：2026-12-12
+更新时间：2026-12-17
 
-正式 `game/` 从[首程试玩与续档](../planning/formal-project-reset-v1.md#首程试玩与续档)选择复测范围。局部复核用[隔离副本](../../game/tests/README.md#隔离试玩)，整段体验从全新批次创建世界。自动路线、画面审阅和真人反馈分别记录。
+正式 `game/` 从[首程试玩与续档](../planning/formal-project-reset-v1.md#首程试玩与续档)选择复测范围。局部复核用[隔离副本](../../game/tests/README.md#隔离试玩)，整段体验从全新批次创建世界。自动路线、画面审阅和真人反馈分别记录。默认 v5 的[分批备料](../../game/tests/README.md#inventory)与隔离 v6 的[单核心修复](../../game/tests/README.md#core-start)使用不同探针，复测前先看存档的供给标识。
 
 口径说明（2026-07-25）：本文基线只针对冻结保留的旧纵切运行时（`S0` 到 `S22`），在旧代码复用与回归时仍有效。保留的 `Boot → SliceWorld` 的空档、建造、供电、物流、重启和视觉路径见 [Spatial Factory Retest Baselines](spatial-factory-retest-baselines.md)。
 
