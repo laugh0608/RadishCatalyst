@@ -10,7 +10,9 @@
 
 ## 当前交接
 
-先看[接下来的事项](current.md#next-actions)和[阶段进度图](current.md#progress)。Step 2 继续。[新档整段试玩](../devlogs/2026-W51.md#full-review)已走到富晶回报，10–15 分钟目标尚未证实。[端口短试玩](../devlogs/2026-W51.md#ports-manual)到接通主炉回程。[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)已接入正式新档 v5。[组装机拖放与失焦修正](../devlogs/2026-W51.md#inventory-manual)后玩家反馈可继续，下一步评估单核心开局。旧接带档 v2 不迁移。合成路线和内核对照见 [W50 提交回顾](../devlogs/2026-W50.md#daily-review-1212)。
+先看[接下来的事项](current.md#next-actions)和[阶段进度图](current.md#progress)。Step 2 继续。[新档整段试玩](../devlogs/2026-W51.md#full-review)已走到富晶回报，10–15 分钟目标尚未证实。[端口短试玩](../devlogs/2026-W51.md#ports-manual)到接通主炉回程。[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)已接入正式新档 v5。[组装机拖放与失焦修正](../devlogs/2026-W51.md#inventory-manual)后玩家反馈可继续。旧接带档 v2 不迁移。合成路线和内核对照见 [W50 提交回顾](../devlogs/2026-W50.md#daily-review-1212)。
+
+下一步确认[单核心开局评审稿](../features/factory-first-journey-core-start-v1.md)，重点是首批设备如何制造、何时交给产线、[新供给与旧档边界](../features/factory-first-journey-core-start-v1.md#save)。确认后按[第一批](../features/factory-first-journey-core-start-v1.md#batches)推进到修复核心和存读。正式新档仍为 v5。
 
 <a id="review-copy"></a>
 
