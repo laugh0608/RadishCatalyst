@@ -51,40 +51,42 @@ function Get-LineCount([string]$Content) {
 
 $errors = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
-$agentEntries = @{}
+$claudePointer = [System.Text.Encoding]::UTF8.GetBytes("# Claude Code Entry`n`nSee @AGENTS.md`n")
 
-foreach ($relativePath in @("AGENTS.md", "CLAUDE.md")) {
-    $fullPath = Join-Path $RepoRoot $relativePath
-    if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
-        $errors.Add("missing Agent root entry: ${relativePath}")
-        continue
-    }
-
-    $raw = [System.IO.File]::ReadAllBytes($fullPath)
+$agentsPath = Join-Path $RepoRoot "AGENTS.md"
+if (-not (Test-Path -LiteralPath $agentsPath -PathType Leaf)) {
+    $errors.Add("missing Agent root entry: AGENTS.md")
+}
+else {
+    $raw = [System.IO.File]::ReadAllBytes($agentsPath)
     $content = [System.Text.Encoding]::UTF8.GetString($raw)
     $lineCount = Get-LineCount $content
-    if ($lineCount -gt 250) {
-        $errors.Add("${relativePath}: Agent root entry has ${lineCount} lines, over 250 line hard limit")
+    if ($lineCount -gt 300) {
+        $errors.Add("AGENTS.md: Agent root entry has ${lineCount} lines, over 300 line hard limit")
     }
     elseif ($lineCount -gt 180) {
-        $warnings.Add("${relativePath}: Agent root entry has ${lineCount} lines, over 180 line soft limit; move task-specific detail into docs")
+        $warnings.Add("AGENTS.md: Agent root entry has ${lineCount} lines, over 180 line soft limit; move task-specific detail into docs")
+    }
+
+    $byteCount = $raw.Length
+    if ($byteCount -gt 20480) {
+        $errors.Add("AGENTS.md: Agent root entry is ${byteCount} bytes, over 20480 byte hard limit")
     }
 
     if (($content -split "`n", 4).Count -lt 4) {
-        $errors.Add("${relativePath}: Agent root entry must have a title, blank line, intro line, and shared body")
-        continue
+        $errors.Add("AGENTS.md: Agent root entry must have a title, blank line, intro line, and shared body")
     }
-    $agentEntries[$relativePath] = $raw
 }
 
-if (
-    $agentEntries.ContainsKey("AGENTS.md") -and
-    $agentEntries.ContainsKey("CLAUDE.md") -and
-    -not [System.Collections.StructuralComparisons]::StructuralEqualityComparer.Equals(
-        $agentEntries["AGENTS.md"], $agentEntries["CLAUDE.md"]
-    )
-) {
-    $errors.Add("AGENTS.md and CLAUDE.md must have identical contents")
+$claudePath = Join-Path $RepoRoot "CLAUDE.md"
+if (-not (Test-Path -LiteralPath $claudePath -PathType Leaf)) {
+    $errors.Add("missing Agent root entry: CLAUDE.md")
+}
+else {
+    $claudeRaw = [System.IO.File]::ReadAllBytes($claudePath)
+    if (-not [System.Collections.StructuralComparisons]::StructuralEqualityComparer.Equals($claudeRaw, $claudePointer)) {
+        $errors.Add("CLAUDE.md must match the @AGENTS.md pointer template")
+    }
 }
 
 foreach ($relativePath in Get-DocFiles) {

@@ -13,6 +13,7 @@ from urllib.parse import unquote
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+CLAUDE_POINTER = b"# Claude Code Entry\n\nSee @AGENTS.md\n"
 MAX_PATH_LENGTH = 180
 MAX_FILE_BYTES = 10 * 1024 * 1024
 FILE_SIZE_LIMITS = {
@@ -283,11 +284,9 @@ def check_pr_template_contract(repo_root: Path, errors: list[str]) -> None:
 
 
 def check_agent_contract(repo_root: Path, errors: list[str]) -> None:
-    for name in ("AGENTS.md", "CLAUDE.md"):
-        path = repo_root / name
-        if not path.is_file():
-            continue
-        text = path.read_text(encoding="utf-8")
+    agents_path = repo_root / "AGENTS.md"
+    if agents_path.is_file():
+        text = agents_path.read_text(encoding="utf-8")
         for fragment in (
             "./scripts/check-repo.sh",
             "pwsh ./scripts/check-repo.ps1",
@@ -295,7 +294,11 @@ def check_agent_contract(repo_root: Path, errors: list[str]) -> None:
             "docs/process/image-generation-and-review-workflow.md",
         ):
             if fragment not in text:
-                errors.append(f"{name} is missing Agent root contract: {fragment}")
+                errors.append(f"AGENTS.md is missing Agent root contract: {fragment}")
+
+    claude_path = repo_root / "CLAUDE.md"
+    if claude_path.is_file() and claude_path.read_bytes() != CLAUDE_POINTER:
+        errors.append("CLAUDE.md must match the @AGENTS.md pointer template")
 
 
 def check_diff(repo_root: Path, base_ref: str | None, errors: list[str]) -> None:

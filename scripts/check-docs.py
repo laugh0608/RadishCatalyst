@@ -4,8 +4,10 @@ from pathlib import Path
 
 
 AGENT_ENTRY_FILES = ("AGENTS.md", "CLAUDE.md")
+CLAUDE_POINTER = b"# Claude Code Entry\n\nSee @AGENTS.md\n"
 AGENT_ENTRY_SOFT_LIMIT = 180
-AGENT_ENTRY_HARD_LIMIT = 250
+AGENT_ENTRY_HARD_LIMIT = 300
+AGENT_ENTRY_MAX_BYTES = 20480
 
 
 def doc_kind(relative_path: str) -> str:
@@ -35,39 +37,41 @@ def line_count(content: str) -> int:
 
 
 def check_agent_entries(repo_root: Path, errors: list[str], warnings: list[str]) -> None:
-    entries: dict[str, bytes] = {}
-
-    for relative_path in AGENT_ENTRY_FILES:
-        full_path = repo_root / relative_path
-        if not full_path.is_file():
-            errors.append(f"missing Agent root entry: {relative_path}")
-            continue
-
-        raw = full_path.read_bytes()
+    agents_path = repo_root / "AGENTS.md"
+    if not agents_path.is_file():
+        errors.append("missing Agent root entry: AGENTS.md")
+    else:
+        raw = agents_path.read_bytes()
         content = raw.decode("utf-8")
         lines = line_count(content)
         if lines > AGENT_ENTRY_HARD_LIMIT:
             errors.append(
-                f"{relative_path}: Agent root entry has {lines} lines, "
+                f"AGENTS.md: Agent root entry has {lines} lines, "
                 f"over {AGENT_ENTRY_HARD_LIMIT} line hard limit"
             )
         elif lines > AGENT_ENTRY_SOFT_LIMIT:
             warnings.append(
-                f"{relative_path}: Agent root entry has {lines} lines, "
+                f"AGENTS.md: Agent root entry has {lines} lines, "
                 f"over {AGENT_ENTRY_SOFT_LIMIT} line soft limit; "
                 "move task-specific detail into docs"
             )
-
+        size_bytes = len(raw)
+        if size_bytes > AGENT_ENTRY_MAX_BYTES:
+            errors.append(
+                f"AGENTS.md: Agent root entry is {size_bytes} bytes, "
+                f"over {AGENT_ENTRY_MAX_BYTES} byte hard limit"
+            )
         if len(content.split("\n", 3)) < 4:
             errors.append(
-                f"{relative_path}: Agent root entry must have a title, blank line, "
+                "AGENTS.md: Agent root entry must have a title, blank line, "
                 "intro line, and shared body"
             )
-            continue
-        entries[relative_path] = raw
 
-    if len(entries) == len(AGENT_ENTRY_FILES) and entries["AGENTS.md"] != entries["CLAUDE.md"]:
-        errors.append("AGENTS.md and CLAUDE.md must have identical contents")
+    claude_path = repo_root / "CLAUDE.md"
+    if not claude_path.is_file():
+        errors.append("missing Agent root entry: CLAUDE.md")
+    elif claude_path.read_bytes() != CLAUDE_POINTER:
+        errors.append("CLAUDE.md must match the @AGENTS.md pointer template")
 
 
 def main() -> int:
