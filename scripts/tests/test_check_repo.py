@@ -86,6 +86,7 @@ class GovernanceContractChecks(unittest.TestCase):
             CHECK_REPO.check_required_files(Path(temp_dir), errors)
 
             self.assertIn("missing required file: SECURITY.md", errors)
+            self.assertIn("missing required file: docs/STANDARDS.md", errors)
 
     def test_agent_contract_checks_agents_and_claude_pointer(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

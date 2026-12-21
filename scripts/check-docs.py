@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 
@@ -8,6 +10,10 @@ CLAUDE_POINTER = b"# Claude Code Entry\n\nSee @AGENTS.md\n"
 AGENT_ENTRY_SOFT_LIMIT = 180
 AGENT_ENTRY_HARD_LIMIT = 300
 AGENT_ENTRY_MAX_BYTES = 20480
+DOCS_STANDARDS_FILE = "docs/STANDARDS.md"
+VALID_FRONTMATTER_MAINTENANCE = {"frozen", "living", "normative"}
+VALID_FRONTMATTER_STATUS = {"open", "partial", "done", "blocked", "closed"}
+FRONTMATTER_STATUS_REQUIRING_NOTE = {"partial", "blocked"}
 
 
 def doc_kind(relative_path: str) -> str:
@@ -74,19 +80,81 @@ def check_agent_entries(repo_root: Path, errors: list[str], warnings: list[str])
         errors.append("CLAUDE.md must match the @AGENTS.md pointer template")
 
 
-def main() -> int:
-    repo_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
-    errors: list[str] = []
-    warnings: list[str] = []
+def parse_frontmatter(content: str) -> dict[str, str] | None:
+    normalized = content.replace("\r\n", "\n")
+    if not normalized.startswith("---\n"):
+        return None
+    lines = normalized.split("\n")
+    end_index = None
+    for index in range(1, len(lines)):
+        if lines[index] == "---":
+            end_index = index
+            break
+    if end_index is None:
+        return None
+    fields: dict[str, str] = {}
+    for raw_line in lines[1:end_index]:
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if ":" not in raw_line or raw_line[0].isspace():
+            continue
+        key, value = raw_line.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1].strip()
+        fields[key] = value
+    return fields
 
-    check_agent_entries(repo_root, errors, warnings)
 
-    for full_path in sorted((repo_root / "docs").rglob("*.md")):
+def check_frontmatter(relative_path: str, content: str, errors: list[str]) -> None:
+    fields = parse_frontmatter(content)
+    if fields is None:
+        return
+    if "maintenance" in fields and fields["maintenance"] not in VALID_FRONTMATTER_MAINTENANCE:
+        errors.append(
+            f"{relative_path}: invalid frontmatter maintenance {fields['maintenance']!r}; "
+            f"expected one of {', '.join(sorted(VALID_FRONTMATTER_MAINTENANCE))}"
+        )
+    if "status" in fields and fields["status"] not in VALID_FRONTMATTER_STATUS:
+        errors.append(
+            f"{relative_path}: invalid frontmatter status {fields['status']!r}; "
+            f"expected one of {', '.join(sorted(VALID_FRONTMATTER_STATUS))}"
+        )
+    if fields.get("status") in FRONTMATTER_STATUS_REQUIRING_NOTE and not fields.get("statusNote"):
+        errors.append(
+            f"{relative_path}: frontmatter status {fields['status']!r} requires a non-empty statusNote"
+        )
+    if "statusNote" in fields:
+        if "status" not in fields:
+            errors.append(f"{relative_path}: frontmatter statusNote requires status")
+        if not fields["statusNote"]:
+            errors.append(f"{relative_path}: frontmatter statusNote must not be empty")
+    if "authority" in fields and fields["authority"] != "reference":
+        errors.append(
+            f"{relative_path}: invalid frontmatter authority {fields['authority']!r}; "
+            "expected 'reference'"
+        )
+
+
+def check_docs_tree(repo_root: Path, errors: list[str], warnings: list[str]) -> None:
+    standards_path = repo_root / DOCS_STANDARDS_FILE
+    if not standards_path.is_file():
+        errors.append(f"missing required documentation standard: {DOCS_STANDARDS_FILE}")
+
+    docs_dir = repo_root / "docs"
+    if not docs_dir.is_dir():
+        return
+
+    for full_path in sorted(docs_dir.rglob("*.md")):
         relative_path = full_path.relative_to(repo_root).as_posix()
         content = full_path.read_text(encoding="utf-8")
         lines = line_count(content)
         chars = len(content)
         kind = doc_kind(relative_path)
+
+        check_frontmatter(relative_path, content, errors)
 
         if kind == "entry":
             if lines > 120:
@@ -114,6 +182,15 @@ def main() -> int:
                     f"{relative_path}: reference document has {lines} lines, over 350 line soft limit; "
                     "split by topic or move raw material to archive"
                 )
+
+
+def main() -> int:
+    repo_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    check_agent_entries(repo_root, errors, warnings)
+    check_docs_tree(repo_root, errors, warnings)
 
     if warnings:
         print("Documentation budget warnings:", file=sys.stderr)

@@ -92,6 +92,7 @@
 - [Project Purpose And Solo AI Development Review](planning/project-purpose-and-solo-ai-development-review.md)
 - [Milestone Review Checklist](planning/milestone-review-checklist.md)
 - [Agent Collaboration](process/agent-collaboration.md)
+- [STANDARDS.md](STANDARDS.md)：文档编写标准、元数据与 A/B/C 同步
 - [Image Generation And Review Workflow](process/image-generation-and-review-workflow.md)
 - [Development Decision Gates](process/development-decision-gates.md)
 - [Architecture Decision Records](adr/README.md)

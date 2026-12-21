@@ -85,5 +85,54 @@ class AgentEntryChecks(unittest.TestCase):
             self.assertTrue(any("over 20480 byte hard limit" in e for e in errors), errors)
 
 
+class DocumentationStandardsChecks(unittest.TestCase):
+    def test_requires_docs_standards_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "docs").mkdir()
+            errors: list[str] = []
+            warnings: list[str] = []
+
+            CHECK_DOCS.check_docs_tree(root, errors, warnings)
+
+            self.assertIn("missing required documentation standard: docs/STANDARDS.md", errors)
+
+    def test_validates_docs_frontmatter_controlled_values(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "STANDARDS.md").write_text("---\nmaintenance: normative\n---\n\n# Standards\n", encoding="utf-8")
+            (docs / "legacy.md").write_text("# Legacy\n\n---\n\nNo frontmatter.\n", encoding="utf-8")
+            (docs / "unclosed.md").write_text("---\nmaintenance: invalid\n", encoding="utf-8")
+            (docs / "valid.md").write_text(
+                "---\nmaintenance: living\nstatus: partial\nstatusNote: waiting on playtest\nauthority: reference\n---\n\n# Valid\n",
+                encoding="utf-8",
+            )
+            errors: list[str] = []
+            warnings: list[str] = []
+
+            CHECK_DOCS.check_docs_tree(root, errors, warnings)
+
+            self.assertEqual([], errors)
+            self.assertEqual([], warnings)
+
+            invalid_cases = (
+                ("---\nmaintenance: draft\n---\n\n# Bad\n", "invalid frontmatter maintenance"),
+                ("---\nstatus: pending\n---\n\n# Bad\n", "invalid frontmatter status"),
+                ("---\nstatus: partial\n---\n\n# Bad\n", "requires a non-empty statusNote"),
+                ("---\nstatus: blocked\nstatusNote: \"\"\n---\n\n# Bad\n", "requires a non-empty statusNote"),
+                ("---\nstatusNote: orphan note\n---\n\n# Bad\n", "statusNote requires status"),
+                ("---\nstatus: open\nstatusNote: \"\"\n---\n\n# Bad\n", "statusNote must not be empty"),
+                ("---\nauthority: official\n---\n\n# Bad\n", "invalid frontmatter authority"),
+            )
+            for content, expected in invalid_cases:
+                with self.subTest(expected=expected, content=content):
+                    (docs / "bad.md").write_text(content, encoding="utf-8")
+                    errors, warnings = [], []
+                    CHECK_DOCS.check_docs_tree(root, errors, warnings)
+                    self.assertTrue(any(expected in error for error in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

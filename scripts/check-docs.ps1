@@ -49,6 +49,82 @@ function Get-LineCount([string]$Content) {
     return $lineCount
 }
 
+$validMaintenance = @("frozen", "living", "normative")
+$validStatus = @("open", "partial", "done", "blocked", "closed")
+$statusRequiringNote = @("partial", "blocked")
+
+function Test-Frontmatter(
+    [string]$RelativePath,
+    [string]$Content,
+    [System.Collections.Generic.List[string]]$Errors
+) {
+    $normalized = $Content -replace "`r`n", "`n"
+    if (-not $normalized.StartsWith("---`n")) {
+        return
+    }
+
+    $lines = $normalized -split "`n"
+    $endIndex = -1
+    for ($i = 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -eq "---") {
+            $endIndex = $i
+            break
+        }
+    }
+
+    if ($endIndex -lt 0) {
+        return
+    }
+
+    $fields = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
+    for ($i = 1; $i -lt $endIndex; $i++) {
+        $rawLine = $lines[$i]
+        $stripped = $rawLine.Trim()
+        if ([string]::IsNullOrEmpty($stripped) -or $stripped.StartsWith("#")) {
+            continue
+        }
+
+        $colonIndex = $rawLine.IndexOf(":")
+        if ($colonIndex -lt 0 -or [char]::IsWhiteSpace($rawLine[0])) {
+            continue
+        }
+
+        $key = $rawLine.Substring(0, $colonIndex).Trim()
+        $value = $rawLine.Substring($colonIndex + 1).Trim()
+        if ($value.Length -ge 2 -and $value[0] -eq $value[$value.Length - 1] -and ($value[0] -eq [char]"'" -or $value[0] -eq [char]'"')) {
+            $value = $value.Substring(1, $value.Length - 2).Trim()
+        }
+
+        $fields[$key] = $value
+    }
+
+    if ($fields.ContainsKey("maintenance") -and ($validMaintenance -cnotcontains $fields["maintenance"])) {
+        $Errors.Add("${RelativePath}: invalid frontmatter maintenance '$($fields["maintenance"])'; expected one of frozen, living, normative")
+    }
+
+    if ($fields.ContainsKey("status") -and ($validStatus -cnotcontains $fields["status"])) {
+        $Errors.Add("${RelativePath}: invalid frontmatter status '$($fields["status"])'; expected one of blocked, closed, done, open, partial")
+    }
+
+    if ($fields.ContainsKey("status") -and ($statusRequiringNote -ccontains $fields["status"]) -and (-not $fields.ContainsKey("statusNote") -or [string]::IsNullOrEmpty($fields["statusNote"]))) {
+        $Errors.Add("${RelativePath}: frontmatter status '$($fields["status"])' requires a non-empty statusNote")
+    }
+
+    if ($fields.ContainsKey("statusNote")) {
+        if (-not $fields.ContainsKey("status")) {
+            $Errors.Add("${RelativePath}: frontmatter statusNote requires status")
+        }
+
+        if ([string]::IsNullOrEmpty($fields["statusNote"])) {
+            $Errors.Add("${RelativePath}: frontmatter statusNote must not be empty")
+        }
+    }
+
+    if ($fields.ContainsKey("authority") -and ($fields["authority"] -cne "reference")) {
+        $Errors.Add("${RelativePath}: invalid frontmatter authority '$($fields["authority"])'; expected 'reference'")
+    }
+}
+
 $errors = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
 $claudePointer = [System.Text.Encoding]::UTF8.GetBytes("# Claude Code Entry`n`nSee @AGENTS.md`n")
@@ -89,12 +165,20 @@ else {
     }
 }
 
+$standardsPath = Join-Path (Join-Path $RepoRoot "docs") "STANDARDS.md"
+if (-not (Test-Path -LiteralPath $standardsPath -PathType Leaf)) {
+    $errors.Add("missing required documentation standard: docs/STANDARDS.md")
+}
+
+if (Test-Path -LiteralPath (Join-Path $RepoRoot "docs") -PathType Container) {
 foreach ($relativePath in Get-DocFiles) {
     $fullPath = Join-Path $RepoRoot $relativePath
     $content = [System.IO.File]::ReadAllText($fullPath)
     $lineCount = Get-LineCount $content
     $charCount = $content.Length
     $docKind = Get-DocKind $relativePath
+
+    Test-Frontmatter -RelativePath $relativePath -Content $content -Errors $errors
 
     switch ($docKind) {
         "entry" {
@@ -124,6 +208,7 @@ foreach ($relativePath in Get-DocFiles) {
         default {
         }
     }
+}
 }
 
 if ($warnings.Count -gt 0) {

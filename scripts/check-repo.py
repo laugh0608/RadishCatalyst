@@ -40,6 +40,7 @@ REQUIRED_FILES = (
     "README.md",
     "SECURITY.md",
     "docs/README.md",
+    "docs/STANDARDS.md",
     "docs/adr/0001-branch-and-pr-governance.md",
     "docs/planning/current.md",
     "docs/process/agent-collaboration.md",
