@@ -11,7 +11,7 @@ godot --headless --path game --import
 godot --path game
 ```
 
-开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。默认新游戏仍为 v5。[单核心开局 v6](tests/README.md#core-start)使用独立入口，第一批可近身采集、随身合成、修复核心并按 F5 保存。
+开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。默认新游戏仍为 v5。[单核心开局 v6](tests/README.md#core-start)使用独立入口，可从空背包一路走到自装采集器出矿。
 
 ## 结构
 
@@ -38,7 +38,9 @@ godot --path game
 
 ### 单核心隔离档 v6
 
-通过[单核心试玩入口](tests/README.md#core-start)新建。近身按 F 采集，按 I 随身合成，回到核心按 F 打开维修页。把密封件拖到维修位，或按 Enter 安装一个。恢复 360 kW 后按 F5 保存。当前没有装配、启矿或接入下方生产线的操作。
+通过[单核心试玩入口](tests/README.md#core-start)新建。近身按 F 采集，按 I 随身合成，回到核心按 F 打开维修页。把密封件拖到维修位，或按 Enter 安装一个。修复后恢复 360 kW。F5 可手动保存，继续只恢复已确认的操作。
+
+[第二批](../docs/features/factory-first-journey-core-start-v1.md#first-ore)从修好的核心继续。缺密封件时再合成 1 个。在核心旁按 F，确认用机架和密封件装配采集器。收起面板，按 B 预览六个配电节点，Enter 确认整组建设。到西北铁矿旁按 B 查看覆盖范围和东侧出矿口，站在机位外再确认。Esc 取消不扣料。靠近机器按 F 启动，出口有铁矿后按 F5 保存即停。尚未接带，铁矿会积在出口。主炉、组装机与下方产线留给后续批次。
 
 ### 默认新游戏 v5
 

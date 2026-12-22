@@ -2,10 +2,6 @@ extends RefCounted
 
 const FirstRun := preload("res://scripts/core/first_run_model.gd")
 
-const JUNCTIONS := [
-	[-24, -10], [-24, 0], [-24, 8], [-16, 16], [-24, 21], [-16, 22],
-]
-
 
 static func build(core_start := false) -> Dictionary:
 	if core_start:
@@ -18,10 +14,10 @@ static func build(core_start := false) -> Dictionary:
 	var research := model.research(model.Progression.ASSEMBLY)
 	if not research.ok:
 		return research
-	for cell in JUNCTIONS:
-		var result := model.place("power_junction", Vector2i(cell[0], cell[1]))
+	for cell in FirstRun.JUNCTIONS:
+		var result := model.place("power_junction", cell)
 		if not result.ok:
-			return _failure("power_junction", cell, result)
+			return _failure("power_junction", [cell.x, cell.y], result)
 	var collector := model.place("collector", FirstRun.MINE)
 	if not collector.ok:
 		return _failure("collector", [-28, -12], collector)

@@ -4,6 +4,7 @@ const Integrated := preload("res://data/factory/integrated_rules.gd")
 
 const Journey := preload("res://scripts/world/slice_journey.gd")
 const StartJourney := preload("res://scripts/world/core_start_journey.gd")
+const StartPlacement := preload("res://scripts/world/core_start_placement.gd")
 const StartInventory := preload("res://scripts/world/core_start_inventory.gd")
 const Inventory := preload("res://scripts/world/slice_inventory.gd")
 const Stage := Journey.Stage
@@ -65,7 +66,7 @@ func _ready() -> void:
 		return
 	journey = StartJourney.new(model) if model is StartJourney.Opening else Journey.new(model)
 	if journey.expanded:
-		placement = Placement.new(model, font, sightlines)
+		placement = StartPlacement.new(model, font, sightlines) if journey is StartJourney else Placement.new(model, font, sightlines)
 		add_child(placement)
 	var colors := {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
 		"porous_carrier": Color("c099ef"), "construction_pack": Color("65f6b4"),
@@ -84,7 +85,7 @@ func _ready() -> void:
 	_build_hud()
 	if journey is StartJourney:
 		inventory = StartInventory.new(journey, font)
-		hint.text = "WASD 移动 · 滚轮缩放 · I 背包与合成 · F 采集或查看核心 · F5 保存"
+		hint.text = "WASD 移动 · 滚轮缩放 · I 背包与合成 · F 交互 · B 建造 · F5 保存"
 	elif model is Line and (model.supply_id == Line.SUPPLY or model.has_catalyst_line()):
 		inventory = Inventory.new(journey, font)
 		hint.text = "黄进青出 · 按住 Alt 查看物流 · WASD 移动 · 滚轮缩放 · I 背包 · F 交互 · B 建造 · F5 保存"
@@ -109,7 +110,7 @@ func _process(delta: float) -> void:
 	_update_quest()
 	var preview := PackedVector3Array()
 	if placement != null and placement.active:
-		if placement.chemistry != null and not journey.in_range():
+		if (placement.chemistry != null or placement is StartPlacement) and not journey.in_range():
 			placement.cancel()
 			_toast("已离开操作范围，取消预览。")
 		elif placement.routing and not journey.in_range():
@@ -167,7 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_DOWN: placement.adjust(Vector2i.DOWN)
 				KEY_ENTER, KEY_KP_ENTER: _confirm_build()
 				KEY_F:
-					if not placement.routing and placement.chemistry == null:
+					if not placement is StartPlacement and not placement.routing and placement.chemistry == null:
 						_confirm_build()
 			return
 		match event.physical_keycode:
@@ -180,7 +181,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					journey.chemistry.select_mine(event.physical_keycode == KEY_UP)
 					toast_label.visible = false
 			KEY_B:
-				if journey.expanded and journey.chemistry.can_preview():
+				if journey is StartJourney:
+					if journey.stage in [Stage.GRID, Stage.INSTALL] and journey.in_range():
+						toast_label.hide()
+						placement.begin()
+					else:
+						_toast(journey.objective())
+				elif journey.expanded and journey.chemistry.can_preview():
 					_begin_chemistry()
 				elif journey.stage == Stage.BUILD or (journey.stage == Stage.RETURN and journey.in_range()):
 					toast_label.visible = false
@@ -192,6 +199,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and placement != null and placement.active:
 		placement.point_at(camera, event.position)
 	elif event is InputEventMouseButton and event.pressed and not completion_panel.visible:
+		if _grid_overview() and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera_distance = clampf(camera_distance - 1.0, 16.0, 28.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -202,6 +211,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.button_index == MOUSE_BUTTON_LEFT:
 				if placement.point_at(camera, event.position):
 					_confirm_build()
+				elif placement is StartPlacement:
+					_toast(placement.click_hint())
 				elif not placement.claiming():
 					_toast("请点击预览区域，或按 Enter 确认。")
 
@@ -249,7 +260,9 @@ func _build_environment() -> void:
 
 func _build_ground() -> void:
 	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(128, 128)
+	# The v6 grid overview looks beyond the normal follow camera. Only
+	# extend the background, leaving map and construction bounds unchanged.
+	mesh.size = Vector2(192, 128) if journey is StartJourney else Vector2(128, 128)
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://assets/shaders/graybox_grid.gdshader")
 	var ground := MeshInstance3D.new()
@@ -320,13 +333,17 @@ func _rebuild_devices() -> void:
 			graybox.build(node, entity, Vector3(width, height, depth), _type_color(entity.type))
 		if not manual:
 			graybox.build_ports(node, model, entity)
-		if entity.has("cargo"):
+		if entity.has("cargo") or (journey is StartJourney and entity.type == "collector"):
 			var light := MeshInstance3D.new()
 			var cargo_mesh := BoxMesh.new()
 			cargo_mesh.size = Vector3(0.42, 0.18, 0.42)
 			light.mesh = cargo_mesh
 			light.visible = false
-			node.add_child(light)
+			if entity.type == "collector":
+				node.get_node("output_0").add_child(light)
+				light.position = Vector3(0, 0.20, -0.20)
+			else:
+				node.add_child(light)
 			cargo_lights.append({"light": light, "entity": entity})
 		if entity.type == "belt":
 			sightlines.add_belt(node, model.DIRS[entity.dir])
@@ -609,6 +626,10 @@ func _update_cargo() -> void:
 	for pair in cargo_lights:
 		var e: Dictionary = pair.entity
 		var light: MeshInstance3D = pair.light
+		if e.type == "collector":
+			light.visible = e.buffer.get("iron_ore", 0) > 0
+			light.material_override = cargo_materials.iron_ore
+			continue
 		light.visible = cargo_materials.has(e.cargo)
 		if not light.visible:
 			continue
@@ -664,18 +685,27 @@ func _handle_movement(delta: float) -> void:
 	model.actor.moving = input.length_squared() > 0.0
 
 
+func _grid_overview() -> bool:
+	return placement is StartPlacement and placement.active and placement.overview
+
+
 func _update_camera(delta: float, snap: bool) -> void:
 	if player == null or camera == null:
 		return
 	var viewing_devices := _inventory_open() and inventory.device_id != 0
 	var distance := maxf(22.0, camera_distance) if viewing_devices else camera_distance
+	var overview := _grid_overview()
+	if overview:
+		distance = 76.0
 	var horizontal := cos(deg_to_rad(50.0)) * distance
 	var vertical := sin(deg_to_rad(50.0)) * distance
 	var desired := player.position + Vector3(0.0, vertical, horizontal)
 	# Translate both ends of the existing C2 camera arm together. Even the
 	# closest zoom must include the open end, all five rows and the inlets.
 	var pan := Vector3.ZERO
-	if placement != null and placement.routing:
+	if overview:
+		pan = Vector3(-17, 0, 10) - player.position
+	elif placement != null and placement.routing:
 		pan = placement.route.camera_focus() - player.position
 	elif journey is StartJourney and not _inventory_open():
 		# Fit the core and the two nearby sites above the bottom prompts.
@@ -711,6 +741,8 @@ func _update_marker() -> void:
 		if journey is StartJourney and model.core.repaired:
 			label.modulate = Color("f0fffc")
 			label.outline_modulate = Color("123139")
+			label.text = "基地核心" if _grid_overview() else _device_label(model.core)
+			label.pixel_size = 0.018 if _grid_overview() else 0.005
 		label.font_size = 54 if id == active_id else 44
 	if journey.stage == Stage.GATHER and not _inventory_open():
 		journey.site_marker(marker, elapsed)
@@ -754,7 +786,7 @@ func _update_hud(delta: float) -> void:
 	var browsing := _inventory_open()
 	power_label.get_parent().visible = not browsing
 	inventory_label.get_parent().visible = not browsing
-	hint.visible = not browsing
+	hint.visible = not browsing and not _grid_overview()
 	prompt_label.visible = not browsing
 	target_label.text = journey.objective()
 	var direction := journey.direction()
@@ -766,7 +798,7 @@ func _update_hud(delta: float) -> void:
 		state.request_kw, state.available_kw, state.available_kw - state.supplied_kw, state.deficit_kw]
 	if journey is StartJourney:
 		inventory_label.text = journey.inventory_text()
-		power_label.text = "基地核心\n" + model.feedback(model.core).label
+		power_label.text = journey.power_text()
 	elif journey.expanded:
 		inventory_label.text += "\n构件包  %d\n背包板材  %d" % [
 			model.core.items.get("construction_pack", 0), model.bag.get("metal_plate", 0)]
@@ -800,6 +832,10 @@ func _update_hud(delta: float) -> void:
 				model.plates_fed(), Line.PLATES, model.core.items.get("construction_pack", 0), Line.PACKS]
 		if not target_label.text.contains("\n"):
 			target_label.text += "\nEsc  关闭面板    ·    F5  保存进度"
+	elif building and placement is StartPlacement:
+		var title := "核心 → 西北铁矿    ·    整段配电" if placement.overview else "西北铁矿    ·    采集器机位"
+		target_label.text = title + "\n" + placement.hint()
+		prompt_label.text = placement.click_hint() + "    ·    右键 / Esc 取消"
 	elif building and placement.chemistry != null:
 		target_label.text = placement.chemistry.preview_title() + "\n" + placement.hint()
 		if placement.claiming():
@@ -882,8 +918,16 @@ func _interact() -> void:
 			_toast("已放入背包    %s ×%d" % [StartJourney.Start.NAMES[result.item], result.amount] if result.ok else result.reason)
 		elif model.near_entity(model.core):
 			_open_inventory(model.core.id)
+		elif model.near_entity(model.entity_at(Line.MINE)):
+			if journey.stage == Stage.MINE:
+				var started: Dictionary = model.start_collector()
+				if not started.ok:
+					_toast(started.reason)
+				_update_quest()
+			else:
+				_toast("东侧出口  ·  铁矿 ×%d  ·  %s" % [model.outlet_ore(), model.feedback(model.entity_at(Line.MINE)).label])
 		else:
-			_toast("请靠近采集点或基地核心。")
+			_toast(journey.objective())
 		return
 	var nearby := journey.inventory_targets()
 	if not nearby.is_empty():
@@ -944,8 +988,9 @@ func _toast(message: String, until_in_range := false) -> void:
 	toast_label.offset_left = -900 if _inventory_open() else -420
 	toast_label.offset_right = -60 if _inventory_open() else 420
 	if journey is StartJourney and _inventory_open():
-		toast_label.offset_left = 24
-		toast_label.offset_right = inventory.position.x - 16
+		var center := hud.size.x * 0.5
+		toast_label.offset_left = 24 - center
+		toast_label.offset_right = inventory.position.x - 16 - center
 	_until_in_range = until_in_range
 	toast_label.text = message
 	toast_label.visible = true

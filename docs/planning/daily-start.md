@@ -14,7 +14,7 @@ maintenance: living
 
 ## 当前交接
 
-[单核心第二批](../features/factory-first-journey-core-start-v1.md#first-ore)是下一项玩法工作。隔离 v6 从已修复状态验证装配，停在采集器出口首份实矿。默认 v5 仍保留。[图上定位](../architecture/architecture-map.html#collector) · [退出矩阵](current.md#第一里程碑) · [本周交接](../devlogs/2026-W52.md#final-review)
+[单核心第二批](../features/factory-first-journey-core-start-v1.md#first-ore)已从空背包[真人走到首矿并保存](../devlogs/2026-W52.md#core-ore-manual)，本批收口。下一步按[第三批 A](../features/factory-first-journey-core-start-v1.md#batch-3a)先验证带积矿的旧进度和提前备炉的新档，再接自产板回库。送载体前仍用 v6，默认 v5 不变。[图上定位](../architecture/architecture-map.html#starter-line) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

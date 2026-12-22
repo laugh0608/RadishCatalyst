@@ -9,6 +9,11 @@ const SUPPLY := "factory_first_run_v5"
 const BAG_CAPACITY := 200
 const Passage := preload("res://scripts/core/first_passage.gd")
 const Catalyst := preload("res://scripts/core/first_catalyst_line.gd")
+## Stable installation order for the prebuilt line and the v6 grid.
+const JUNCTIONS := [
+	Vector2i(-24, -10), Vector2i(-24, 0), Vector2i(-24, 8),
+	Vector2i(-16, 16), Vector2i(-24, 21), Vector2i(-16, 22),
+]
 const MINE := Vector2i(-28, -12)
 const PRIMARY := Vector2i(-24, 4)
 const PRESS := Vector2i(-15, 24)

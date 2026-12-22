@@ -245,6 +245,9 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	model.power_time = -1.0
 	model.rebuild_indexes()
 	model._refresh_automatic_power()
+	# Automatic reconnect must not silently repair incomplete v6 saves.
+	if model is CoreStart and model.power_links != _normalized_links(state.power_links):
+		return failure("起步配电线路与实际节点不符。")
 	if model.blocked_for_actor(model.actor.x, model.actor.z):
 		return failure("人物位于阻挡中。")
 	if model is FirstRun:
@@ -252,8 +255,8 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	return success()
 
 
-## Before the first installation, production, discovery and industry counts
-## must still match an untouched model. Check links before automatic rebuild.
+## Validate the fixed v6 layout before reconnect can change endpoint identities.
+## Industrial assembly and research remain independent of the starter frame.
 static func _load_start(model: CoreStart, state: Dictionary, core: Dictionary) -> bool:
 	var start: Variant = state.core_start
 	if not start is Dictionary or not start.get("collected") is Array or start.size() != 2:
@@ -265,15 +268,13 @@ static func _load_start(model: CoreStart, state: Dictionary, core: Dictionary) -
 			return false
 		model.collected.append(site)
 	model.crafted = int(start.crafted)
-	if state.entities.size() != 1 or state.next_id != model.next_id or state.next_batch != 1:
+	if state.next_batch != 1 or not state.automatic_power or state.first_expansion_placed:
 		return false
-	if not state.power_links.is_empty() or not state.automatic_power or state.first_expansion_placed:
+	if state.completed or state.delivered or state.delivered_batch or not state.batch_recipes.is_empty():
 		return false
-	if state.generated or state.completed or state.delivered or state.delivered_batch or not state.batch_recipes.is_empty():
+	if _normalized_items(state.assembly_counts) != model.assembly_counts or _normalized_items(state.completed_by_recipe) != model.completed_by_recipe:
 		return false
-	if _normalized_items(state.kits) != model.kits or _normalized_items(state.assembly_counts) != model.assembly_counts:
-		return false
-	if _normalized_items(state.extracted_by_item) != model.extracted_by_item or _normalized_items(state.completed_by_recipe) != model.completed_by_recipe:
+	if not _start_layout(model, state, core.repaired):
 		return false
 	if core.level != 1 or core.dir != 0 or not core.input_cursors.is_empty() or not core.output_cursors.is_empty():
 		return false
@@ -281,6 +282,55 @@ static func _load_start(model: CoreStart, state: Dictionary, core: Dictionary) -
 		if port.enabled or not port.item.is_empty() or port.cooldown_ticks != 0:
 			return false
 	return state.research == ([Progression.BASE, Progression.ASSEMBLY] if core.repaired else [Progression.BASE])
+
+
+static func _start_layout(model: CoreStart, state: Dictionary, repaired: bool) -> bool:
+	var count: int = state.entities.size()
+	var grid_count := 1 + CoreStart.JUNCTIONS.size()
+	if count not in [1, grid_count, grid_count + 1] or state.next_id != count + 1:
+		return false
+	var installed := count > grid_count
+	var expected := model.kits.duplicate()
+	var packed_kit: bool = state.kits.get("collector") == expected.collector + 1
+	if (count > 1 or packed_kit) and not repaired:
+		return false
+	if packed_kit and not installed:
+		expected.collector += 1
+	if count > 1:
+		if not installed and not packed_kit:
+			return false
+		expected.power_junction -= CoreStart.JUNCTIONS.size()
+		for i in CoreStart.JUNCTIONS.size():
+			var node: Dictionary = state.entities[i + 1]
+			var cell: Vector2i = CoreStart.JUNCTIONS[i]
+			if node.size() != 5 or node.type != "power_junction" or node.dir != 0 or node.x != cell.x or node.z != cell.y:
+				return false
+	if _normalized_items(state.kits) != expected:
+		return false
+	var extracted := model.extracted_by_item.duplicate()
+	extracted.iron_ore = int(state.generated)
+	if _normalized_items(state.extracted_by_item) != extracted:
+		return false
+	if not installed:
+		return state.generated == 0
+	var unit: Dictionary = state.entities.back()
+	if unit.type != "collector" or unit.size() != 10 or unit.x != CoreStart.MINE.x or unit.z != CoreStart.MINE.y or unit.dir != 0:
+		return false
+	if unit.mineral != "iron_ore" or not unit.get("enabled") is bool or unit.get("power_node_id") != state.entities[1].id:
+		return false
+	var ore := int(state.generated)
+	if ore > model.COLLECTOR_CAPACITY or _normalized_items(unit.buffer) != ({"iron_ore": ore} if ore else {}):
+		return false
+	var cycle := model.collector_cycle(unit)
+	if not _number(unit.get("progress"), 0, cycle) or unit.progress >= cycle or (ore == model.COLLECTOR_CAPACITY and unit.progress != 0):
+		return false
+	# In this grid each running tick has full power. No fractional work can
+	# appear before the simulated clock, even if the device was later stopped.
+	var ticks: float = unit.progress / model.STEP
+	var cycle_ticks := roundi(cycle / model.STEP)
+	if roundi(ticks) >= cycle_ticks or absf(ticks - roundf(ticks)) > 1e-8:
+		return false
+	return ore * cycle_ticks + roundi(ticks) <= state.statistics_ticks
 
 
 static func _valid_id(value: Variant) -> bool:

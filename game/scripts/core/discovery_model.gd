@@ -2,6 +2,7 @@ extends "res://scripts/core/model.gd"
 
 const Items := preload("res://scripts/core/items.gd")
 const Grid := preload("res://scripts/core/power_grid.gd")
+const COLLECTOR_CAPACITY := 50
 const Statistics := preload("res://scripts/core/statistics.gd")
 var recipes := DiscoveryRules.RECIPES.duplicate(true)
 var item_ids := DiscoveryRules.ITEMS.duplicate()
@@ -244,7 +245,7 @@ func feedback(e: Dictionary) -> Dictionary:
 	var production := {"kind": "ready", "label": "等待物料"}
 	match e.type:
 		"collector":
-			production = {"kind": "blocked", "label": "缓冲已满"} if Items.count(e.buffer) >= 50 else {"kind": "running", "label": "缓冲可用，可采集"}
+			production = {"kind": "blocked", "label": "缓冲已满"} if Items.count(e.buffer) >= COLLECTOR_CAPACITY else {"kind": "running", "label": "缓冲可用，可采集"}
 		"reactor", "crusher", "refinery", "assembler":
 			production = {"kind": "running", "label": "有在制，可推进"} if e.processing else {"kind": "blocked", "label": "等待取出输出"} if not e.output.is_empty() else {"kind": "running", "label": "原料齐全，可开批"} if work_spec(e).ready else {"kind": "waiting", "label": "缺少配方原料"}
 		"storage":
@@ -283,7 +284,7 @@ func recipe_available(id: String) -> bool:
 
 func work_spec(e: Dictionary) -> Dictionary:
 	if e.type == "collector":
-		return {"ready": Items.count(e.buffer) < 50, "seconds": collector_cycle(e), "kw": 20.0, "standby_kw": 0.0}
+		return {"ready": Items.count(e.buffer) < COLLECTOR_CAPACITY, "seconds": collector_cycle(e), "kw": 20.0, "standby_kw": 0.0}
 	var recipe: Dictionary = recipes[e.recipe_id]
 	return {"ready": e.processing or (recipe_available(e.recipe_id) and e.output.is_empty() and Items.contains(e.input, recipe.input)), "seconds": recipe.seconds, "kw": recipe.kw, "standby_kw": 0.0}
 
@@ -335,7 +336,7 @@ func input_room(e: Dictionary, item: String, manual := false) -> int:
 		return 0
 	match e.type:
 		"collector":
-			return 50 - Items.count(e.buffer) if item == e.mineral else 0
+			return COLLECTOR_CAPACITY - Items.count(e.buffer) if item == e.mineral else 0
 		"reactor", "crusher", "refinery", "assembler":
 			if not recipe_available(e.recipe_id):
 				return 0

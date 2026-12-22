@@ -1,11 +1,14 @@
 extends "res://scripts/world/slice_inventory.gd"
 
-## Shared panel, quantity controls and drag lifecycle. The left pane is
-## either the one portable recipe or the physical repair socket.
+## The core keeps its repair receipt until the player explicitly opens
+## assembly. Repeating a repair gesture must never spend another seal.
 const Opening := preload("res://scripts/core/core_start_model.gd")
 var opening: Opening
+var _repair_page_open := false
 var _join := Label.new()
 var _arrow := Label.new()
+var _frame := Label.new()
+var _collector := Label.new()
 
 
 func _init(goals: Journey, font: Font) -> void:
@@ -14,6 +17,11 @@ func _init(goals: Journey, font: Font) -> void:
 	ghost_icon.texture = ICONS[Start.SEAL]
 	_label(device, _join, 24, SOFT, "＋")
 	_label(device, _arrow, 26, SOFT, "→")
+	_label(sources[0], _frame, 22, INK)
+	_label(sources[2], _collector, 22, TEAL)
+	for status in [_frame, _collector]:
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_rect(status, 0, 0, 96, 96)
 	cancel.text = "收起"
 
 
@@ -31,6 +39,7 @@ func open(id := 0) -> void:
 	if id != 0 and (id != opening.core.id or not opening.near_entity(opening.core)):
 		return
 	device_id = id
+	_repair_page_open = _core() and not opening.core.repaired
 	_reset()
 	quantity = 1
 	_viewport_size = get_window().size
@@ -42,7 +51,11 @@ func open(id := 0) -> void:
 
 func _switch() -> void:
 	if switch_button.visible:
-		open(0 if _core() else opening.core.id)
+		open(opening.core.id if not _core() or _to_assembly() else 0)
+
+
+func _to_assembly() -> bool:
+	return _repair_page_open and opening.core.repaired and opening.bag.has(Start.SEAL)
 
 
 func _clear() -> void:
@@ -56,12 +69,21 @@ func refresh() -> void:
 		close()
 		return
 	switch_button.visible = near
-	switch_button.text = "Tab  合成" if _core() else ("Tab  核心" if opening.core.repaired else "Tab  维修")
-	_join.visible = not _core()
-	_arrow.visible = not _core()
-	_bag_stock(false)
 	if _core():
+		switch_button.text = "Tab  装配" if _to_assembly() else "Tab  合成"
+	elif not opening.core.repaired:
+		switch_button.text = "Tab  维修"
+	else:
+		switch_button.text = "Tab  核心" if opening.collector_assembled() else "Tab  装配"
+	_join.visible = not _repair_page_open
+	_arrow.visible = not _repair_page_open
+	_frame.visible = _core() and not _repair_page_open
+	_collector.visible = _frame.visible
+	_bag_stock(false)
+	if _repair_page_open:
 		_repair_page()
+	elif _core():
+		_assembly_page()
 	else:
 		_craft_page()
 	if not _message.is_empty():
@@ -93,19 +115,30 @@ func _craft_page() -> void:
 				missing.append("%s ×%d" % [Start.NAMES[item], deficit])
 		detail.text = "还缺 " + "、".join(missing)
 		guidance.text = "靠近残骸或树脂，按 F 采集"
-		if opening.bag.has(Start.SEAL) and not opening.core.repaired:
-			guidance.text = "已备好密封件，靠近核心按 F 维修"
-		elif opening.core.repaired:
-			guidance.text = "核心已修复，剩余材料可保留"
 		if opening.crafted == Start.FRAMES.size() + 1:
 			detail.text = "起步材料已全部制成密封件"
-			guidance.text = "保留剩余密封件供设备装配" if opening.core.repaired else "靠近核心按 F 维修"
-	_keys.text = ("← →  数量    Enter  合成    " if limit else "") + ("Tab  核心    " if switch_button.visible else "") + "Esc  收起"
+		if opening.collector_assembled():
+			guidance.text = "采集器已装配，剩余材料可保留"
+		elif opening.bag.has(Start.SEAL):
+			var action := "装配采集器" if opening.core.repaired else "维修"
+			guidance.text = ("按 Tab " if switch_button.visible else "靠近核心按 F ") + action
+	var switch_hint := switch_button.text + "    " if switch_button.visible else ""
+	_keys.text = ("← →  数量    Enter  合成    " if limit else "") + switch_hint + "Esc  收起"
 
 
 func panel_objective() -> String:
 	if opening.core.repaired:
-		return "核心已恢复供电    ·    精密装配已恢复"
+		if opening.collector_assembled():
+			if not opening.entity_at(Line.MINE).is_empty():
+				return "采集器已安装    ·    收起面板查看西北铁矿"
+			return "采集器已装配    ·    " + ("前往西北铁矿" if opening.grid_installed() else "收起面板，在核心旁按 B 配电")
+		if opening.bag.has(Start.SEAL):
+			if _core() and not _repair_page_open:
+				return "核心装配    ·    确认制作第一台采集器"
+			return "密封件已备好    ·    " + ("按 Tab 转到装配" if switch_button.visible else "回到核心旁按 F 装配")
+		if opening.craft_limit():
+			return "装配采集器还需 1 个密封件    ·    " + ("按 Tab 随身合成" if _core() else "确认合成")
+		return "装配采集器还需 1 个密封件    ·    收起面板，采集缺少的材料"
 	if opening.bag.has(Start.SEAL):
 		if _core():
 			return "安装密封件    ·    拖到维修位或点击安装"
@@ -128,22 +161,67 @@ func _repair_page() -> void:
 	_show_tile(sources[2], "porous_carrier", cost.porous_carrier, false, "载体消耗" if ready else "封存载体")
 	process_state.text = "核心仓库    ·    多孔载体 ×%d" % opening.core.items.get("porous_carrier", 0) if ready else "维修时消耗封存板材和载体"
 	delivery.text = "剩余密封件可用于设备装配" if ready else "封存材料由核心提供，无需采集"
-	_quantity(available, 1, 1, "安装")
-	for control in [minus, plus, maximum, amount]:
-		control.hide()
-	guidance.visible = not available
+	_core_action(available, "安装")
 	if ready:
 		route.text = "核心已修复    ·    供电 %.0f kW" % opening.power_state().available_kw
 		detail.text = "消耗 1 个密封件    ·    背包余量 %d" % opening.bag.get(Start.SEAL, 0)
-		guidance.text = "本次维修完成，设备装配尚未开放"
+		if _to_assembly():
+			guidance.text = "按 Tab 查看采集器机架和装配用料"
+		elif opening.craft_limit():
+			guidance.text = "按 Tab 合成 1 个密封件，再按 Tab 装配"
+		else:
+			guidance.text = "采齐材料后，按 I 合成密封件"
 	elif available:
-		route.text = "密封件    ·    背包  →  维修位"
+		var seals: int = opening.bag[Start.SEAL]
+		route.text = "密封件    ·    背包 %d → %d    维修位 0 → 1" % [seals, seals - 1]
 		detail.text = "拖到维修位或点击安装    ·    供电 0 → %.0f kW" % opening.Integrated.BASE_KW
 	else:
 		route.text = "基地核心    ·    供电 0 kW"
 		detail.text = "铁质残片 ×2  +  树脂 ×1  →  密封件 ×1"
 		guidance.text = "Tab  打开随身合成" if opening.craft_limit() else "靠近残骸和树脂，按 F 采集"
-	_keys.text = ("Enter  安装    " if available else "") + "Tab  随身合成    Esc  收起"
+
+
+func _core_action(available: bool, action: String) -> void:
+	_quantity(available, 1, 1, action)
+	for control in [minus, plus, maximum, amount]:
+		control.hide()
+	guidance.visible = not available
+	_keys.text = ("Enter  " + action + "    " if available else "") + switch_button.text + "    Esc  收起"
+
+
+func _assembly_page() -> void:
+	var offer := opening.assembly_offer()
+	var assembled := opening.collector_assembled()
+	var placed := not opening.entity_at(Line.MINE).is_empty()
+	var seals: int = opening.bag.get(Start.SEAL, 0)
+	device_name.text = "核心装配"
+	summary.text = "机架 ×1  +  密封件 ×1  →  采集器 ×1"
+	# Frame and machine are states of one allocation, never transferable stacks.
+	_show_tile(sources[0], "", 0, false, "专用机架")
+	_frame.text = "已用" if assembled else "封存"
+	_show_tile(sources[1], Start.SEAL, seals, false, "背包密封件")
+	_show_tile(sources[2], "", 0, false, "采集器")
+	_collector.text = "已安装" if placed else ("待放置" if assembled else "待装配")
+	process_state.text = "供电 %.0f kW    ·    核心仓库  多孔载体 ×%d" % [
+		opening.power_state().available_kw, opening.core.items.get("porous_carrier", 0)]
+	delivery.text = "构件栏    ·    待放置采集器 ×%d" % int(assembled and not placed)
+	_core_action(offer.ok, "装配采集器")
+	if assembled:
+		route.text = "采集器已安装在西北铁矿" if placed else "采集器 ×1 已放入构件栏"
+		detail.text = "装配已用机架 ×1、密封件 ×1    ·    密封件余量 %d" % seals
+		if placed:
+			guidance.text = "到西北铁矿查看采集器出口"
+		elif opening.grid_installed():
+			guidance.text = "前往西北铁矿，在矿床旁按 B 安装"
+		else:
+			guidance.text = "收起面板，在核心旁按 B 预览配电线路"
+	else:
+		route.text = "装配采集器    ·    成品进入构件栏"
+		if offer.ok:
+			detail.text = "机架 1 → 0    密封件 %d → %d    待放置 0 → 1" % [seals, seals - 1]
+		else:
+			detail.text = offer.reason
+			guidance.text = "按 Tab 合成密封件" if opening.craft_limit() else "采齐残片和树脂，再按 I 合成"
 
 
 func _adjust(step: int) -> void:
@@ -164,7 +242,13 @@ func _select(slot: Panel) -> void:
 func _commit() -> void:
 	if not visible or not confirm.visible:
 		return
-	var result := opening.repair() if _core() else opening.craft_seals(quantity)
+	var result: Dictionary
+	if _repair_page_open:
+		result = opening.repair()
+	elif _core():
+		result = opening.assemble_collector()
+	else:
+		result = opening.craft_seals(quantity)
 	_reset()
 	quantity = 1
 	if result.ok:
@@ -177,7 +261,7 @@ func _commit() -> void:
 
 
 func _can_drag(slot: Panel) -> bool:
-	return _core() and confirm.visible and slot in carried and slot.get_meta("item") == Start.SEAL
+	return _repair_page_open and confirm.visible and slot in carried and slot.get_meta("item") == Start.SEAL
 
 
 func _can_drop(point: Vector2) -> bool:

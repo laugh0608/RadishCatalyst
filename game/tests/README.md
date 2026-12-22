@@ -29,20 +29,20 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 
 <a id="core-start"></a>
 
-## 单核心开局与修复
+## 单核心开局与首矿
 
-[第一批](../../docs/features/factory-first-journey-core-start-v1.md#repair)在正式 Boot 显式选择 v6。普通新游戏和下方背包测试仍用 v5。
+[第一批维修](../../docs/features/factory-first-journey-core-start-v1.md#repair)与[第二批首矿](../../docs/features/factory-first-journey-core-start-v1.md#first-ore)在正式 Boot 显式选择 v6。普通新游戏和下方背包测试仍用 v5。
 
 ```bash
-core_batch="repair_$(date +%Y%m%d_%H%M%S)"
+core_batch="ore_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_start_probe.gd -- write "$core_batch"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_start_probe.gd -- read "$core_batch"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_start_scene_probe.gd
 ```
 
-- 模型探针核对采集组合、合成、维修、实际供电、封存库存和非法档。在 `core_start/<批次>/` 下分别保存采过一处、已合成、已修复三个世界。读进程会续玩再保存，复跑须另建批次。
-- 场景探针在 `core_start_scene/<随机批次>/` 定点并模拟键鼠，检查缺料、合成选量、维修位拖放、模拟失焦、F5 和继续。无窗口时另在 `core_start_walk/<随机批次>/` 从出生点模拟按键步行，先取树脂，后取残片，合成一个密封件再回核心安装。该路线不改坐标、不快进。
-- 自动截图须另获本轮窗口授权。运行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_start_scene_probe.gd`，检查宽窄两档，原图在本批次 `shots/`。失焦或关窗即停。[窗口记录](../../docs/devlogs/2026-W51.md#core-repair)与真人体验分列。
+- 模型探针在 `core_start/<批次>/` 分别保存采过一处、已合成、已修复、已装配未放、落位未启和出口已有矿六个世界。跨进程读回并续玩保存，复跑另建批次。断电、停机、错位及故障注入限测试模型。若已有第一批探针写出的独立三档批次，可将 `read` 改为 `read_repair`，只读旧档，在内存中验证继续装配与往返。
+- 场景探针在 `core_start_scene/<随机批次>/` 定点并模拟键鼠，复核维修拖放、已有密封件的装配、取消与失焦、配电、人物挡位、朝向、启动、出口和 F5 继续。无窗口时另在 `core_start_walk/<随机批次>/` 从空背包模拟按键步行，先取树脂后取残片，只做一个密封件，修复保存再继续。补做密封件、装配、接电并步行至西北铁矿，安装、启动、看到实矿后保存。步行路线不改坐标、不快进。
+- 自动截图须另获本轮窗口授权。运行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_start_scene_probe.gd`，同一窗口依次运行宽窄两档，每档新建独立批次，16 张原图存入各自的 `shots/`。失焦或关窗即停。[修复窗口记录](../../docs/devlogs/2026-W51.md#core-repair)和[首矿窗口记录](../../docs/devlogs/2026-W52.md#core-ore-window)与真人体验分列。
 
 ### 单核心真人试玩
 
@@ -53,7 +53,7 @@ core_batch="manual_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --path game --script res://tests/slice_window_probe.gd -- core-review "$core_batch"
 ```
 
-确认菜单为「单核心开局 · 修复供电」。新游戏从空背包开始，观察玩家能否自己找到材料、合成并安装密封件。看到 360 kW 后按 F5 保存，关窗即停。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。复核继续时保留原档，使用获准的独立副本。
+确认菜单为「单核心开局 · 第一份铁矿」。新游戏从空背包开始，观察玩家能否理解材料用途、装配与放置的区别、配电范围、朝东出矿口及积料原因。以出口实有铁矿为终点，按 F5 保存后停止，关窗不重开。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。复核继续时保留原档，使用获准的独立副本。
 
 <a id="inventory"></a>
 
@@ -167,7 +167,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 隔离试玩和自然路线共用 [slice_review_clock.gd](slice_review_clock.gd)。原预置线不计时。用 `manual` 和 `synthetic` 区分人工试玩与无窗口模拟。每次启动使用独立日志。计时器只打印阶段与状态，不记录按键或鼠标轨迹，不写入存档。
 
-- **单核心 v6** 记录 `stage`、已采点数 `sites`、累计合成数 `crafted`、维修状态 `repaired`、可用电力 `kw`、面板状态 `inventory_open` 和存档序号 `sequence`。到 `ONLINE` 表示已修好。要确认保存，另查序号变化和主档。日志无法区分拖入、点按钮或按键安装。
+- **单核心 v6** 记录 `stage`、已采点数 `sites`、累计合成数 `crafted`、维修状态 `repaired`、可用电力 `kw`、面板状态 `inventory_open` 和存档序号 `sequence`。`ONLINE` 表示已修好且可合成或装配。另记装配 `assembled`、配电 `grid`、预览 `preview`、落位 `installed` 与出口实矿 `ore`。以 `FIRST_ORE` 和 `ore > 0` 确认首矿，保存另查序号变化和主档。日志无法区分拖入、点按钮或按键安装。
 - **扩建 v1–v5** 另记建造预览、库存、供电、完成面板与后续阶段。`bag_plates`、`fed` 分别表示随身板材数和已投进组装机的板数。下文中物流、加工和可选玩法的分项仅适用于扩建路径。
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
 - `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后在取板阶段静止且核心实存不足剩余需求时，按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。

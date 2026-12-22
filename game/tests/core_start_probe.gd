@@ -3,14 +3,15 @@ extends "res://tests/first_run_probe.gd"
 const Opening := preload("res://scripts/core/core_start_model.gd")
 const Rules := Opening.Start
 const Store := preload("res://scripts/save/store.gd")
-const CASES := ["gathered", "pressed", "repaired"]
+const REPAIR_CASES := ["gathered", "pressed", "repaired"]
+const ORE_CASES := ["assembled", "installed", "first_ore"]
 var folder: String
 
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] not in ["write", "read"] or not args[1].is_valid_identifier():
-		push_error("Expected write|read and an isolated batch name")
+	if args.size() != 2 or args[0] not in ["write", "read", "read_repair"] or not args[1].is_valid_identifier():
+		push_error("Expected write|read|read_repair and an isolated batch name")
 		quit(2)
 		return
 	folder = ProjectSettings.globalize_path("res://../tools/runtime-intake/check-runs/formal-first-run/core_start/").path_join(args[1])
@@ -22,9 +23,13 @@ func _run() -> void:
 			return
 		_exercise()
 		_combinations()
+		_first_ore()
 	else:
-		for checkpoint in CASES:
-			_resume(checkpoint)
+		for checkpoint in REPAIR_CASES:
+			_resume(checkpoint, args[0] == "read_repair")
+		if args[0] == "read":
+			for checkpoint in ORE_CASES:
+				_resume(checkpoint)
 	print("Core start %s: %d assertions, %d failures" % [args[0], checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -69,6 +74,7 @@ func _exercise() -> void:
 	expect(not m.repair().ok and not m.core.repaired, "repair requires proximity")
 	_save(m, "pressed")
 	locate(m, -8, 20.5)
+	expect(not m.assemble_collector().ok and not m.install_grid().ok, "repair first even with spare seals")
 	expect(m.repair().ok and m.bag == {Rules.SEAL: 2}, "repair debit")
 	expect(m.power_state().available_kw == 360 and m.feedback(m.core).kind == "ready", "live grid")
 	expect(m.core.items == {"porous_carrier": 2} and m.core.input_cursors.is_empty(), "stock, no delivery")
@@ -80,6 +86,9 @@ func _exercise() -> void:
 	expect(m.material_balance().balanced and m.generated == 0 and m.completed == 0, "separate counters")
 	_save(m, "repaired")
 	_corruption(m)
+	expect(m.assembly_offer().ok and m.assemble_collector().ok, "spare seal needs no extra craft")
+	expect(m.bag == {Rules.SEAL: 1} and not m.assemble_collector().ok, "one frame, even with a spare seal")
+	expect(roundtrip(m) != null, "assembly with a spare seal")
 	var full := Opening.new()
 	full.bag[Rules.RESIN] = 199
 	locate(full, -12.5, 19.5)
@@ -140,7 +149,7 @@ func _corruption(m: Opening) -> void:
 	expect(not Codec.decode(legacy, ID).ok, "old supply rejects repair field")
 
 
-func _resume(checkpoint: String) -> void:
+func _resume(checkpoint: String, read_only := false) -> void:
 	var store := Store.new(folder.path_join(checkpoint))
 	var worlds := store.list_worlds()
 	expect(worlds.size() == 1, checkpoint)
@@ -151,6 +160,10 @@ func _resume(checkpoint: String) -> void:
 	if not result.ok:
 		return
 	var m: Opening = result.model
+	if checkpoint in ORE_CASES:
+		_resume_ore(m, checkpoint)
+		expect(store.save(m).ok, "resave " + checkpoint)
+		return
 	expect(m.material_balance().balanced and m.power_state().available_kw == (360 if checkpoint == "repaired" else 0), "power and stock")
 	locate(m, -3.5, 19.5)
 	expect(not m.gather("yard_resin").ok, "collected stays empty")
@@ -160,7 +173,179 @@ func _resume(checkpoint: String) -> void:
 	locate(m, -8, 20.5)
 	expect(m.repair().ok == (checkpoint != "repaired"), "pay once across processes")
 	expect(m.bag == {Rules.SEAL: 2} and m.core.items == {"porous_carrier": 2}, "same outcome")
+	if read_only:
+		# Previous versions' three checkpoints stay reusable as compatibility fixtures.
+		expect(not m.collector_assembled() and m.kits.collector == 2, "sealed frame on original save")
+		expect(m.assembly_offer().ok and m.assemble_collector().ok, "assemble after old save " + checkpoint)
+		expect(m.kits.collector == 3 and m.bag == {Rules.SEAL: 1}, "only one seal charged")
+		expect(roundtrip(m) != null, "first-batch world as second-batch snapshot")
+		return
 	_pickup(m, "west_scrap")
 	_pickup(m, "west_resin")
 	expect(m.craft_seals(1).ok and m.crafted == 4 and m.bag == {Rules.SEAL: 3}, "three frame seals remain")
 	expect(roundtrip(m) != null and store.save(m).ok, "resave")
+
+
+func _first_ore() -> void:
+	# Reproduce the single-seal route without opening the player's saved world.
+	var m := Opening.new()
+	_pickup(m, "yard_scrap")
+	_pickup(m, "yard_resin")
+	locate(m, -8, 20.5)
+	expect(m.craft_seals(1).ok and m.repair().ok, "one seal spent on repair")
+	m = roundtrip(m)
+	if m == null:
+		return
+	expect(m.bag == {Rules.SCRAP: 4, Rules.RESIN: 2}, "original remainder")
+	expect(not m.assembly_offer().ok and not m.assemble_collector().ok, "need a second seal")
+	expect(m.craft_seals(1).ok and not m.install_grid().ok, "grid requires assembly")
+	locate(m, -29, -11)
+	expect(not m.assemble_collector().ok and not m.install_collector().ok, "no remote assembly or free kit")
+	locate(m, -8, 20.5)
+	expect(m.assemble_collector().ok and m.collector_assembled(), "assemble with newly crafted seal")
+	expect(m.kits.collector == 3 and m.assembly_counts.collector == 0, "frame kept separate from industrial count")
+	expect(m.bag == {Rules.SCRAP: 2, Rules.RESIN: 1} and m.material_balance().balanced, "assembly debit")
+	_save(m, "assembled")
+	var lost_kit := Codec.snapshot(m, ID, "pending", 1)
+	lost_kit.state.kits.collector -= 1
+	expect(not Codec.decode(lost_kit, ID).ok, "assembly cannot lose the paid kit")
+	locate(m, -29, -11)
+	expect(not m.install_grid().ok and not m.install_collector().ok, "need grid confirmed at the core")
+	locate(m, -8, 20.5)
+	var before := Codec.snapshot(m, ID, "p", 1)
+	expect(not m.place("power_junction", Vector2i(-24, -10)).ok, "no partial grid")
+	expect(not m.start_collector().ok and not m.install_collector().ok, "no prebuilt collector")
+	expect(m.grid_offer().ok, "preview the full grid")
+	expect(Codec.snapshot(m, ID, "p", 1).state == before.state, "preview or refusal cannot spend the grid")
+	expect(m.install_grid().ok and m.grid_installed() and not m.install_grid().ok, "one grid")
+	expect(m.entities.size() == 7 and m.kits.power_junction == 6, "exactly six junctions paid")
+	expect(roundtrip(m) != null, "grid before installation")
+	var partial := Codec.snapshot(m, ID, "grid", 1)
+	partial.state.entities.pop_back()
+	partial.state.next_id -= 1
+	partial.state.kits.power_junction += 1
+	partial.state.power_links = partial.state.power_links.filter(func(pair): return partial.state.next_id not in pair)
+	expect(not Codec.decode(partial, ID).ok, "refund cannot legitimize a partial grid")
+	expect(not m.install_collector().ok, "no remote install")
+	locate(m, -27, -11)
+	expect(not m.install_collector().ok and m.kits.collector == 3, "actor blocks placement")
+	locate(m, -29, -11)
+	before = Codec.snapshot(m, ID, "p", 1)
+	expect(not m.install_collector(Line.MINE + Vector2i.RIGHT).ok, "wrong anchor")
+	expect(not m.install_collector(Line.MINE, 1).ok, "wrong direction")
+	expect(not m.place("collector", Line.MINE).ok, "generic placement cannot spend the frame")
+	m.automatic_power = false
+	var node := m.entity_at(Line.JUNCTIONS[0])
+	expect(m.disconnect_power(node.id, m.entity_at(Line.JUNCTIONS[1]).id).ok, "isolate mine junction")
+	expect(not m.install_collector().ok, "junction without supply cannot enable installation")
+	m.automatic_power = true
+	m._refresh_automatic_power()
+	expect(m.mine_offer().ok, "preview after reconnecting")
+	expect(Codec.snapshot(m, ID, "p", 1).state == before.state, "invalid placement retains kit and grid")
+	expect(m.install_collector().ok and not m.install_collector().ok, "install once")
+	var unit := m.entity_at(Line.MINE)
+	if unit.is_empty():
+		expect(false, "missing collector")
+		return
+	expect(not m.salvage(unit.id, true).ok and m.kits.collector == 2, "installed frame cannot be collected again")
+	expect(unit.mineral == "iron_ore" and unit.dir == 0 and not unit.enabled, "dormant iron collector")
+	var outlet := Line.port(unit, "output")
+	expect(Vector2i(outlet.x + outlet.dx, outlet.z + outlet.dz) == Vector2i(-26, -11), "east outlet for the later belt")
+	expect(unit.power_node_id == node.id, "nearest connected junction")
+	m.advance(2)
+	expect(unit.progress == 0 and unit.buffer.is_empty() and m.generated == 0, "idle machine cannot mine")
+	_save(m, "installed")
+	locate(m, -8, 20.5)
+	expect(not m.start_collector().ok, "no remote start")
+	locate(m, -29, -11)
+	expect(m.start_collector().ok and not m.start_collector().ok, "single start")
+	_power_loss(m, unit)
+	expect(unit.buffer == {"iron_ore": 1} and m.outlet_ore() == 1 and m.generated == 1 and m.extracted_by_item.iron_ore == 1, "first real ore")
+	expect(not m.transfer(unit.id, "iron_ore", false, true).ok, "no manual withdrawal")
+	expect(m.material_balance().balanced and not m.started() and m.completed == 0, "no feed or smelting")
+	_save(m, "first_ore")
+	_ore_corruption(m)
+
+
+func _power_loss(m: Opening, unit: Dictionary) -> void:
+	var half := m.collector_cycle(unit) / 2
+	m.advance(half)
+	var progress: float = unit.progress
+	expect(progress > 0 and unit.buffer.is_empty(), "no early ore")
+	# Cut this endpoint in a test model only. Rejoin the same automatic grid.
+	m.automatic_power = false
+	expect(m.disconnect_power(unit.power_node_id, unit.id).ok, "test disconnect")
+	m.advance(2)
+	expect(unit.progress == progress and m.generated == 0, "no work without power")
+	m.automatic_power = true
+	m._refresh_automatic_power()
+	expect(m.set_device_enabled(unit.id, false).ok, "stop mid-cycle")
+	m.advance(2)
+	expect(unit.progress == progress and m.generated == 0, "no work while stopped")
+	expect(roundtrip(m) != null, "stopped mid-cycle")
+	expect(m.start_collector().ok, "restart")
+	m.advance(half)
+
+
+func _ore_corruption(m: Opening) -> void:
+	var good := Codec.snapshot(m, ID, "first", 1)
+	var mutations := {
+		"duplicate frame": func(s): s.kits.collector += 1,
+		"free junction": func(s): s.kits.power_junction += 1,
+		"industrial assembly": func(s): s.assembly_counts.collector = 1,
+		"refunded seal": func(s): s.bag.seal = 1,
+		"moved junction": func(s): s.entities[1].x += 1,
+		"missing link": func(s): s.power_links.pop_back(),
+		"manual grid": func(s): s.automatic_power = false,
+		"disconnected endpoint": func(s): s.entities[-1].power_node_id = 0,
+		"wrong direction": func(s): s.entities[-1].dir = 1,
+		"wrong mineral": func(s): s.entities[-1].mineral = "crystal",
+		"wrong anchor": func(s): s.entities[-1].x -= 1,
+		"missing switch": func(s): s.entities[-1].erase("enabled"),
+		"negative progress": func(s): s.entities[-1].progress = -1,
+		"fractional power tick": func(s): s.entities[-1].progress = m.STEP / 2,
+		"almost complete tick": func(s): s.entities[-1].progress = 1.0 - 1.0e-12,
+		"completed cycle": func(s): s.entities[-1].progress = 1.0,
+		"extra ore": func(s): s.entities[-1].buffer.iron_ore += 1,
+		"wrong extraction": func(s): s.extracted_by_item.iron_ore += 1,
+		"wrong production": func(s): s.generated += 1,
+	}
+	for label in mutations:
+		var broken := good.duplicate(true)
+		mutations[label].call(broken.state)
+		expect(not Codec.decode(broken, ID).ok, "reject " + label)
+	# An internally balanced shipment is still impossible before its first cycle.
+	var too_early := good.duplicate(true)
+	too_early.state.time = 0.0
+	too_early.state.statistics_ticks = 0
+	expect(not Codec.decode(too_early, ID).ok, "reject first ore without time to mine")
+
+
+func _resume_ore(m: Opening, checkpoint: String) -> void:
+	expect(m.collector_assembled() and m.assembly_counts.collector == 0 and m.crafted == 2, "one starter frame")
+	expect(m.bag == {Rules.SCRAP: 2, Rules.RESIN: 1} and m.material_balance().balanced, "no repeated charge")
+	expect(m.core.items == {"porous_carrier": 2} and m.power_state().available_kw == 360, "core stock and power")
+	locate(m, -8, 20.5)
+	expect(not m.assemble_collector().ok and not m.repair().ok, "no reissue on continue")
+	if checkpoint == "assembled":
+		expect(not m.grid_installed() and m.kits.collector == 3 and m.entities.size() == 1, "pending kit restored")
+		expect(m.install_grid().ok, "build grid after continue")
+		locate(m, -29, -11)
+		expect(m.install_collector().ok, "place saved kit")
+	else:
+		expect(m.grid_installed() and not m.install_grid().ok, "no duplicate grid")
+		locate(m, -29, -11)
+	var unit := m.entity_at(Line.MINE)
+	expect(not unit.is_empty() and m.kits.collector == 2 and not m.install_collector().ok, "single installation")
+	if unit.is_empty():
+		return
+	if checkpoint == "first_ore":
+		expect(unit.enabled and unit.buffer == {"iron_ore": 1} and m.generated == 1, "ore survives unchanged")
+		m.advance(m.collector_cycle(unit) / 2)
+		expect(unit.progress > 0 and unit.buffer.iron_ore == 1 and m.generated == 1, "no duplicated ore")
+	else:
+		expect(not unit.enabled and unit.buffer.is_empty() and m.generated == 0, "continue dormant")
+		expect(m.start_collector().ok, "start after continue")
+		m.advance(m.collector_cycle(unit))
+		expect(unit.buffer == {"iron_ore": 1} and m.generated == 1, "one ore from resumed machine")
+	expect(m.material_balance().balanced and roundtrip(m) != null, "balanced first ore " + checkpoint)
