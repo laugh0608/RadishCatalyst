@@ -18,8 +18,8 @@
 
 ## 素材来源
 
-- 主管线：AI 生成，提示词与风格规范见 [AI Art Prompt Library](../reference/ai-art-prompts.md)。
-- 补位与兜底：CC0 免费素材包，见 [Free Asset Pack Candidates](../reference/free-asset-pack-candidates.md)；角色行走动画优先由素材包承担。
+- 主管线：AI 生成，提示词与风格规范见 [AI Art Prompt Library](../pre-formal/reference/ai-art-prompts.md)。
+- 补位与兜底：CC0 免费素材包，见 [Free Asset Pack Candidates](../pre-formal/reference/free-asset-pack-candidates.md)；角色行走动画优先由素材包承担。
 - 设备风格锚点定稿存 `assets/reference/style-anchor.png`；宽幅场景的构图、透视、尺度与密度同时以 [首屏宽幅参考原图](https://github.com/laugh0608/RadishCatalyst/blob/2fe1320b710daf070a383eed4e00c972933b7bb2/assets/concept-art/2026-06-25-demo-first-screen-wide-reference.png) 为参照。
 
 ## 范围与分包（串行推进）
@@ -108,7 +108,7 @@
 
 2026-07-12 最终结果：两轮各 3 张候选均无可定稿项。第二轮已能把晶体工作面移到右侧，并分别改善路径或插槽，但没有候选同时满足连续路径、`1 + 3~4` 交互插槽、静态 / 交互设施语义与 HUD 安全区。根因主要是生成模型不能稳定控制多项精确空间约束，次要是单张生成式场景板不适合作为运行时玩法装配底板；不是继续细化提示词可以解决的问题。
 
-决策：触发两轮失败闸门，停止第三轮生成，不进入 `R2-B` / `R2-C` / `R2-D`。候选保留在 `assets/art-intake/2026-07-12-batch01/` 与 `batch02/` 作为失败证据；后续路线由 [Project Purpose And Solo AI Development Review](../planning/project-purpose-and-solo-ai-development-review.md) 重新决定。
+决策：触发两轮失败闸门，停止第三轮生成，不进入 `R2-B` / `R2-C` / `R2-D`。候选保留在 `assets/art-intake/2026-07-12-batch01/` 与 `batch02/` 作为失败证据；后续路线由 [Project Purpose And Solo AI Development Review](../pre-formal/planning/project-purpose-and-solo-ai-development-review.md) 重新决定。
 
 ### P2 三区扩展包
 

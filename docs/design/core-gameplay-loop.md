@@ -1,29 +1,29 @@
+---
+maintenance: living
+---
+
 # Core Gameplay Loop
 
-更新时间：2026-09-19（补充方向与适用范围；原型证据截止 2026-06-27）
+## 正式项目的经营循环
 
-当前适用说明：产品优先级以 [Production-Centered Direction](../product/production-centered-direction.md) 为准，化工生产经营是主要乐趣，探索为生产提供资源、问题和长期目的。下文 ARPG、世界压力及区域推进内容保留为既有设计和历史原型记录，不代表当前功能范围或战斗已解冻。新增“从发现到掌握”的体验目标与设计建议见 [Discovery And Industrial Reproduction](discovery-and-industrial-reproduction.md)。
+玩家在现场建设工厂，识别缺料、供电和物流问题，调整产线并从实际产出判断结果。工业制品使玩家能去新的地方，新地点又提供下一轮生产需要的资源或线索。[生产经营方向](../product/production-centered-direction.md)说明这一循环为什么值得重复。
 
-口径说明（2026-07-25）：核心循环设计与介质无关，继续有效；文中涉及 12 区纵切或写实资产的验证记录属于冻结旧纵切。当前空间工厂的具体建造与物流规则见 [Spatial Factory Building And Logistics](spatial-factory-building-and-logistics.md)。
+| 环节 | 当前可观察的结果 | 设计依据 |
+| --- | --- | --- |
+| 让生产运转 | 从预置设施启矿，接通回程，把自产板材送去组装 | [默认首程](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据) |
+| 用产出扩建 | 收到构件包，装配第二台炉，供电、接带并确认交付 | [扩建完成事实](../architecture/formal-game-runtime-v1.md#facts) |
+| 让产出支持探索 | 玩家自主选择是否研究、建设催化剂线和开通外矿道 | [样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺) |
+| 带回收益 | 富晶经过加工，玩家实际取到催化剂 | [外矿道回报](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道) |
 
-## 文档目的
+[单核心开局](../features/factory-first-journey-core-start-v1.md#batches)单独验证起步设备怎样由玩家取得。只把已开放的操作计入对应版本，首矿和整线的顺序见[当前计划](../planning/current.md#next-actions)。
 
-这份文档用于把项目上位方向转成后续 MVP、原型和系统设计都能引用的核心循环。
+[M1](../planning/roadmap.md#m1)验证五步主线、可读性与续档，后两项可选操作另记。[M2](../planning/roadmap.md#m2)拟观察玩家在没有明确任务要求时，会不会为一个目标主动修改产线，并解释调整前后的差异。有关持续生产价值的判断见[从发现到掌握](discovery-and-industrial-reproduction.md#待验证的成功与失败信号)。
 
-它不是功能清单，也不规定具体数值。它只回答：
+## 早期远征循环与原型记录
 
-- 玩家为什么反复出门。
-- 玩家为什么反复回基地。
-- 化工基地、探索战斗、角色成长和区域解锁如何互相推动。
-- 哪些循环关系是首版必须守住的。
+以下各节保留截至 2026-06-27 的旧纵切设计与验证背景。“当前”“首版”和后续建议均指当时。战斗、污染、十二区与多星球不进入正式首程。[旧二维空间工厂](../archive/pre-formal/design/spatial-factory-building-and-logistics.md)另有独立的建造与物流规则。
 
-## 核心循环一句话
-
-**基地准备远征，远征带回样本和资源，基地把它们转化为装备、工艺和通行能力，再推动玩家进入更危险的新区域。**
-
-这条循环必须比单独的“建工厂”或“刷怪掉材料”更强。
-
-## 主循环
+## 旧纵切主循环
 
 1. 基地准备  
    玩家整理库存、制造补给、检查装备、处理污染、确认设备状态。
@@ -220,7 +220,7 @@
 - 不让战斗系统脱离基地后勤。
 - 不让联机成为首版循环成立的前提。
 
-## 对后续文档的要求
+## 旧纵切的后续设计要求
 
 后续 `mvp-feature-list.md`、`resources-and-process-chain.md`、`maps-and-regions.md` 和角色成长文档，都应能指回这条循环。
 

@@ -11,6 +11,7 @@ RadishCatalyst 是一款以异星化工生产经营为核心、探索反哺生�
 ## Start Here
 
 - 项目文档总入口：[docs/README.md](docs/README.md)
+- [产品路线图](docs/planning/roadmap.md) · [六大能力与子专题](docs/features/capability-map.md)
 - [项目架构与进度图](docs/architecture/architecture-map.html)（在本地浏览器打开，可搜索模块与查看上下游）
 - 正式项目工程：[game/README.md](game/README.md) · [运行时架构图](docs/architecture/formal-game-runtime-v1.md#runtime)
 - 旧二维空间工厂玩家帮助：[wiki/guides/spatial-factory-basics.md](wiki/guides/spatial-factory-basics.md)
@@ -24,24 +25,24 @@ RadishCatalyst 是一款以异星化工生产经营为核心、探索反哺生�
 ## Repository Hygiene
 
 - 仓库文本文件统一使用 UTF-8（无 BOM）、LF 和文件末尾换行；默认格式由 `.editorconfig` 和 `.gitattributes` 约束。
-- 提交前至少执行匹配的最小验证；涉及客户端状态、任务、存档、场景或脚本时，优先执行客户端聚合验证。
+- 提交前至少执行匹配的最小验证；正式 `game/` 按[探针与隔离试玩](game/tests/README.md)选取验证。启动 Godot 前须取得[本次授权](docs/process/agent-collaboration.md#godot-启动授权)，包括导入和 headless。
 - 当前仓库还没有 Docker 构建入口；根目录 `.dockerignore` 只提供保守的上下文裁剪基线，避免把编辑器缓存、Git 元数据和生成目录打进未来容器上下文。
 
-常用检查命令：
+仓库静态检查
 
 ```powershell
 pwsh ./scripts/check-repo.ps1
-pwsh ./scripts/check-client.ps1
+pwsh ./scripts/check-docs.ps1
 ```
 
 macOS / Linux / Git Bash / zsh 可执行：
 
 ```bash
 ./scripts/check-repo.sh
-./scripts/check-client.sh
+./scripts/check-docs.sh
 ```
 
-正式工程使用 [Game Probes](game/tests/README.md) 验证模型、存档与正式 Boot。`check-client` 仅用于旧 Demo 回查。
+旧 `client/` 静态复查单独使用 `CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh`。PowerShell 见[本地验证](CONTRIBUTING.md#本地验证)。
 
 ## Repository Layout
 

@@ -1,4 +1,10 @@
+---
+maintenance: frozen
+---
+
 # Save Data Model - 原则与分层
+
+> 以下是早期存档分层与文件布局建议。正式单机的字段、世界身份与读回规则以[正式存档合同](formal-game-runtime-v1.md#save-contract)为准。
 
 返回：[Save Data Model](save-data-model.md)
 

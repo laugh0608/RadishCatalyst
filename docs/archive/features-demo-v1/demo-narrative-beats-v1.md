@@ -19,7 +19,7 @@
 ## 与整体规划的关系
 
 - 服务 [Demo First Playable Slice Assembly V1](demo-first-playable-slice-assembly-v1.md)。
-- 承接 [Worldbuilding Premise](../product/worldbuilding-premise.md) 与 [Narrative And Quest Framework](../design/narrative-and-quest-framework.md)。
+- 承接 [Worldbuilding Premise](../../product/worldbuilding-premise.md) 与 [Narrative And Quest Framework](../../design/narrative-and-quest-framework.md)。
 - 遵守“工业现场任务记录 + 异星异常调查”的叙事定位。
 
 ## 当前已有基础

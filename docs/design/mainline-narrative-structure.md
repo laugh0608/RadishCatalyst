@@ -1,4 +1,10 @@
+---
+maintenance: frozen
+---
+
 # Narrative And Quest Framework - 主线叙事结构
+
+> 本文保存旧纵切的首版叙事设想。正式世界观仍在评审，当前首程目标按[生产事实](../architecture/formal-game-runtime-v1.md#facts)派生。
 
 更新时间：2026-06-24
 

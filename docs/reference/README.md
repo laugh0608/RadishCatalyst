@@ -1,32 +1,17 @@
-# Reference Documents
+# 参考资料
 
-本目录保存两类内容：
+## 正式规则与方法参考
 
-- 可长期复用的说明型参考文档，例如数据字典、内容编写手册。
-- 早期方案、外部建议和参考材料。
+- [现行授权与隔离要求](../process/agent-collaboration.md#godot-启动授权) · [正式工程验证入口](../../game/tests/README.md)
+- [Godot 操作参考与旧例](godot-runtime-verification-guide.md)
+- [历史资产盘点](asset-inventory-and-transition-v1.md) · [制作与导出映射](asset-source-and-export-map.md)
 
-其中外部建议和早期方案不默认代表当前项目定稿；说明型参考文档则应尽量与当前实现保持同步。
+## 旧工程资料
 
-## Current Reference Guides
+- [旧数据、布局、视觉与题材提纲](../archive/pre-formal/reference/README.md) · [像素规范](pixel-art-and-grid-standard.md) · [D2 布局与预算](factory-integrated-demo-layout-and-budget.md)
 
-- [Asset Inventory And Transition](asset-inventory-and-transition-v1.md)；[Asset Source And Export Map](asset-source-and-export-map.md)
-- [Factory Camera Study Layout And Framing](factory-camera-study-layout-and-framing.md)
-- [Client Data Dictionary](client-data-dictionary.md)
-- [Content Authoring Guide](content-authoring-guide.md)
-- [Godot Runtime Verification Guide](godot-runtime-verification-guide.md)
-- [Pixel Art And Grid Standard](pixel-art-and-grid-standard.md)
-- [Visual Direction Decision Framework](visual-direction-decision-framework.md)
-- [AI Art Prompt Library V2](ai-art-prompts.md)
-- [L3 Building Art Prompts](l3-building-art-prompts.md)
+## 外部研究与早期方向
 
-## Historical / External References
-
-- [Riftbreaker Camera And Visual Study](riftbreaker-camera-and-visual-study.md)
-- [Endfield Production Planning Study](endfield-production-planning-study.md)
-- [DSP Online Production Study](dsponline-production-study.md)
-- [Factory Game Production Study](factory-game-production-study.md)
-- [Chemical Automation Game Outline](chemical-automation-game-outline.md)
-- [Cultivation Game Outline](cultivation-game-outline.md)
-- [Community Advice](community-advice.md)
-- [Deepseek Advice](deepseek-advice.md)
-- [VOXELSKY Review And Slice Direction](voxelsky-review-and-slice-direction.md)
+- [镜头与视觉研究](riftbreaker-camera-and-visual-study.md) · [生产规划研究](endfield-production-planning-study.md) · [DSP Online](dsponline-production-study.md) · [工厂游戏研究](factory-game-production-study.md)
+- [VOXELSKY 对照](voxelsky-review-and-slice-direction.md) · [社区建议](community-advice.md) · [DeepSeek 建议](deepseek-advice.md)
+- [早期化工提纲](chemical-automation-game-outline.md)

@@ -1,23 +1,25 @@
-# Visual And UI Direction
+---
+maintenance: living
+---
 
-更新时间：2026-11-22
+# Visual And UI Direction
 
 ## 当前适用范围
 
-萝卜SAMA已确认[整合基线](../planning/demo-consolidation-proposal.md)中的 **Godot 3D / 风格化工业科幻**方向；2026-11-01 亲测 R1-A 后选定 **C2 透视正向、默认 21 格、跟随角色**作为后续镜头基线，并要求距离 / 高度可调。正式整合工厂已使用该镜头，旧规则世界沿用各自的视角。本篇统一气质与 UI，具体素材、足印及可见验收见功能合同。
+`game/` 沿用 C2 透视跟随。正式美术采用[方向 A「精密工程套件」](../design/formal-art-bible-v1.md)，核心 L1 是已确认的精细度基线。灰盒阶段先解决端口、流向、遮挡与施工反馈，代表资产和整屏分别按[正式美术小样计划](../design/formal-art-proof-plan-v1.md)验收。
 
 [Pixel Art And Grid Standard](../reference/pixel-art-and-grid-standard.md)只服务保留二维切片；旧像素角色 / ARPG HUD 的代表稿与机械参数不约束新 3D 世界，不改写其历史证据。
 
 ## 世界画面基线
 
 - 清晰、克制的异星工业现场；设备轮廓、端口、真实物流流向、角色和障碍易辨认。
-- 整合工厂主视角使用 C2，俯角 50°、初始 yaw=0°、垂直 FOV=35°、默认中心 span=21，保持角色跟随。远处定位与人物位置区别明确。滚轮沿视线调节 16–28 格，距离与高度同时变化，俯角和 FOV 保持。建造时显示逻辑网格、占地与接口。
+- [正式相机](../../game/scripts/world/slice_world.gd)的普通视角俯角 50°、初始 yaw=0°、垂直 FOV=35°。滚轮改变相机到目标点的距离，默认 21 格，范围 16–28 格。接带、单核心开局和设备面板可调整取景，保留角色、设备及关键端口。
 - 设备以导入 GLB / Node3D、地表 / 场景和自有图标构成主体；高亮、范围、状态灯与选择描边作为动态辅助。
-- 青灰工业设备、浅色地表、蓝绿异星资源，少量琥珀 / 红用于警示；具体色值由新代表场景验证，不直接套旧像素色板。
-- 核心有区别于加工设备的轮廓和可读输入 / 输出口。等级通过明确结构或局部模块变化表现，不扩大已建核心碰撞与端口而挤毁玩家产线。
-- 金属板、炭粉、催化剂、燃料电芯与储能设施使用不同轮廓 / 图标，避免把燃料余时与储能电量混为一物。
+- 正式材质按[色板](../design/formal-art-bible-v1.md#3-色板)区分浅壳、青灰结构、深色端口和暖砂地表。蓝绿、琥珀、红用于功能提示，同时用图标、形状或文字传达状态。
+- 核心有区别于加工设备的轮廓和可读输入 / 输出口。若后续表现等级，优先通过明确结构或局部模块变化表达，不扩大已建核心碰撞与端口而挤毁玩家产线。
+- 金属板、催化剂、燃料电芯等使用不同轮廓 / 图标，避免把燃料余时与储能电量混为一物。
 
-## 视角参考与待定项
+## 视角选择与旧 Demo 证据
 
 2026-11-01 萝卜SAMA指定本机外部参考 `/Users/luobo/Downloads/游戏UI参考/20260730220747.png` 与 `/Users/luobo/Downloads/游戏UI参考/20260730221144.png`，并确认作品为《银河破裂者》。已直接查看原图；文件未复制入仓库，不作为可分发资产或可移植的验证依赖。
 
@@ -27,15 +29,15 @@
 
 官方资料已确认原作以固定高度俯视相机、面向该观察尺度的模型 / 法线细节、材质光照及局部遮挡揭示共同形成画面；公开的约 25 米高度不能直接当作本项目参数。具体来源、未知投影 / FOV 边界、水平朝向与尺度的验证分工见[银河破裂者视角研究](../reference/riftbreaker-camera-and-visual-study.md)。本项目是否需要局部消隐须另经样板判断，不因查到原作实现就直接新增系统。
 
-代表场景仍须同时观察普通移动、密集产线、近身设备、建造网格 / 端口，以及正常 / 最小窗口。若构图造成人物或接口长期被遮挡，先复核相机与场景组织。正式基础整合的 R2 核心和基础反应器已按 C2 复核默认视角、建造预览、端口与近身操作。[核心验收](../devlogs/2026-W47.md#r2-foundation-integration) · [反应器验收](../devlogs/2026-W47.md#e-r2-reactor-foundation)
+代表场景仍须同时观察普通移动、密集产线、近身设备、建造网格 / 端口，以及正常 / 最小窗口。若构图造成人物或接口长期被遮挡，先复核相机与场景组织。旧 `client/` 基础整合的 R2 核心和基础反应器已按 C2 复核默认视角、建造预览、端口与近身操作。[核心验收](../devlogs/2026-W47.md#r2-foundation-integration) · [反应器验收](../devlogs/2026-W47.md#e-r2-reactor-foundation)
 
 ## 资产定稿方式
 
 先在同一代表场景核对核心、一种加工设备、传送带 / 端口、角色、地表和面板，再锁定模型单位、原点、足印、接口、材质 / 光照与缩放规范。沿已有可编辑资产管线补齐功能，不让程序方块承担正式设备主体。
 
-既有资产的正式 / 共用 / 二维 / 实验归属见[资产盘点](../reference/asset-inventory-and-transition-v1.md)，重制前先核对[制作来源与导出映射](../reference/asset-source-and-export-map.md)。新代表场景选材不直接覆盖当前运行模型，历史像素锚点不作为新 3D 全项目锚点。
+旧 Demo 的[资产盘点](../reference/asset-inventory-and-transition-v1.md)、[来源映射](../reference/asset-source-and-export-map.md)、[R1 镜头与代表场景](../archive/pre-formal/features/factory-camera-and-representative-scene-v1.md)和 [R2 首件规范](../archive/pre-formal/design/factory-representative-asset-brief-v1.md#r2-first-asset-baseline)仅供溯源和比例对照。正式运行资产按审核结果进入 `game/assets/`，候选与旧模型均不能直接替代正式验收。
 
-首轮按[R1 镜头与代表场景](../features/factory-camera-and-representative-scene-v1.md)推进：R1-A 已选 C2，R1-B 的四面核心轮廓与 R1-C / D 代表场景已获认可，应用口径见 [R2 首件规范](../design/factory-representative-asset-brief-v1.md#r2-first-asset-baseline)。正式设置菜单后续随客户端整合接入，本轮不新增设置持久化。[资产需求](../design/factory-representative-asset-brief-v1.md)与[取景核算](../reference/factory-camera-study-layout-and-framing.md)继续区分设计、样板与认可。
+正式小样复核应复用[灰盒物流视线](../features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)中的站位与遮挡场景，核对玩家能否辨认进料方向、出口和真实交付。
 
 最终模型精细度、角色动画和完整量产资产范围未冻结；不新开介质对照或全资产重做。图像生成 / 素材落盘遵循[工作流](../process/image-generation-and-review-workflow.md)，新增外部资产 / 工具仍需按项目授权。
 
@@ -46,6 +48,8 @@
 世界标签、物品格、用途、端口和流向共同解释生产。面板以本项目名称 / ID / 图标为准，参考游戏只提供读法，不复制页面或素材。玩家无需阅读开发文档才能理解物品用途。
 
 ## 信息层级
+
+下表描述长期信息组织。正式首程已开放的取放、投料、交互范围和提示见[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)及[单核心维修](../features/factory-first-journey-core-start-v1.md#repair)。等级、完整诊断与储能面板留待对应能力开放。
 
 | 层级 | 内容 |
 | --- | --- |
@@ -59,12 +63,12 @@
 
 - 核心显示基础供电能力，发电机显示启用、燃料、额定功率、剩余燃烧时间和实际释能；低负载仍燃烧时显示弃能去向。
 - 可用容量不等于当前发电 / 用电；暂停、缺燃料、断网和手动停机有不同原因。
-- 储能在后续支线显示容量、当前电量、充放功率和趋势；燃料电芯不使用同一套“电池百分比”指代储能。
-- 新旧世界面板按各自规则解释；V8 的按需补电不能显示成新版固定燃烧。
+- 若引入储能，应显示容量、当前电量、充放功率和趋势；燃料电芯不使用同一套“电池百分比”指代储能。
+- 旧 Demo 的 V8 按需补电与整合版固定燃烧各自保留。正式首程的预置电芯及耗用依据见[正式供给规则](../../game/scripts/save/README.md#首程供给)。
 
 ## 输入、可访问性与验证
 
-沿鼠键、WASD、近身设备、鼠标 / Tab / F 同一焦点的既有边界；面板遮挡、建造 / 拖铺、失焦和取消需一致处理。暂停同时停止移动与生产，失焦仍生产的现行规则明确提示。
+当前灰盒采用鼠键、WASD 和近身操作。打开背包或设备面板时角色停止移动，生产继续。失焦取消拖动与施工预览，面板保留。回到窗口后需要重新拖动才能提交。失焦期间的模型时间与前台体验时间[分别记录](../../game/tests/README.md#如何读首玩计时)。
 
 文字 / 图标 / 形状共同表达状态，避免仅靠颜色。普通与最小窗口、拉远、密集设备和关键中文必须可读；核心端口密度不能依靠常驻大段文字解释。
 
@@ -72,4 +76,4 @@
 
 ## 后续范围
 
-世界观气质见 [Worldbuilding Premise](worldbuilding-premise.md)，当前批次见 [Current Plan](../planning/current.md)。战斗 HUD、天气 / 夜间危险、立绘和完整地图视觉按未来实际玩法另定；玩家 Wiki / 官方工具复用语义与物品数据，不要求把桌面游戏面板照搬网页。
+世界观候选见 [Worldbuilding Premise](worldbuilding-premise.md)，当前批次见 [Current Plan](../planning/current.md)。战斗 HUD、天气 / 夜间危险、立绘和完整地图视觉按未来实际玩法另定；玩家 Wiki / 官方工具复用语义与物品数据，不要求把桌面游戏面板照搬网页。

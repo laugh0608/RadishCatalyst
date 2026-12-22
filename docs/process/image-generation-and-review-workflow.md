@@ -1,10 +1,17 @@
+---
+maintenance: normative
+---
+
 # Image Generation And Review Workflow
 
-更新时间：2026-11-01
+更新时间：2026-12-22
 
 ## 用途
 
-本文定义 AI 图像生成、候选落盘、批次交接和图像读取的稳定工作流。仅在生成或密集审阅图像时按需读取；现行 3D 气质 / 资产方向以[视觉方向](../product/visual-and-ui-direction.md)为准；保留二维的像素网格、调色板与尺寸以 [Pixel Art And Grid Standard](../reference/pixel-art-and-grid-standard.md) 为准，具体素材目标仍以当前功能专题和提示词库为准。
+本文用于 AI 图像生成、候选落盘和审阅交接。开始前先确认目标工程与素材用途。
+
+- 正式 `game/` 依据[视觉方向](../product/visual-and-ui-direction.md)、[正式美术规范](../design/formal-art-bible-v1.md)和[小样计划](../design/formal-art-proof-plan-v1.md)。三维主体采用导入模型与 `Node3D`，生成的概念图只作设计参考。候选通过对应验收后，运行资源按实际接入范围放入 `game/assets/`。
+- 旧 Demo `client/` 的二维素材才使用[像素网格规范](../reference/pixel-art-and-grid-standard.md)与[旧提示词库](../archive/pre-formal/reference/ai-art-prompts.md)。旧线产物仅接入 `client/assets/`，保留[来源与导出记录](../reference/asset-source-and-export-map.md)供回查。
 
 ## 会话拆分
 
@@ -22,7 +29,7 @@
 
 ## 候选落盘
 
-- 项目用生成结果必须在继续下一次生成前保存到 `$CODEX_HOME/generated_images/`，并复制到忽略提交的 `assets/art-intake/YYYY-MM-DD-batchNN/`。
+- 项目用生成结果必须在继续下一次生成前保存到 `$CODEX_HOME/generated_images/`，并按[候选批次说明](../../assets/art-intake.md)复制到忽略提交的 `assets/art-intake/YYYY-MM-DD-batchNN/`。
 - 候选使用可辨识素材类别、方向和版本的语义化文件名；不要只保留工具默认名称。
 - 明确属于一次性预览或头脑风暴、不会进入项目审阅链的图片，可以只保留在 `$CODEX_HOME/generated_images/`。
 - 每个批次维护 `_manifest.md`，至少记录素材类别、真相源、调用计数、候选文件、关键参数或提示、哈希 / 尺寸（适用时）、当前选择与淘汰原因、是否允许继续。
@@ -49,4 +56,4 @@
 - 审阅先判断素材是否满足玩家结果、介质、网格、方向、尺寸和家族一致性，再判断局部色彩与装饰；不以局部调色掩盖介质或结构失败。
 - 联系表用于快速导航，不替代对入选单图、透明度、锚点、像素边缘和原生比例的必要精查。
 - 批次收口时明确列出：入选候选、未入选原因、仍需人工判断的项目、下一阶段名称、落盘目录和 manifest 路径。
-- 进入 Godot、场景接入或玩家可见验证后，遵循 [Godot Runtime Verification Guide](../reference/godot-runtime-verification-guide.md) 和当前专题，不把生成成功写成接入或视觉验收通过。
+- 审阅通过只覆盖具名候选。接入时按[资产管线](../design/formal-art-proof-plan-v1.md#资产来源与管线)核对来源、许可、导出与导入记录。需要启动 Godot 时，先取得[当次授权](agent-collaboration.md#godot-启动授权)，按[正式探针与隔离试玩](../../game/tests/README.md)或[旧工程示例](../reference/godot-runtime-verification-guide.md)核对工程和隔离目录，分别记录运行、截图和人工反馈。

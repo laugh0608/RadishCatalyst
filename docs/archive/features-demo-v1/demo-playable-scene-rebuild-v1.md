@@ -17,7 +17,7 @@
 ## 与整体规划的关系
 
 - 继续服务 [Demo First Playable Slice Assembly V1](demo-first-playable-slice-assembly-v1.md)。
-- 承接 [Visual And UI Direction](../product/visual-and-ui-direction.md) 的“清晰克制的工业科幻现场界面”方向。
+- 承接 [Visual And UI Direction](../../product/visual-and-ui-direction.md) 的“清晰克制的工业科幻现场界面”方向。
 - 暂停把 [Demo Base Handoff Assetized Scene V1](demo-base-handoff-assetized-scene-v1.md) 作为当前主线；其经验保留为素材和风险记录，不继续围绕 #2 / #3 追加同类图层修补。
 
 ## 触发原因

@@ -1,10 +1,14 @@
+---
+maintenance: normative
+---
+
 # Agent Collaboration
 
-更新时间：2026-08-22
+更新时间：2026-12-22
 
 ## 用途
 
-本文承接 `AGENTS.md`、`CLAUDE.md` 不适合在每次任务启动时全量加载的协作细则。根入口只保留跨任务、跨阶段且必须立即生效的长期约束；当前状态仍以 [Current Plan](../planning/current.md) 为准，具体功能、架构和验证合同仍以对应专题文档为准。
+本文承接 `AGENTS.md` 按任务读取的协作细则。根入口只保留跨任务、跨阶段且必须立即生效的长期约束；当前状态仍以 [Current Plan](../planning/current.md) 为准，具体功能、架构和验证合同仍以对应专题文档为准。
 
 ## 三层文档职责
 
@@ -20,16 +24,18 @@
 
 ## 规划层级与进度来源
 
-- 整体规划由产品方向与整合基线维护目标、范围和阶段出口；[功能索引](../features/README.md)按六条能力主线维护唯一大专题 / 子专题地图。阶段整合包可以跨多个能力，必须明确牵头与协同，不代替长期能力归属。
-- 每个子专题明确价值、边界、权威设计、依赖、切片、任务与完成条件；各切片只有一个主要归属，原 E / V / D / R 等编号、目录和历史身份保留。技术合同可留在 architecture，通过地图关联，不复制第二份正文。
-- 细项任务状态、验收标准和结果来源在所属合同；整合总合同只维护联合顺序、首包发布条件和跨能力退出，current / daily-start 只引用摘要。阶段包与功能合同不得各维护同一项待办。
-- 分开记录方案状态（草案 / 已确认 / 已替代）、执行状态（待开始 / 进行中 / 待验收 / 已完成，附阻塞 / 暂停）和验证事实。离线预算、工程断言、样板、自然路径、人工反馈和目标平台各自绑定版本与证据，不互相替代。
-- 验收标准由正式合同定义，实际结果引用周志和证据；每期完成只覆盖其内容身份与范围，长期专题记录已交付基线和剩余事项，不按文档或勾选数量计算进度。旧二维、旧世界和新整合合同不混报完成。
+- [产品方向](../product/production-centered-direction.md)说明核心体验。[总体路线图](../planning/roadmap.md)定义产品里程碑的目标与验证问题。[正式工程重置](../planning/formal-project-reset-v1.md)解释工程迁移步骤。远期方向不自动进入开发日程。
+- [Current Plan](../planning/current.md)统一维护阶段进度、执行顺位、冻结项和退出矩阵。[Daily Start](../planning/daily-start.md)只引导接手人找到本轮工作和必须保留的证据。
+- [能力专题地图](../features/capability-map.md)是六条能力主线与子专题的唯一归属表。每个子专题和实施切片有一个主要归属，跨能力的阶段包说明牵头与协同。保留历史编号与适用工程，旧 Demo 的整合合同只作对照。
+- 功能合同维护玩家价值、范围、依赖、行为、失败恢复、实施切片与验收细节。技术合同可留在 `architecture/` 并由功能合同引用。阶段包只定义联合顺序和跨能力验收，不再复制子专题待办。
+- 区分方案是否确认、执行进度和验证事实。周志记录候选版本、起步供给、测试方式和结果。架构图与交接摘要按来源派生，不按节点或勾选数计算完成率。
+
+按[文档标准](../STANDARDS.md)分级同步。A 级同批更新受影响的合同正文与当前规划。B 级将进度变更写入当前规划，专题自身完成状态改变时同步元数据，重要证据记入周志。C 级不追加无关文档。若入口、交接或[进度图](../architecture/architecture-map.html)展示的事实发生变化，同步相关链接与摘要，核对前置关系和证据范围。
 
 ## 判断顺序
 
 1. 先遵循萝卜SAMA在当前任务中的明确要求。
-2. 再遵循 `AGENTS.md` / `CLAUDE.md` 的启动级约束。
+2. 再遵循 `AGENTS.md` 的启动级约束。
 3. 根据根入口的任务路由读取必要 `docs/` 真相源。
 4. 通过当前代码、配置、测试和验证结果确认实现事实。
 5. 文档与实现冲突时，不静默选择一方；先判断哪一侧过期，再在当前范围内统一口径。
@@ -71,10 +77,10 @@
 ## 验证与留痕
 
 - 按风险选择定向测试、静态检查、构建、运行时断言、截图和人工路径；不要求每个改动都运行全量检查，也不把未执行验证写成通过。
-- 人工复测优先从 [Development Retest Baselines](../design/development-retest-baselines.md) 选择相关段落；涉及早期链路、共享任务 / HUD / 地图、存档迁移或大包收口时，再回到适用的全链基线。
-- 玩家可见功能按 [Godot Runtime Verification Guide](../reference/godot-runtime-verification-guide.md) 使用正式入口、隔离存档和截图。
-- 自动检查和人工复测产物使用仓库内忽略提交的规定目录，不写系统临时目录，不覆盖生产版 `user://saves/slice/`。
-- 重要阶段性推进、关键决策、失败复盘和验证证据追加到本周周志；单次小修不要求制造流水记录。
+- 正式工程先查[当前阶段](../planning/current.md)、对应功能合同和[正式探针](../../game/tests/README.md)。旧纵切复测按[开发基线](../design/development-retest-baselines.md)回查。两条工程的验证结果分列。
+- 玩家可见功能按下文[启动与隔离规则](#godot-启动授权)经过正式 Boot，按风险核对原生窗口、截图及玩家路径。记录工程、候选、平台、命令、批次、操作方式、停止点、失败及未验证项。核对退出码、断言、`SCRIPT ERROR` 和 `ERROR:`，保留失败日志。
+- 定点、快进、模型注入、合成键鼠和模拟失焦分别标明。无窗口检查只说明对应逻辑和交互路径，画面要审阅窗口原图，玩家理解和操作体验要有真人反馈。跨进程恢复必须由独立进程读回。开发机结果不能代替目标机验收。
+- 重要推进、决策、失败复盘和验证证据按上海时间写入当周 `docs/devlogs/YYYY-Www.md`，更新[索引](../devlogs/README.md)。记录关键提交号、目的、实际验证和未验项。未提交工作标明基线，后续再补提交号。单次小修无需流水记录。
 
 ## 授权与外部边界
 
@@ -87,20 +93,25 @@
 
 ## Godot 启动授权
 
-- 先核对工程、运行方式、数据目录、停止点和本次明确授权。编辑器、工程导入、headless、Boot、窗口和脚本间接启动都适用。已覆盖的同一批次直接执行，新增窗口或改用其他存档先核对范围。只告知不能代替授权。
-- `check-repo` 检查治理及旧工程静态合同。正式 `game/` 按[正式探针](../../game/tests/README.md)选择模型、存读、场景或窗口验证。隔离副本和新档分开，保留原档，按指定终点停止。分别报告自动断言、窗口审阅和真人体验。
-- `check-client` 只覆盖旧 `client/`。静态检查显式设置 `CHECK_CLIENT_WITH_GODOT=0`，不传 `--with-godot` 或 `-WithGodot`。继承的环境变量也可能启动引擎，不能将开关视为授权。
-- 未获授权时先做可独立完成的检查，列明未执行项、原因与影响，不据此判定运行时通过。
+执行前说明工程、目标、命令与方式、窗口范围、数据目录、主要副作用、停止点和产物保留或清理方式，取得萝卜SAMA对本次范围的明确授权。编辑器、导入、headless、Boot、窗口和经脚本间接启动均适用。已覆盖的同一批次直接执行，新窗口或另一个存档先核对是否在授权范围内。未获授权时只做可独立完成的静态检查，注明未验证项与影响。
+
+- **静态检查**  `check-repo` 只覆盖治理与旧工程静态合同。`check-client` 仅适用旧 `client/`，继承环境变量也可能触发 Godot。静态模式须显式设置 `CHECK_CLIENT_WITH_GODOT=0`，且不传 `--with-godot` 或 `-WithGodot`，见[命令](../architecture/code-style-and-language-practices.md#验证入口)。
+- **正式工程**  使用[自动探针](../../game/tests/README.md)或[隔离试玩](../../game/tests/README.md#隔离试玩)，在 Boot 入树前设置独立 `save_root`。普通 `review` 与[单核心 `core-review`](../../game/tests/README.md#单核心真人试玩)分开建批次。直接启动工程会使用正式存档根，禁止用于复测。
+- **旧 Demo**  旧 Boot 同时包含二维与工厂入口。入树前分别注入 `slice_save_catalog` 与 `factory_save_root`，不得从仅隔离二维目录的入口进入工厂。其他旧存档服务也须先核实实际写入目录。
+- **产物隔离**  批次存档、日志使用仓库内忽略提交的 `tools/runtime-intake/`，自动检查用 `check-runs/`，人工试玩用 `review-worlds/`。截图按探针约定写入批次 `shots/` 或 `assets/art-intake/`。禁止写系统临时目录和用户正式存档目录，包括 `user://saves` 及其子目录。
+- **保存与继续**  新档用空批次。同一轮跨进程验证按探针约定交接。复核保留的人工档时原档只读，另建批次，只复制目标世界的主档、备份（如有）及摘要，核对哈希后在副本继续。故障注入限独立测试档。保留原图、日志、存档和失败批次，清理须在当次明确授权范围内。
+- **窗口与计时**  按约定终点停止，不抢焦点、不强制置顶、不自动重开。失焦暂停前台采样或中断，世界仍可能生产。[首玩计时](../../game/tests/README.md#如何读首玩计时)区分前台、模拟与中断时段，局部或后台用时不能拼成整段体验或连续性能通过。
 
 ## 文档归位
 
-- `docs/planning/current.md`：当前阶段、活跃专题、冻结项、退出条件和当前边界。
+- `docs/planning/roadmap.md`：产品里程碑与长期方向。
+- `docs/planning/current.md`：当前阶段、活跃专题、冻结项、退出矩阵和当前边界。
 - `docs/planning/daily-start.md`：日常读取顺序、最近进度和下一步，不记录开发包流水。
 - `docs/features/`：玩家目标、实现范围、状态 / 存档 / HUD / 场景边界、验收和非目标。
 - `docs/process/`：跨专题复用的协作流程、决策闸门、图像工作流和执行规则。
 - `docs/architecture/`：工程结构、权威状态、存档、联机、数据流和长期技术边界。
 - `docs/devlogs/`：完成事实、验证证据、关键决策、风险和后续建议。
-- `docs/reference/`：长期参考方法、提示词、外部分析和可复用操作指南。
+- `docs/reference/`：参考方法、提示词、外部分析和历史操作说明。现行约束由正式专题承载。
 - `docs/archive/`：历史原貌，不作为当前规范。
 
 一次改动若只回答“这包做了什么”，优先写周志；若改变“接下来怎么做”，更新规划或专题；若改变“以后所有同类任务怎么做”，更新对应稳定专题。只有满足根入口条件时才同步 `AGENTS.md`。
@@ -121,7 +132,7 @@
 - [Current Plan](../planning/current.md)
 - [Development Decision Gates](development-decision-gates.md)
 - [Image Generation And Review Workflow](image-generation-and-review-workflow.md)
-- [Godot Runtime Verification Guide](../reference/godot-runtime-verification-guide.md)
+- [正式工程探针与隔离试玩](../../game/tests/README.md) · [历史方法参考](../reference/godot-runtime-verification-guide.md)
 - [Code Style And Language Practices](../architecture/code-style-and-language-practices.md)
 - [Branch And PR Governance](../adr/0001-branch-and-pr-governance.md)
 - [Documentation](../README.md)

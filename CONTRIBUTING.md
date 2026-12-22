@@ -16,7 +16,7 @@
 
 1. [日常推进入口](docs/planning/daily-start.md)
 2. [当前阶段与边界](docs/planning/current.md)
-3. 当前规划指向的 `docs/features/` 活跃专题
+3. [六大能力](docs/features/capability-map.md)中当前规划指向的功能合同
 4. [开发决策闸门](docs/process/development-decision-gates.md)
 5. 与改动直接相关的设计、架构或复测文档
 
@@ -25,7 +25,7 @@
 ## 工作流
 
 1. 项目所有者或已授权维护者串行推进普通任务时，直接在最新 `dev` 开发和提交；外部贡献、并行写入、确有隔离价值的高风险改动或明确需要评审时，才从主题分支向 `dev` 发起 Pull Request。
-2. 需要主题分支时，可使用 `feature/*`、`fix/*`、`docs/*`、`chore/*` 或 `hotfix/*`；Agent 不因默认流程自动创建 `codex/*` 分支或额外 worktree，`hotfix/*` 只用于必须直接修复稳定主线的问题。
+2. 普通贡献可用 `feature/*`、`fix/*`、`docs/*`、`chore/*`。Agent 需要隔离、并行或处理 hotfix 时使用 `agent/<topic>` 工作分支，不自动创建分支或 worktree。仅 `hotfix/*` 可作为紧急修复稳定线的例外 PR 来源，工作分支名不授予例外。
 3. `master` / `main` 只接收阶段性 `dev` 晋级或明确的 hotfix，不接受普通功能分支。
 4. 提交遵循 Conventional Commits，例如 `feat(factory): add conveyor placement preview` 或 `docs(governance): add security policy`。
 5. 不在提交信息中添加 AI 协作者署名；提交作者应是对变更负责的真实贡献者。
@@ -45,13 +45,15 @@ Pull Request 应覆盖适用内容：
 - 架构、阶段、流程或验证基线变化所对应的文档同步；
 - 目标为 `master` / `main` 时的合并策略及合并后 `master` / `main -> dev` 回流安排。
 
-不要把自动检查通过写成玩家体验已经通过。玩法、交互、HUD、场景、状态反馈或存读结果等玩家可见目标，应按 [Godot 运行时验证指南](docs/reference/godot-runtime-verification-guide.md)补正式入口、截图或人工路径证据。
+不要把自动检查通过写成玩家体验已经通过。玩法、交互、HUD、场景、状态反馈或存读结果等玩家可见目标，应按 [启动与隔离规则](docs/process/agent-collaboration.md#godot-启动授权)及[正式工程验证入口](game/tests/README.md)补正式入口、截图或人工路径证据。
 
 ## 本地验证
 
-1. 仓库治理运行 `./scripts/check-repo.sh` 或 `pwsh ./scripts/check-repo.ps1`。它包含文档、文本、治理合同和旧 Demo 静态检查，PR 模式另查提交信息。`docs/archive/` 保留历史原貌。
+1. 仓库治理运行 `./scripts/check-repo.sh` 或 `pwsh ./scripts/check-repo.ps1`。它包含文档、文本、治理合同和旧 Demo 静态检查，PR 模式另查提交信息。
 2. 正式 `game/` 按[探针与隔离试玩](game/tests/README.md)选择存读、内核、场景或窗口验证。玩家可见变化须另核对真实入口和人工路径。任何 Godot 启动都须有[本次明确授权](docs/process/agent-collaboration.md#godot-启动授权)，包括 headless。未运行的项目写入未验证清单。
 3. 仅涉及旧 Demo `client/` 的静态检查可用 `CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh`。Windows 在独立 PowerShell 进程中设置 `$env:CHECK_CLIENT_WITH_GODOT = "0"` 后执行 `pwsh ./scripts/check-client.ps1`。仅在授权范围内加 `--with-godot` 或 `-WithGodot`。结果不覆盖正式工程。
+
+文档专项运行 `./scripts/check-docs.sh` 或 `pwsh ./scripts/check-docs.ps1`。两者调用同一个 Python 3.9+ 标准库实现。PR 预检可传 `--base-ref <基线>`，PowerShell 使用 `-BaseRef <基线>`。需要本地 Git 可解析的提交或引用。范围见[自动检查说明](docs/STANDARDS.md#automation)。移动专题先查[归档与原位依赖](docs/STANDARDS.md#archive-policy)。
 
 ## 资产与许可证
 

@@ -1,6 +1,12 @@
+---
+maintenance: frozen
+---
+
 # Static Data Schema - 物品与配方
 
 返回：[Static Data Schema](static-data-schema.md)
+
+> 本页保留旧 `client/` 原型及候选字段。正式产线的配方、功率、端口和装配成本查[工厂规则](../../game/data/factory/expansion_rules.gd)，适用范围见[正式数据入口](static-data-schema.md#正式工程的数据来源)。
 
 ## 物品数据
 
@@ -22,7 +28,7 @@ used_by_refs
 public_level
 ```
 
-首版必需物品：
+旧原型的物品设想：
 
 - 晶体矿物。
 - 基础零件。
@@ -64,7 +70,7 @@ public_level
 - 稳定性。
 - 挥发性。
 
-首版可以只使用数量和污染属性，但字段设计应允许后续扩展。
+旧方案最初考虑只使用数量和污染属性，但字段设计应允许后续扩展。
 
 ## 配方数据
 
@@ -90,9 +96,9 @@ public_level
 
 `inputs`、`outputs`、`byproducts` 应引用物品或流体 ID。
 
-`unlock_conditions` 当前用于说明配方由哪些任务解锁，并必须与任务定义中的 `unlock_effects` 保持一致；`scripts/check-client-data.ps1` 会校验这种对应关系，避免配方显示条件、任务奖励和运行时解锁来源分叉。
+旧任务表的 `unlock_conditions` 用于说明配方由哪些任务解锁，并必须与任务定义中的 `unlock_effects` 保持一致；`scripts/check-client-data.ps1` 会校验这种对应关系，避免配方显示条件、任务奖励和运行时解锁来源分叉。
 
-首版配方至少包括：
+旧原型的候选配方：
 
 - 晶体矿物加工。
 - 污染沉积物处理。

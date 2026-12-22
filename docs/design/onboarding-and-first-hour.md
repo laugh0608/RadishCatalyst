@@ -1,14 +1,22 @@
+---
+maintenance: living
+---
+
 # Onboarding And First Hour
 
-更新时间：2026-12-17
+## 正式首程
 
-正式 `game/` 的默认五步主线、样本工艺和外矿道见[灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)。独立开局的采集、维修与设备装配按[单核心开局与首条产线](../features/factory-first-journey-core-start-v1.md#batches)分批实施。[首程试玩与续档](../planning/formal-project-reset-v1.md#首程试玩与续档)说明如何记录体验。下列早期设计保留作参考，当前范围以[项目规划](../planning/current.md)为准。
+[M1](../planning/roadmap.md#m1)用 10–15 分钟的灰盒首程观察玩家能否理解目标、动手建线、辨认交付并在保存后继续。完整首小时是 [M4](../planning/roadmap.md#m4) 的设计方向，暂不以一小时内容量衡量 M1。
 
-## 拆分说明
+- [默认五步与完成依据](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)用于观察操作和反馈。样本工艺与外矿道由玩家选择，分别记录。
+- [单核心开局](../features/factory-first-journey-core-start-v1.md#batches)在隔离供给中分批验证。修复供电、第一台机器出矿、整线交接各有独立终点。
+- 起步版本和下次停点见[当前计划](../planning/current.md#next-actions)。按[首程试玩与续档](../planning/formal-project-reset-v1.md#首程试玩与续档)和[首玩计时](../../game/tests/README.md#如何读首玩计时)区分自动路线、分段与整段真人证据。
 
-本文已按主题拆分为子文档；当前文件只保留入口索引，避免新会话读取过长背景。
+## 后续首小时的设计问题
 
-## 子文档
+当生产经营和探索收益分别有玩家证据后，再组织连续体验。重点看玩家能否把第一条线学到的接带、投料和供电判断迁移到一次新选择上。记录从跟随提示到自主决定的时点、遇到阻塞时查了什么，以及下一次行动有没有用到自己的产出。若只能靠口头指路，回查对应的设备反馈和场景信息。
 
-- [首小时流程](first-hour-flow.md)：首小时目标、教学原则、节奏和系统解锁顺序。
-- [基线、UI 与验收](first-hour-baselines-and-ui.md)：延伸约束、复测基线、UI 引导、落地顺序、补救和验收。
+## 旧纵切教学资料
+
+- [首小时流程](../archive/pre-formal/design/first-hour-flow.md)：首小时目标、教学原则、节奏和系统解锁顺序。
+- [基线、UI 与验收](../archive/pre-formal/design/first-hour-baselines-and-ui.md)：延伸约束、复测基线、UI 引导、落地顺序、补救和验收。

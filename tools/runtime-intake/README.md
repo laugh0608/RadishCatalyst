@@ -1,24 +1,20 @@
 # Runtime Intake
 
-本目录统一承载项目本地的自动检查、正式入口与人工复测运行数据，内容默认由 Git 忽略。
+本目录存放仓库内忽略提交的复测批次。[Godot 启动授权与隔离要求](../../docs/process/agent-collaboration.md#godot-启动授权)适用于所有入口。保留原档、日志及证据，复跑另建批次。禁止写用户正式存档目录或系统临时目录。
 
-- `review-worlds/current/`：当前稳定人工复测存档；`scripts/run-slice-save-review-worlds.sh` 与 PowerShell 对应入口默认打开这里。
-- `review-worlds/<topic>/`：按专题长期保留的可载入主档与备份。
-- `check-runs/<topic>/`：自动检查和一次性运行目录；检查可以自行清理，但不得写到 `/tmp` 或系统临时目录。
-- `YYYY-MM-DD-<topic>/`：正式入口脚本、隔离存档和专题证据，可按现有专题约定继续保留。
+## 正式工程 `game/`
 
-生产版存档仍由 `SliceSaveCatalog.DEFAULT_ROOT_DIR` 写入 `user://saves/slice/`；本目录只服务开发和复测，不改变发布存档位置。
+| 用途 | 相对本目录的路径 | 入口 |
+| --- | --- | --- |
+| 自动存读与场景探针 | `check-runs/formal-first-run/<专题>/<批次>/` | [正式探针](../../game/tests/README.md) |
+| 两工程内核对照 | `check-runs/formal-catalyst-parity/<批次>/` | [两处晶矿](../../game/tests/README.md#两处晶矿的内核对照) |
+| 普通试玩 | `review-worlds/formal-first-run-<批次>/` | [review](../../game/tests/README.md#隔离试玩) |
+| 单核心试玩 | `review-worlds/formal-first-run-core-<批次>/` | [core-review](../../game/tests/README.md#单核心真人试玩) |
 
-macOS / Linux 从仓库根启动当前人工复测档：
+普通 `review` 省略批次名会使用 `review-worlds/formal-first-run/`。新档观察选空批次，跨进程继续按同一轮约定交接。复核保留档仅从核对过的目标世界副本继续。窗口原图落点见各探针说明。
 
-```bash
-./scripts/run-slice-save-review-worlds.sh
-```
+## 旧 Demo `client/`
 
-PowerShell：
-
-```powershell
-pwsh ./scripts/run-slice-save-review-worlds.ps1
-```
-
-两个入口都接受自定义复测根目录作为参数；未指定时固定使用仓库内的 `review-worlds/current/`。
+- [工厂检查](../README.md#正式工厂定向检查)使用独立的 `check-runs/<专题>/` 和 `review-worlds/<专题>/`。旧 Boot 入树前须分别设置二维目录和工厂根，见[双根隔离示例](../../docs/reference/godot-runtime-verification-guide.md#脚本骨架模板)。
+- `review-worlds/current/` 是旧二维 `run-slice-save-review-worlds` 的默认目录。Shell 与 PowerShell 脚本都会启动 Godot。[对应启动器](../../client/scripts/tools/slice_save_review_launcher.gd)只注入二维目录，禁止从这里进入工厂。
+- `YYYY-MM-DD-<专题>/` 保留旧专题脚本、隔离档和证据。按原批次记录回查。

@@ -1,17 +1,15 @@
 # RadishCatalyst Formal Project
 
-这是正式项目的 Godot 4.7 工程，唯一产品线。旧 Demo 在仓库根 `client/`，仅作对照；内核提取通过后移入 `legacy/`。
+这是正式项目的 Godot 4.7 工程，唯一产品线。旧 Demo 保留在 `client/` 对照。[工程 Step 2](../docs/planning/formal-project-reset-v1.md#三步迁移) 通过且确认迁移后，才在 Step 3 移入 `legacy/`。
 
 ## 运行
 
-首次检出或物品图标变动后先导入资源。已有最新缓存时可直接启动。
+包括导入和 headless 在内，启动前须取得[本次明确授权](../docs/process/agent-collaboration.md#godot-启动授权)。首次检出或物品图标变动后先导入资源。已有最新缓存时可直接启动。
 
 ```bash
 godot --headless --path game --import
 godot --path game
 ```
-
-包括 headless 在内，启动前须取得本次明确授权，见 [Godot 启动授权](../docs/process/agent-collaboration.md#godot-启动授权)。
 
 开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。默认新游戏仍为 v5。[单核心开局 v6](tests/README.md#core-start)使用独立入口，第一批可近身采集、随身合成、修复核心并按 F5 保存。
 
@@ -34,7 +32,7 @@ godot --path game
 - 运行时禁止 import `client/` 或 `legacy/`。
 - 内核从 `client/scripts/factory` 提取，带测试；不复制旧 UI、场景或旧存档 codec。
 - 新美术、新任务、新 UI、新内容从这里开始。
-- 第一里程碑：极简核心 + 10–15 分钟垂直切片，见 [Formal Project Reset V1](../docs/planning/formal-project-reset-v1.md)。
+- [产品 M1](../docs/planning/roadmap.md#m1) 以极简核心与灰盒首程为目标。主线计时与保存后继续分别按[退出矩阵](../docs/planning/current.md#第一里程碑)复核。
 
 ## 当前状态
 
@@ -54,7 +52,7 @@ Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.m
 
 按 B 进入建造，移动鼠标或按左右键选址，左键或 Enter 确认，右键或 Esc 取消。靠近新炉按 F 依次接通进出料，北仓收到金属板后去联络点并网。若电芯提前耗尽，可先并网恢复生产。北仓收到首板且已并网才完成，完成时自动尝试保存。并网后可关闭发电机节约电芯，按 F5 将停机状态写入当前档。
 
-接带档完成首程后可继续[样本工艺](../docs/features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)。在北仓按 B 查看说明，按 Enter 领 2 块板。领取后保存的进度无法用旧版打开。到外矿道按 F 取样，回核心按 F 用随身板材完成研究。按 ↑ 选西北晶矿或 ↓ 选西南晶矿。靠近标记按 B 建采集器、选反应器位置。按 F 接进料，在东侧按 B 建催化剂仓，再回反应器按 F 接出料。等催化剂实际入仓后按 F5 保存。
+接带档完成首程、北仓实存至少 2 块板且背包为空时可继续[样本工艺](../docs/features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)。在北仓按 B 查看说明，按 Enter 领 2 块板，只能领取一次。领取后保存的进度无法用旧版打开。到外矿道按 F 取样，回核心按 F 用随身板材完成研究。按 ↑ 选西北晶矿或 ↓ 选西南晶矿。靠近标记按 B 建采集器、选反应器位置。按 F 接进料，在东侧按 B 建催化剂仓，再回反应器按 F 接出料。等催化剂实际入仓后按 F5 保存。
 
 首份催化剂入仓后可选[打通外矿道](../docs/features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)。在核心按 B 看说明，Enter 把闲置粉碎机构件改成反应器构件。确认后再保存，旧版无法读取新进度。靠近催化剂仓旁的标记按 B 为制剂机选址。到仓边按 F 领料，在青色双罐制剂机按 F 投料、取成品。用唯一样本和共 8 份催化剂制成 4 份解壳剂，到西口按 F 开路。穿过通道按 F 采一次富晶，返回制剂机加工，再按 F 将 3 份催化剂收进背包。原线继续向专仓交付。按 F5 保存，看到保存序号后再退出。
 

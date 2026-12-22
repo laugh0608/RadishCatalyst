@@ -1,7 +1,12 @@
+---
+maintenance: normative
+---
+
 # Platform And Compatibility - 运行时兼容规则
 
-2026-11-01 当前基线：Godot 4.x / GDScript / 3D 桌面、20 Hz 权威模拟、版本化独立存档；Windows 产品主目标与 macOS 开发验证分列。新整合设计见[总合同](../features/factory-demo-integration-v1.md)与[新存档合同](factory-integrated-demo-save-v1.md)，未实施；下文 Web 可选性不要求重开技术选型或引入混合脚本。
+更新时间：2026-12-22
 
+正式 `game/` 使用 Godot 4.x、GDScript、3D 桌面场景、20 Hz 权威模拟与独立世界存档，见[运行时与存档](formal-game-runtime-v1.md)。开发验证使用 macOS，Windows 为首发目标，Windows 原生验证留待发布准备期。旧 Demo 已接入[基础整合](../archive/pre-formal/features/factory-demo-integration-v1.md)和[独立存档](../archive/pre-formal/architecture/factory-integrated-demo-save-v1.md)，仅供对照。
 
 返回：[Platform And Compatibility](platform-and-compatibility.md)
 
@@ -46,7 +51,7 @@
 
 - 没有网络也能进入游戏。
 - 核心循环不依赖账号、服务器、云存档或在线验证。
-- 本地世界存档和玩家档案足以支撑完整进度。
+- 本地世界存档应足以支撑游戏进度，当前不依赖独立玩家档案。
 - 官方服务失败时，不影响单机游玩。
 
 这条原则优先级高于联机扩展。
@@ -55,13 +60,13 @@
 
 本地存档必须从一开始按长期兼容设计。
 
-建议至少区分：
+[正式 schema v1](formal-game-runtime-v1.md#save-contract)在同一世界中保存人物位置、背包、设备、生产和时钟，按 `supply_id` 还原供给规则。若以后引入跨世界角色或全局配置，可按以下职责评审分档边界。
 
 - 世界存档：地图、基地、设备、区域、任务、污染和世界事件。
 - 玩家档案：角色等级、装备、技能、背包、快捷栏、设置和个人进度。
 - 全局设置：图像、音频、输入、语言、辅助功能等。
 
-当前切片已经把首批全局设置落为独立 `user://settings.cfg`，只包含窗口 / 全屏、主音量和音效音量；它不属于尚未实现的玩家档案，也不进入任何世界目录或 schema 10。输入重映射、语言和辅助功能仍待对应专题确定格式与迁移边界。
+旧 `client/` 的[设置实现](../../client/scripts/settings/slice_user_settings.gd)将窗口 / 全屏、主音量和音效音量写入 `user://settings.cfg`，独立于旧二维 schema 10。正式 [Boot](../../game/scripts/boot/boot.gd) 目前只提供新游戏、继续和退出，设置仍待设计。
 
 存档设计原则：
 
@@ -72,11 +77,11 @@
 - 尽量避免直接序列化不可控对象图。
 - 核心状态以结构化数据表达，而不是散落在场景节点临时变量中。
 
-存档路径和具体格式可在工程初始化后再定，但当前文档层面必须先确定：本地存档是首版核心能力，不是后续补丁。
+正式世界的默认根为 `user://saves`。复测必须按[授权与隔离规则](../process/agent-collaboration.md#godot-启动授权)使用专用目录。旧档兼容与版本限制见[正式供给表](../../game/scripts/save/README.md#首程供给)。
 
 ## 未来联机兼容
 
-本项目长期联机方向以 `multiplayer-and-save-architecture.md` 为准：
+本项目[长期联机方向](multiplayer-and-save-architecture.md)包括以下候选形态。
 
 - 离线单机。
 - 玩家开房 / 好友联机。
@@ -136,7 +141,7 @@ RadishCatalyst 天然包含大量可查询关系，因此数据不能只写在�
 - Wiki 公开等级。
 - 官方工具可计算关系。
 
-当前不要求立刻实现数据系统，但后续设计文档应避免只写自然语言描述而无法转成数据。
+现行工厂内容与早期数据表建议按[静态数据入口](static-data-schema.md)区分。
 
 ## 输入与界面兼容
 
@@ -170,7 +175,7 @@ RadishCatalyst 天然包含大量可查询关系，因此数据不能只写在�
 - GDScript 与 .NET / C# 边界是否仍清楚。
 - 存档、静态数据、任务、地图对象和 UI 是否仍保持可迁移、可复用、可扩展。
 
-详细清单见 `docs/planning/milestone-review-checklist.md`。
+详细清单见[里程碑复核](../planning/milestone-review-checklist.md)，具体范围与退出条件见[当前规划](../planning/current.md)。
 
 ## 当前阶段不做
 

@@ -1,10 +1,14 @@
-# Archive
+# 历史归档
 
-本目录保存对话整理、完整历史、灵感原始材料和已废止路线的历史文档。归档内容用于追溯决策背景，不作为当前执行规范。
+历史记录按当时工程和日期解读。执行范围与授权请回到[当前计划](../planning/current.md)和[协作约定](../process/agent-collaboration.md)。
 
-其中 `full-conversation-history.md` 保留历史对话原貌，可能包含旧仓库路径或旧中文文件名引用。
+## 按时期查找
 
-- [Conversation Summary and Ideas](conversation-summary-and-ideas.md)
-- [Full Conversation History](full-conversation-history.md)
-- [Features: Demo Definition V1 Era](features-demo-v1/README.md)：旧 12 区纵切 + 写实介质路线的约 60 个功能专题（2026-07-12 归档）。
-- [Planning: Demo Definition V1 Era](planning-demo-v1/README.md)：同一路线的阶段规划文档（2026-07-13 归档）。
+- [创始设计、二维切片与旧三维 Demo](pre-formal/README.md) · 从原目录定位归档文件、工具依赖与兼容入口
+- [早期十二区功能专题](features-demo-v1/README.md) · [同期规划与 11 月交接快照](planning-demo-v1/README.md)
+- [2026-11-01 功能索引快照](feature-index-before-capability-map-2026-11-01.md) · [早期像素提示记录](pixel-evidence-round-prompts-legacy.md)
+- [同时期周志与验证记录](../devlogs/README.md)
+
+## 原始资料
+
+- [对话摘要与灵感](conversation-summary-and-ideas.md) · [原始对话](full-conversation-history.md)（原机绝对路径仅供追溯）

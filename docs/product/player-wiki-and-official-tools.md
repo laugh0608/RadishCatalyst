@@ -1,6 +1,10 @@
+---
+maintenance: living
+---
+
 # Player Wiki And Official Tools
 
-更新时间：2026-07-25
+[玩家 Wiki](../../wiki/README.md) 目前收录旧二维工厂和旧纵切内容。[官方工具](../../official-tools/README.md)保留规划。以下是长期内容边界，正式首程的操作与供给以 [game/](../../game/README.md) 为准。
 
 ## 文档目的
 
@@ -80,7 +84,7 @@
 
 ## 为什么必须提前规划
 
-RadishCatalyst 的复杂度不只来自战斗和地图，也来自大量可反查关系：
+生产与开拓会产生大量可反查关系：
 
 - 某材料从哪里来。
 - 某材料能做什么。
@@ -114,15 +118,13 @@ RadishCatalyst 的复杂度不只来自战斗和地图，也来自大量可反�
 
 ## Wiki 首批内容优先级
 
-进入可玩原型后，Wiki 优先补：
+正式交互稳定并确认面向玩家公开的范围后，优先整理：
 
 1. 新手入门。
 2. 基础资源。
 3. 基础设备。
 4. 第一条生产链。
-5. 首个野外区域。
-6. 首批敌人。
-7. 首个秘境或危险区域。
+5. 已开放的探索路线与生产回报。
 
 不要在游戏内容未定时提前写大量百科条目。
 
@@ -169,9 +171,15 @@ RadishCatalyst 的复杂度不只来自战斗和地图，也来自大量可反�
 
 当前阶段不需要实现完整数据系统，但设计文档里不要把这些信息写成只能人工阅读、无法结构化抽取的散文。
 
-## 当前像素切片的数据源
+## 正式游戏的数据来源
 
-当前 `Boot → SliceWorld` 尚未把空间工厂规则迁入 `client/data/*.json`。Wiki 中涉及精确数量、容量、范围和操作的内容必须以以下代码源为准：
+- 对照[首程操作与完成依据](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)和[供给表](../../game/scripts/save/README.md#首程供给)，先确认词条适用的起步版本。隔离测试的操作不进入默认新游戏指南。
+- 从 [game/data/factory/](../../game/data/factory/) 追溯物品、配方和初始供给，从 [game/scripts/core/](../../game/scripts/core/) 核对实际消耗与结果，再用玩家路径核对界面术语、操作和反馈。对外只描述相应版本可用的内容。
+- 正式内容与旧原型分区维护。复用数据前先确定稳定 ID、公开边界与版本，避免独立维护一套数值。
+
+## 旧像素切片的数据源
+
+旧 `client/` 的 `Boot → SliceWorld` 空间工厂将规则写在脚本中。仅回查这批 Wiki 词条时使用以下来源。
 
 - 配方、产出数量和显示名：`client/scripts/slice/slice_recipes.gd`
 - 建筑占地、表面、端口和方向帧：`slice_building_catalog.gd`、`slice_building_definition.gd`
@@ -180,14 +188,14 @@ RadishCatalyst 的复杂度不只来自战斗和地图，也来自大量可反�
 - 储物箱容量和传送带规则：`slice_storage.gd`、`slice_logistics_grid.gd`
 - 可保存字段和兼容范围：`slice_save_service.gd`、`slice_building_save_codec.gd`
 
-在这些规则迁入结构化数据前：
+### 旧词条维护边界
 
 - 玩家 Wiki 可以解释当前已实现行为，但不要再维护一套独立的隐藏数值表。
 - 代码修改精确规则时，应在同一提交或紧随其后的文档提交中更新对应 Wiki。
-- 旧 `GameRoot + VerticalSliceMap` 词条应明确标为冻结旧纵切，不能与当前空间工厂帮助混排。
+- 旧 `GameRoot + VerticalSliceMap` 词条应明确标为冻结旧纵切，与旧二维工厂帮助分开标识。
 - 未来生成 Wiki 或官方工具时，应先把上述稳定规则迁入共享结构化定义，再从数据生成页面，而不是解析 GDScript 文本。
 
-## 当前结论
+## 内容归属
 
 - `docs/` 负责“怎么开发”。
 - `wiki/` 负责“玩家怎么看懂游戏”。

@@ -15,64 +15,6 @@ CHECK_REPO = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK_REPO)
 
 
-class MarkdownLinkChecks(unittest.TestCase):
-    def test_accepts_existing_relative_and_external_links(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            target = root / "target.md"
-            source = root / "README.md"
-            target.write_text("# Target\n", encoding="utf-8")
-            source.write_text(
-                "[local](target.md) [external](https://example.com)\n",
-                encoding="utf-8",
-            )
-            errors: list[str] = []
-
-            CHECK_REPO.check_markdown_links(root, [source, target], errors)
-
-            self.assertEqual([], errors)
-
-    def test_rejects_missing_relative_link(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            source = root / "README.md"
-            source.write_text("[missing](docs/missing.md)\n", encoding="utf-8")
-            errors: list[str] = []
-
-            CHECK_REPO.check_markdown_links(root, [source], errors)
-
-            self.assertEqual(
-                ["broken relative link: README.md -> docs/missing.md"],
-                errors,
-            )
-
-    def test_rejects_link_escaping_repository(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            source = root / "README.md"
-            source.write_text("[outside](../outside.md)\n", encoding="utf-8")
-            errors: list[str] = []
-
-            CHECK_REPO.check_markdown_links(root, [source], errors)
-
-            self.assertEqual(
-                ["relative link escapes repository: README.md -> ../outside.md"],
-                errors,
-            )
-
-    def test_ignores_archived_historical_links(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            source = root / "docs" / "archive" / "history.md"
-            source.parent.mkdir(parents=True)
-            source.write_text("[historical](../moved.md)\n", encoding="utf-8")
-            errors: list[str] = []
-
-            CHECK_REPO.check_markdown_links(root, [source], errors)
-
-            self.assertEqual([], errors)
-
-
 class GovernanceContractChecks(unittest.TestCase):
     def test_commit_subject_contract(self) -> None:
         self.assertTrue(CHECK_REPO.is_allowed_commit_subject("docs(repo): add policy"))
@@ -87,6 +29,21 @@ class GovernanceContractChecks(unittest.TestCase):
 
             self.assertIn("missing required file: SECURITY.md", errors)
             self.assertIn("missing required file: docs/STANDARDS.md", errors)
+
+    def test_source_document_paths_must_survive_archive_moves(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            tool = root / "tools/check.py"
+            tool.parent.mkdir()
+            tool.write_text('source = "docs/features/old.md"\n', encoding="utf-8")
+            contract = root / "docs/features/old.md"
+            contract.parent.mkdir(parents=True)
+            contract.touch()
+            errors = []
+            CHECK_REPO.check_source_doc_paths(root, [tool, contract], errors)
+            self.assertEqual([], errors)
+            CHECK_REPO.check_source_doc_paths(root, [tool], errors)
+            self.assertEqual(["tools/check.py:1: missing documentation input: docs/features/old.md"], errors)
 
     def test_agent_contract_checks_agents_and_claude_pointer(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

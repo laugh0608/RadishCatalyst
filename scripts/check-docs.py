@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -104,14 +106,26 @@ def parse_frontmatter(content: str) -> dict[str, str] | None:
         value = value.strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
             value = value[1:-1].strip()
+        if key in fields:
+            raise ValueError(f"duplicate frontmatter key: {key}")
         fields[key] = value
     return fields
 
 
 def check_frontmatter(relative_path: str, content: str, errors: list[str]) -> None:
-    fields = parse_frontmatter(content)
-    if fields is None:
+    try:
+        fields = parse_frontmatter(content)
+    except ValueError as exc:
+        errors.append(f"{relative_path}: {exc}")
         return
+    if fields is None:
+        if content.startswith("---\n"):
+            errors.append(f"{relative_path}: unclosed frontmatter")
+        return
+    if "maintenance" not in fields:
+        errors.append(f"{relative_path}: missing frontmatter maintenance")
+    if relative_path.startswith("docs/archive/pre-formal/") and fields.get("maintenance") != "frozen":
+        errors.append(f"{relative_path}: archived document must be frozen")
     if "maintenance" in fields and fields["maintenance"] not in VALID_FRONTMATTER_MAINTENANCE:
         errors.append(
             f"{relative_path}: invalid frontmatter maintenance {fields['maintenance']!r}; "
@@ -138,7 +152,42 @@ def check_frontmatter(relative_path: str, content: str, errors: list[str]) -> No
         )
 
 
-def check_docs_tree(repo_root: Path, errors: list[str], warnings: list[str]) -> None:
+def changed_documents(root: Path, base_ref: str | None) -> set[str]:
+    """Enforce metadata on new files and edited topics without rewriting old logs."""
+    if not (root / ".git").exists() and not base_ref:
+        return set()
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True, check=True
+        ).stdout
+
+    def paths(*args: str) -> set[str]:
+        return set(git(*args, "--", "docs/*.md").split("\0")) - {""}
+
+    base = "HEAD"
+    if base_ref:
+        # A promotion PR may span the introduction of the metadata standard.
+        # Never apply the new authoring requirement to the preceding history.
+        base = git("merge-base", base_ref, "HEAD").strip()
+        if not git("ls-tree", "--name-only", base, "--", DOCS_STANDARDS_FILE):
+            introductions = git(
+                "log", "--reverse", "--diff-filter=A", "--format=%H", f"{base}..HEAD",
+                "--", DOCS_STANDARDS_FILE,
+            ).splitlines()
+            if introductions:
+                base = introductions[0]
+    # Diff against the working tree, so a local PR rehearsal includes pending edits too.
+    diff = ("diff", "--name-only", "-z", "--no-renames")
+    created = paths(*diff, "--diff-filter=A", base)
+    created.update(paths("ls-files", "-z", "--others", "--exclude-standard"))
+    modified = paths(*diff, "--diff-filter=M", base)
+    return created | {p for p in modified if not p.startswith(("docs/devlogs/", "docs/archive/"))}
+
+
+def check_docs_tree(
+    repo_root: Path, errors: list[str], warnings: list[str], changed: set[str] | None = None,
+) -> None:
     standards_path = repo_root / DOCS_STANDARDS_FILE
     if not standards_path.is_file():
         errors.append(f"missing required documentation standard: {DOCS_STANDARDS_FILE}")
@@ -154,6 +203,10 @@ def check_docs_tree(repo_root: Path, errors: list[str], warnings: list[str]) -> 
         chars = len(content)
         kind = doc_kind(relative_path)
 
+        exempt = full_path.name in {"README.md", "CHANGELOG.md", "SKILL.md", "AGENTS.md", "CLAUDE.md"}
+        mandatory = relative_path.startswith("docs/archive/pre-formal/") or relative_path in (changed or ())
+        if mandatory and not exempt and not content.startswith("---\n"):
+            errors.append(f"{relative_path}: missing frontmatter maintenance")
         check_frontmatter(relative_path, content, errors)
 
         if kind == "entry":
@@ -185,12 +238,24 @@ def check_docs_tree(repo_root: Path, errors: list[str], warnings: list[str]) -> 
 
 
 def main() -> int:
-    repo_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+    from doc_links import check_navigation
+
+    parser = argparse.ArgumentParser(description="Check documentation metadata, navigation and dependencies.")
+    parser.add_argument("root", type=Path, nargs="?", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--base-ref", help="PR base commit or ref for the metadata check")
+    args = parser.parse_args()
+    repo_root = args.root.resolve()
     errors: list[str] = []
     warnings: list[str] = []
 
     check_agent_entries(repo_root, errors, warnings)
-    check_docs_tree(repo_root, errors, warnings)
+    try:
+        changed = changed_documents(repo_root, args.base_ref)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        errors.append(f"cannot identify documentation changes: {exc}")
+        changed = set()
+    check_docs_tree(repo_root, errors, warnings, changed)
+    coverage = check_navigation(repo_root, errors)
 
     if warnings:
         print("Documentation budget warnings:", file=sys.stderr)
@@ -202,10 +267,8 @@ def main() -> int:
             print(error, file=sys.stderr)
         return 1
 
-    if warnings:
-        print("Documentation budget check passed with warnings.")
-    else:
-        print("Documentation budget check passed.")
+    suffix = " with warnings" if warnings else ""
+    print(f"Documentation checks passed{suffix} ({coverage}).")
     return 0
 
 

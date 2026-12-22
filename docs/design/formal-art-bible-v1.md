@@ -1,8 +1,12 @@
+---
+maintenance: normative
+---
+
 # Formal Art Bible V1
 
-更新时间：2026-12-02
+更新时间：2026-12-22
 
-状态：萝卜SAMA已确认方向 A「精密工程套件」，并于 2026-12-02 确认核心 L1 作为 A 精细档基线；本版按“更高细节密度、接近《明日方舟：终末地》观察气质”的 A 精细目标编写。核心 L2 程序化材质首版已完成，L2-b 共享 trim / decal 候选已由萝卜SAMA保留（均未定稿）；正式 AI/CC0 贴图、其余代表设备与正式资产接入未完成。适用于 `game/` 正式项目；`client/` 旧资产的像素 / 材质规则不约束本工程。
+本文约束 `game/` 的正式美术。萝卜SAMA已确认方向 A「精密工程套件」，并于 2026-12-02 确认核心 L1 作为精细档基线。核心 L2-b、精炼炉 L1 仍为候选，状态与证据见[小样计划](formal-art-proof-plan-v1.md)。`client/` 旧资产的像素和材质规则只适用于旧 Demo。
 
 ## 0. 一句话方向
 
@@ -67,7 +71,7 @@
 - 雾：轻暖尘雾，远处降低对比；首个切片不做体积光、强 bloom、夜间或天气。
 - 材质响应：涂层粗糙度中等，金属高光克制；避免全壳镜面；发光只由权威状态驱动。
 - 不把光照 / AO 烘进 BaseColor；材质 AO 只做局部，避免与场景 AO 叠黑。
-- 抗锯齿：Godot 4.7 启用 `MSAA 4x + FXAA`；以 M5 实测；性能不足时降到 2x，不默认关闭抗锯齿。
+- 抗锯齿：Godot 4.7 启用 `MSAA 4x + FXAA`；以 Apple M5 实测；性能不足时降到 2x，不默认关闭抗锯齿。
 - 角度、强度、雾密度在 Gate 1 同场景校准，不在文档里假装已实测。
 
 ## 5. 材质
@@ -145,13 +149,13 @@
 | 地表 | 平面 / tile | 2 | 1K tileable | 不烘阴影 |
 | 道具 | ≤2,000 | 1–2 | 512 | 共享材质 |
 
-- 细节阶梯：**L0 块面**（HTML 对照）→ **L1 代表样**（Gate 1）→ **L2 Hero / 正式切片**。L1 先证明细节密度，L2 才进入量产。
-- 首屏可见表面目标 ≤100；M5 实测记录帧时、绘制调用、可见三角形，不把目标写成已达成。
+- 细节阶梯为 **L0 块面** → **L1 代表样** → **L2 Hero / 正式切片**。L1 校准细节密度，L2 定稿材质方案。样件通过后再验证场景，量产单独评审。
+- 首屏可见表面目标 ≤100；Apple M5 实测记录帧时、绘制调用、可见三角形，不把目标写成已达成。
 - 不生产无意义空图；某通道是常量就用材质参数。首版不使用 4K 独占贴图、玻璃折射、体积雾、全屏 bloom。
 
 ## 9. 角色规范
 
-- 身份：异星工业开拓员，密封作业服、头盔面罩、背包反应器、肩部工作灯；不露脸，不依赖面部表情。
+- 工程师小样采用异星工业开拓员造型，穿密封作业服，配头盔面罩、背包反应器和肩部工作灯。角色不露脸，不依赖面部表情。造型验证不决定正式剧情或角色设定。
 - 比例：1.7–1.8 单位；头盔和背包是剪影重点；腿、臂、躯干保持 3–4 个明度块。
 - 细节：分段装甲、膝 / 肘关节、胸挂、工具带、背包管线；细节集中在头盔、肩部和背包，避免全身均匀碎件。
 - 材质：浅色作业服壳体 + 青灰结构 + 深色关节 / 靴子 + 青绿面罩 + 琥珀肩灯；面料和金属分开。
@@ -221,10 +225,12 @@
 
 ## 15. 评审门禁
 
-- **Gate 1 精细度校准**：核心 + 精炼炉 + 采集器 + 工程师各一件，Clay 与材质两种模式，C2 21 / 16 格；先证明细节密度和分件逻辑，再进入基地屏。核心 L1 已确认（2026-12-02）；L2 程序化材质首版已完成，L2-b 共享 trim / decal 候选已保留（未定稿）；精炼炉 L1 候选与共享 atlas 复用测试已完成（未定稿）；采集器 / 工程师与正式 AI/CC0 贴图仍待做，单件核心不代替整门通过。
-- **Gate 2 基地屏**：核心、采集、精炼、发电、仓储、配电、带、货物、角色、HUD；21 / 16 / 28 格与最小窗口。
-- **Gate 3 探索屏**：异星岩土、晶体、矿点、岩石 / 遗迹、角色；同材质、同光照、同比例。
-- **Gate 4 UI 屏**：Boot、HUD、设备面板、建造栏、背包；1920 与 1100×720。
+逐阶段范围、证据和退出条件以[小样计划](formal-art-proof-plan-v1.md#排期与授权点)为准。
+
+- **Gate 1 管线小样**。核心、精炼炉、采集器、工程师按 Clay 与材质两种模式对照 C2 21 / 16 格，校准 L1 分件和角色比例，定稿 L2 材质方案，同时检查地表和静态 UI。
+- **Gate 2 基地屏与 UI**。在 21 / 16 / 28 格核对生产链和货物流向，在 1920×1080 与 1100×720 核对 Boot、HUD、设备面板、建造栏和背包。
+- **Gate 3 探索屏**。在异星岩土、晶体、矿点、岩石与遗迹旁核对同一套材质、光照和角色比例。
+- **Gate 4 两屏联合评审**。对照基地屏与探索屏的风格、读法和制作证据，判定最小资产集。
 - 任一门禁连续两次同类修正仍不通过，按 [Development Decision Gates](../process/development-decision-gates.md) 停手复盘，不继续加装饰或微调色值。
 
 ## 16. 关联文档
@@ -233,7 +239,7 @@
 - [Formal Project Reset V1](../planning/formal-project-reset-v1.md)
 - [Current Plan](../planning/current.md)
 - [Visual And UI Direction](../product/visual-and-ui-direction.md)
-- [Factory Representative Asset Brief V1](factory-representative-asset-brief-v1.md)（旧 Demo 参考，不作正式合同）
+- [Factory Representative Asset Brief V1](../archive/pre-formal/design/factory-representative-asset-brief-v1.md)（旧 Demo 参考，不作正式合同）
 - [Image Generation And Review Workflow](../process/image-generation-and-review-workflow.md)
 - [Development Decision Gates](../process/development-decision-gates.md)
-- [Godot Runtime Verification Guide](../reference/godot-runtime-verification-guide.md)
+- [Godot 启动授权](../process/agent-collaboration.md#godot-启动授权) · [正式探针与隔离试玩](../../game/tests/README.md) · [运行验证参考](../reference/godot-runtime-verification-guide.md)

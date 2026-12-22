@@ -1,10 +1,16 @@
+---
+maintenance: frozen
+---
+
 # Asset Source And Export Map
 
-更新时间：2026-11-01
+基于 2026-11-01 的[旧 Demo 资产盘点](asset-inventory-and-transition-v1.md)和后续接入记录，2026-12-22 补充工程归属。
 
-用途：配合[资产盘点](asset-inventory-and-transition-v1.md)，说明当前资源从哪里制作、哪个入口会写哪里、哪些入口不能直接重跑。本篇只记录和规划，不授权导出、下载、处理或覆盖资产。
+> 下文的“正式”“当前”和“共用”均指当时的旧 Demo `client/`，文件与本机缓存情况仅对应原核查时点。此表用于回查来源和输出覆盖风险，不授权重跑工具或搬迁资产。
 
-## 正式 3D 与对照的制作链
+正式项目 `game/` 的制作与导入见[正式美术管线](../design/formal-art-proof-plan-v1.md#资产来源与管线)。候选批次留在 `assets/art-intake/`，通过对应验收、确认接入的运行资源才进入 `game/assets/`。旧 GLB 只供占位与比例参考，正式工程禁止跨目录读取旧资产。
+
+## 旧 Demo 三维工厂与对照的制作链
 
 ```text
 tools/visual-studies/web-topdown-3d/ 的自有几何 / 材质 / 生产定义
@@ -49,7 +55,7 @@ R1-C 独立样板材质由 `python3 tools/factory-content/export-representative-
 | --- | --- | --- |
 | `fonts/NotoSansSC-wght.ttf` | 字体 README 给出 google/fonts revision `523d033d6cb47f4a80c58a35753646f5c3608a78`；当前 SHA-256 匹配，OFL 在目录内 | 继续用，不按旧切片归档；未来更新另获依赖 / 下载授权 |
 | `themes/*.tres` | 自身为可编辑资源，Theme / StyleBox / Font 资源相互引用；`startup_menu.gd` 明确使用三个 `slice_ui_system_*` | 先按实际消费方分辨共用和二维专属；不得因名称或相同字节批量合并 |
-| `ui/system/startup_world_backdrop.png` | [P2-E](../features/slice-game-ui-visual-finalization-v1.md)记载从 `assets/reference/visual-direction/target-world-v01.png` 无 HUD 裁切 | 来源已知，精确裁切 / 发布脚本未在已跟踪工具中定位；改图前补步骤，不把原目标稿当新 3D 定稿 |
+| `ui/system/startup_world_backdrop.png` | [P2-E](../archive/pre-formal/features/slice-game-ui-visual-finalization-v1.md)记载从 `assets/reference/visual-direction/target-world-v01.png` 无 HUD 裁切 | 来源已知，精确裁切 / 发布脚本未在已跟踪工具中定位；改图前补步骤，不把原目标稿当新 3D 定稿 |
 | `client/icon.svg` / `default_bus_layout.tres` | 工程图标与默认音频总线配置，原文件可编辑 | 与玩法美术分别维护；无音频素材不等于总线资源无用 |
 
 ## 保留二维：当前源与旧工具的覆盖关系
@@ -59,7 +65,7 @@ R1-C 独立样板材质由 `python3 tools/factory-content/export-representative-
 | 当前资产 / 族 | 来源或入口证据 | 重跑状态 / 缺口 |
 | --- | --- | --- |
 | `collector.png` / `storage.png` / `power_relay.png` | `assets/art-intake/2026-08-05-batch12-support-device-native-normalization/{collector_native_v1,storage_native_v1,power_relay_native_v2}.png`；三项均与当前字节匹配 | 同批 `build_support_device_normalization.py` 在本机存在但未跟踪；输入继续依赖 batch10 / 11。不是七月 pack 的当前输出 |
-| `outpost_core_repaired.png` | batch09 `core_native_redraw_v1.png` 与当前字节匹配；[设备接入专题](../features/slice-world-device-family-integration-v1.md)记载短口恢复 | 同批 `build_native_redraw.py` 为本地制作入口；pack1 / 2 会覆盖同名文件，不能回滚式重跑 |
+| `outpost_core_repaired.png` | batch09 `core_native_redraw_v1.png` 与当前字节匹配；[设备接入专题](../archive/pre-formal/features/slice-world-device-family-integration-v1.md)记载短口恢复 | 同批 `build_native_redraw.py` 为本地制作入口；pack1 / 2 会覆盖同名文件，不能回滚式重跑 |
 | `reactor.png` | 上述专题记录 8 月 11 日从 V10 去除烘焙外段并换短口，当前 SHA-256 为 `6aa89a4bc5a6efe9bb1b803e97b1d91d0af396151db3292fb02f85322978c5b5`，与记录一致 | Gate A V10 不是当前逐字节复制源；精确整改 / 发布工具与中间产物链仍待补全，不能用早期 L3-D 覆盖 |
 | 核心 / 反应器 connected patch | `sprites/slice/docking_*_connected_patch.png`，`slice_core_visual.gd` / `slice_storage.gd` 及接驳合同继续消费 | 贴片为独立运行依赖；整理 / 设计新模型时不能误当无用碎片删除 |
 | 角色 idle / 方向行走 | `tools/normalize_slice_pack3.py` 为历史当前角色归一候选，固定七月 side / up / down / idle 源；动态 / 场景引用见逐文件报告 | 源在忽略目录，存在性不证明全参数重放结果一致；需要重制时按当期哈希复核 |

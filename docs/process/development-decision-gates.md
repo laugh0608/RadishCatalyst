@@ -1,6 +1,10 @@
+---
+maintenance: normative
+---
+
 # Development Decision Gates
 
-更新时间：2026-08-22
+更新时间：2026-12-22
 
 ## 用途
 
@@ -14,7 +18,7 @@
 
 - 玩家可见画面、玩法、HUD、场景、叙事节拍或交互反馈开发包。
 - 同一问题已经经过一次实机截图 / 录像复核但仍未达标。
-- 需要修改 `docs/planning/current.md`、`docs/planning/daily-start.md`、`AGENTS.md`、`CLAUDE.md`、Agent 协作 / 图像工作流或验证基线。
+- 需要修改 `docs/planning/current.md`、`docs/planning/daily-start.md`、`AGENTS.md`、Agent 协作 / 图像工作流或验证基线。
 - 自动检查通过但玩家观感、玩法理解或体验目标仍明显失败。
 
 可跳过的情况：
@@ -27,7 +31,7 @@
 每个玩家可见开发包开工前，先在专题或工作说明中回答：
 
 1. 玩家结果：完成后玩家会看到什么、做什么、理解什么？
-2. 实现介质：目标需要程序绘制、sprite、tile、atlas、场景节点、HUD 组件、数据规则，还是组合方案？
+2. 实现介质：目标需要导入模型、Node3D、HUD 组件、动态提示或数据规则中的哪些部分？
 3. 成功证据：什么截图、录像、人工复测或自动检查能证明它成立？
 4. 失败判据：什么结果说明当前路线不成立，而不是只差一次调参？
 5. 文档落点：这次信息应进入入口、专题、周志、参考资料，还是无需改文档？
@@ -38,7 +42,7 @@
 
 视觉任务必须按“玩家结果 → 场景组织 → 系统连接 → 资产家族 → UI 结构 → 色彩数值 → 装饰”逐层判断。前一层未成立时，不得用调亮、换色、透明度、边框或装饰掩盖；局部症状也不能直接触发全局换色或全资产重出。
 
-硬边界锁定玩家结果、像素机械口径、权威状态与失败判据；具体色相、材质温度、构图密度和界面表现仍允许通过版本化目标稿探索。详细门禁与证据见 [Visual Direction Decision Framework](../reference/visual-direction-decision-framework.md)。
+正式三维场景按[美术规范](../design/formal-art-bible-v1.md)和[分阶段小样](../design/formal-art-proof-plan-v1.md#排期与授权点)判断。设备和建筑用导入模型与 Node3D，程序绘制仅限动态高亮、状态灯、选中描边与调试辅助。像素参数仅适用于旧二维对照。
 
 ## 专题开工十问
 
@@ -46,14 +50,14 @@
 
 1. 玩家会新增什么动作？
 2. 世界会发生什么明确变化？
-3. 这项变化如何服务"基地服务冒险"？
+3. 这项变化如何改善生产经营，或让生产与探索相互促进？
 4. 是否能在 5 到 10 分钟内被玩家感知？
 5. 是否需要新增通用系统，还是固定实现已经足够？
 6. 是否能在现有地图和素材范围内完成？
 7. 成功证据是截图、录像、人工路径还是运行时断言？
 8. 失败时应换介质、降范围还是暂缓？
 9. 是否正在复活旧系统，只因为它已经存在？
-10. 完成后是否更接近 20 到 40 分钟切片，而不是只增加工程完整度？
+10. 完成后能否用[当前里程碑](../planning/current.md#第一里程碑)的玩家结果与退出条件说明这项工作的价值？
 
 若第 1 到 4 问无法明确回答，不建议直接进入实现。介质级、检查级或纯文档专题可豁免第 1 到 4 问，但需说明豁免理由。
 
@@ -88,14 +92,14 @@
 
 日常开发由执行会话（任意模型）直接推进；遇到以下决策时执行会话应停手，把问题连同证据升级给萝卜SAMA，由架构复核会话处理：
 
-- 画面介质或风格锚点变更：更换 / 重生成像素风格锚点，或修改 [Pixel Art And Grid Standard](../reference/pixel-art-and-grid-standard.md) 的网格、调色板、虚拟分辨率、光向或尺寸口径。
+- 变更正式三维画面介质、风格锚点或美术验收门槛。旧二维的网格、调色板与尺寸调整也只在获准回查的范围内进行。
 - 阶段与专题变更：切换 `docs/planning/current.md` 阶段、建立 / 取代 feature 专题、判定阶段退出条件达成。
 - 两次失败停手规则触发后的路线复盘决策。
 - 存档结构、联机边界或跨系统架构调整。
-- `P3` 旧视觉层大规模删除收口的最终复核。
-- `AGENTS.md`、`CLAUDE.md`、[Agent Collaboration](agent-collaboration.md)、[Image Generation And Review Workflow](image-generation-and-review-workflow.md)、规划入口口径或验证基线本身的修改。
+- 删除历史视觉层、移动旧工程或改变回归范围。
+- `AGENTS.md`、[Agent Collaboration](agent-collaboration.md)、[Image Generation And Review Workflow](image-generation-and-review-workflow.md)、规划入口口径或验证基线本身的修改。
 
-无需升级的日常执行：按提示词库生成与审阅像素素材、归一缩放接入、`TileMapLayer` / 设备场景实施、按专题清单删除旧视觉层、修剪失效检查、常规提交与周志记录。
+已经确认范围内的日常实现沿用原专题，授权与证据仍按[协作约定](agent-collaboration.md)执行。
 
 ## 文档落点规则
 
@@ -124,12 +128,14 @@
 验证方式：
 ```
 
-## 当前案例
+## 历史案例
+
+下文只复盘早期视觉路线。正式项目采用[三维基线](../product/visual-and-ui-direction.md)。
 
 2026-06-25 的基地首屏 UI / Art 第十四到十七包连续证明：继续在程序几何图层上叠加 `draw_line`、`draw_rect`、圆环和半透明多边形，只能把画面推到低保真示意图，不能接近参考图的资产化游戏场景。
 
 因此首屏后续决策为“换介质 + 拆专题”：转入 [Demo First Screen Assetized Scene V1](../archive/features-demo-v1/demo-first-screen-assetized-scene-v1.md)（已归档），以低保真地貌、晶体、污染、设备、管线和角色资产作为主读法。
 
-2026-07-12 的 `R2-A` 又证明：单张生成式宽幅场景板能改善统一透视和整景气质，但不能稳定同时控制玩法路径、交互插槽、静态 / 交互语义与 HUD 安全区。两轮各 3 张候选均未达到接入条件，因此停止同类生成，并把决策从“再换一种画面介质”升级为 [项目目的与个人 + AI 开发方式复盘](../planning/project-purpose-and-solo-ai-development-review.md)。
+2026-07-12 的 `R2-A` 又证明：单张生成式宽幅场景板能改善统一透视和整景气质，但不能稳定同时控制玩法路径、交互插槽、静态 / 交互语义与 HUD 安全区。两轮各 3 张候选均未达到接入条件，因此停止同类生成，并把决策从“再换一种画面介质”升级为 [项目目的与个人 + AI 开发方式复盘](../archive/pre-formal/planning/project-purpose-and-solo-ai-development-review.md)。
 
 该复盘于同日形成介质结论：写实 2.5D 整景路线整体废止，切换为像素 + 2D 俯视网格（机械口径见 [Pixel Art And Grid Standard](../reference/pixel-art-and-grid-standard.md)）；恢复实现前必须先通过介质证据轮。本案例链是“两次失败停手 + 升级架构决策”的标准范式。

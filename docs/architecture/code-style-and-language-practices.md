@@ -1,6 +1,10 @@
+---
+maintenance: normative
+---
+
 # Code Style And Language Practices
 
-更新时间：2026-05-06
+更新时间：2026-12-22
 
 ## 目标
 
@@ -19,7 +23,7 @@
 - Godot 客户端默认优先使用 GDScript，遵循 Godot 4.x 的节点、资源、信号、场景和生命周期习惯。
 - 能用节点引用、导出属性、资源、信号或引擎 API 清晰表达时，不自建绕远的全局转发表或字符串协议。
 - UI 脚本应区分控件胶水、展示文本规则和状态来源；拆分要服务于可读性和验证，不为了“拆分”制造新层级。
-- 数据驱动内容应优先走已有静态数据 schema 和检查脚本，不把数据规则散落进场景脚本。
+- 正式内容沿用 [工厂数据定义](static-data-schema.md)与模型规则，场景脚本读取结果，不维护第二套数值。
 - 脚本接近 1000 行时，后续新增实现优先按职责拆分；硬上限为 1500 行。
 
 ## PowerShell / Shell
@@ -33,7 +37,7 @@
 
 - JSON、CSV、Markdown 等文件应保持稳定 schema、清晰字段命名和可自动检查的约束。
 - 新增字段应优先说明来源、用途和运行时影响；不要为未来假设预留大量未使用字段。
-- 数据校验应尽量进入现有 `scripts/check-client-*.ps1` 或 Godot 检查脚本，避免只靠人工记忆。
+- 正式数据改动按影响补[模型、存读或场景探针](../../game/tests/README.md)。`scripts/check-client-*` 仅覆盖旧 Demo。
 
 ## 禁止事项
 
@@ -44,13 +48,20 @@
 
 ## 验证入口
 
-客户端相关改动优先执行：
+仓库治理运行 `./scripts/check-repo.sh` 或 `pwsh ./scripts/check-repo.ps1`。正式 `game/` 按[探针与隔离试玩](../../game/tests/README.md)选择验证范围。启动 Godot 须遵守[本次授权与隔离要求](../process/agent-collaboration.md#godot-启动授权)，包括导入和 headless。
 
-```powershell
-pwsh ./scripts/check-client.ps1
+旧 `client/` 静态回查要显式覆盖继承的环境变量，且不传启动开关。
+
+```bash
+CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh
 ```
 
-默认 `check-client` 不启动 Godot；需要工程导入或项目自定义 GDScript 运行时检查时，确认本机 Godot 可启动后执行 `pwsh ./scripts/check-client.ps1 -WithGodot` 或 `sh ./scripts/check-client.sh --with-godot`。
+在独立 PowerShell 进程内运行以下命令。
+
+```powershell
+$env:CHECK_CLIENT_WITH_GODOT = "0"
+pwsh ./scripts/check-client.ps1
+```
 
 提交前执行：
 

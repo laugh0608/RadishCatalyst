@@ -1,90 +1,80 @@
+---
+maintenance: living
+status: partial
+statusNote: M1 灰盒首程进行中，下一批验证隔离 v6 首矿，默认候选的整段体验与继续仍待复核。
+---
+
 # Current Plan
 
-更新时间：2026-12-17
+更新时间：2026-12-22
 
 ## 当前阶段
 
-**正式项目已从 Demo 层重置。** 同仓库新建 `game/` 作为唯一产品线；`client/` 降为旧 Demo 对照线，已验证的模拟内核与核心玩法吸收后归档。详细边界、三步迁移和第一里程碑见 [Formal Project Reset V1](formal-project-reset-v1.md)。
-
-旧 Demo 的 E 整段收口记录已归档到 [Current Plan 2026-11-28](../archive/planning-demo-v1/current-plan-2026-11-28.md)，不再作为当前开发入口。
+**产品 M1 · 极简核心与灰盒首程，工程 Step 2 · 内核吸收。** `game/` 是唯一正式产品线。本页维护当前顺位、边界与退出矩阵。[产品路线图](roadmap.md#m1)说明目标，[工程重置](formal-project-reset-v1.md#三步迁移)说明迁移，[六大能力](../features/capability-map.md)分配专题职责。
 
 ## 当前顺位
 
-**Step 2 内核吸收与灰盒首程正在进行。** [主动扩建与并网](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)是五步主线。并网后可用北仓板材研究催化剂，投产后可再用自产催化剂开路、取富晶。两次选择都由玩家确认，主线完成状态保留。[项目架构与进度图](../architecture/architecture-map.html) · [运行时架构图](../architecture/formal-game-runtime-v1.md#runtime) · [12 月 16–17 日回顾](../devlogs/2026-W51.md#daily-review-1217)
+默认新游戏采用预置线 v5。玩家按[五步主线](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)启矿、接带备料、装配发电、选址扩建、交板并网。完成后，北仓实存至少两块板且背包为空时，可以近身领取两块板研究样本。催化剂实收入仓后还可确认改装，用自产催化剂制成四份解壳剂开路。隔离 v6 目前只能采集、合成、维修和保存，尚未接入生产线。v5、v6 均为[供给标识](../../game/scripts/save/README.md#首程供给)，正式存档格式仍为 `factory_formal` schema v1。
 
 <a id="progress"></a>
 
 ### 阶段进度图
 
-三条路径分列各自的验证范围。虚线是玩家可选的后续玩法。v6 当前止于修复和保存，尚未接入 v5 的生产线。
+实线表示各自的复核路径，虚线表示可选玩法或待决的候选关系。历史结果不直接汇入候选验收。
 
 ```mermaid
 flowchart TB
-    Layout["Step 1<br/>工程结构已定"] --> Current["Step 2<br/>灰盒首程进行中"]
-    Current --> Prior["12 月 16 日<br/>v2 起步"]
-    Prior --> Main["接带、扩建、并网<br/>真人走通"]
-    Main -.->|北仓领板| Chemistry["v3 西南线<br/>催化剂入仓"]
-    Chemistry -.->|核心改装| Passage["v4 外矿道<br/>已领取富晶回报"]
+    Current["M1 · 工程 Step 2"] --> Prior["12 月 16 日 v2 起步<br/>真人交板并网"]
+    Prior -.->|选择领板| Chemistry["v3 样本工艺"]
+    Chemistry -.->|选择改装| Passage["v4 外矿道<br/>已取回报"]
     Current --> Default["默认 v5<br/>分批备料"]
-    Default --> Inventory["端口、背包与投板<br/>自动回归通过"]
-    Inventory --> Follow["待真人整段复核<br/>投料与北线接带"]
-    Current --> Core["隔离 v6<br/>单核心开局"]
-    Core --> Repair["第一批真人试玩<br/>修复供电并保存"]
-    Repair --> MineFirst["下一批<br/>采集器产出首矿"]
-    Main --> Review["Step 2<br/>里程碑待评审"]
-    Follow --> Review
-    MineFirst --> Review
-    Review -->|验收后| Archive["Step 3<br/>旧线归档待启动"]
+    Default --> Follow["自动回归已有证据<br/>整段真人复核待补"]
+    Current --> Core["隔离 v6<br/>首批修复并保存"]
+    Core --> Mine["第二批待开发<br/>首矿"]
+    Mine --> Line["第三批计划<br/>建线、交接、扩建"]
+    Line --> Choice["另评是否更换默认入口"]
+    Choice -.-> Candidate["按选定的默认候选验收"]
+    Follow -.-> Candidate
+    Candidate --> Review["M1 与 Step 2 退出评审"]
+    Review -->|通过并确认迁移| Archive["Step 3 旧线归档"]
 ```
 
-[主炉及两处晶矿的共同规则对照](../devlogs/2026-W50.md#daily-review-1212)已通过。放炉前继续有自动验证，并网后继续有真人记录。新面板与单核心开局各有独立的存读验证。
-
-[12 月 16 日整段试玩](../devlogs/2026-W51.md#full-review)到并网、催化剂入仓、领取回报的累计前台时间分别约 2 分 50 秒、4 分 1 秒、5 分 52 秒。玩家此前已分段玩过，中途失焦仍有生产，领取时模型时间约 7 分 34 秒。该次分批补料发生在制剂阶段。v5 组装机分批投板和新玩家 10–15 分钟体验目标仍待整段复核。[两矿自动路线与窗口审图](../devlogs/2026-W50.md#first-outer-passage)单列。
+[架构与进度图](../architecture/architecture-map.html#step2) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [本次交接](../devlogs/2026-W52.md#final-review)
 
 <a id="next-actions"></a>
 
 ### 接下来的事项
 
-1. **[单核心开局第二批](../features/factory-first-journey-core-start-v1.md#first-ore)做到采集器出口出现第一份铁矿。** 保持 v5 默认新游戏。以[已修复的 v6 状态](daily-start.md#review-copy)为起点，先接入[装配与存读](../architecture/architecture-map.html#collector)，再做配电、落位和启动。
-   - 按真人试玩剩余的 4 份残片和 2 份树脂验证补做密封件，也覆盖背包已有密封件的分支。装配消耗一副采集器机架和一个密封件，成功落位才扣待放置构件。
-   - 预览并确认配电，在西北矿床放置、启动。核对取消、人物挡位、重复操作和断电。分别从待放置、已放未启和已出矿三个节点继续，核对出口实物与库存。主炉、组装机和交接 v5 留在第三批。
-2. **后续整段试玩复核[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)。** [组装机拖放与失焦修正](../devlogs/2026-W51.md#inventory-manual)后玩家反馈可继续。下次经过投料时顺带观察切换应用、分次补料、构件包回库和北线端口。
-3. **继续 Step 2 评审。** 结合[新档体验与反馈](../devlogs/2026-W51.md#full-review)和[内核对照、续档证据](../devlogs/2026-W50.md#daily-review-1212)复核第一里程碑。验收前保留 `client/` 原位，归档和检查入口迁移留给 Step 3。
+1. **只推进[单核心第二批](../features/factory-first-journey-core-start-v1.md#first-ore)至采集器出口出现首份铁矿。** 保持默认 v5。先核对修复后补做密封件和已有余量两条路径、装配与存读，再验证配电、落位和启动。使用[独立批次](daily-start.md#review-copy)，原档只读。
+2. 后续完整复核经过[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)时，观察拖放、切回应用、分次投料、构件包回库和北线接带。自动失焦检查不覆盖实际应用切换。
+3. [第三批 A–C](../features/factory-first-journey-core-start-v1.md#third-batch)另按建线、交接、扩建分段评审。完整验证后再决定是否替换默认入口。此处只明确后续边界，不授权提前施工、切换默认或迁移旧工程。
 
 ### 美术与内容
 
-美术方向 A「精密工程套件」与核心 L1 已确认。L2-b 和精炼炉 L1 仍是候选，共享图集复用时存在磨损、板缝和环境遮蔽错位，资产未进正式路径。[W49 记录](../devlogs/2026-W49.md) · [Gate 1 范围](../design/formal-art-proof-plan-v1.md)
-
-灰盒可用占位资源。先处理妨碍看清端口、朝向和建造反馈的问题。试玩后再决定贴图方案与采集器、工程师小样的顺序。正式资产仍须通过原美术验收。世界观和正式任务内容尚未定稿。
+方向 A「精密工程套件」和核心 L1 已确认。L2-b 及精炼炉 L1 为候选。共享图集跨设备复用仍有错位，资产未进正式路径。灰盒先处理端口、朝向与建造反馈。试玩后再决定贴图方案及采集器、工程师小样的顺序。小样继续按 [Gate 1](../design/formal-art-proof-plan-v1.md#排期与授权点)评审，见 [W49](../devlogs/2026-W49.md)。世界观与正式任务内容尚未定稿。
 
 ## 第一里程碑
 
-极简核心 + 10–15 分钟垂直切片：干净启动 → 新档 → 采集 / 加工 / 发电 / 扩建 → 保存 / 读档。
+**进行中。** 以同一默认候选从干净启动、新档、采集加工、发电扩建到保存后继续为准。下表区分退出依据与分支复核，执行方式见[评审清单](milestone-review-checklist.md)和[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)。
 
-退出条件：
+| 项目 | 已有证据 | 评审时还要确认 |
+| --- | --- | --- |
+| 工程独立与资产边界 | [W51 静态复核](../devlogs/2026-W51.md#full-review)，正式工程与旧线分开 | 候选独立启动，运行时不导入旧工程，旧 Demo 可回查。原型占位不计正式美术验收 |
+| 内核对照 | [主炉和两处晶矿](../devlogs/2026-W50.md#daily-review-1212)共享规则已有对照 | 核对候选变更影响，物料守恒、物流吞吐、电力账和各自存读一致。首程独有行为单独验 |
+| 独立 UI、目标与存档 | [正式运行时与事实](../architecture/formal-game-runtime-v1.md#facts)、[v5 面板](../devlogs/2026-W51.md#inventory-manual)有分项证据 | 正式 Boot 下独立建档、按真实生产派生目标，能清楚完成取退、投料、扩建和交付 |
+| 主线保存与继续 | 放炉前有[自动复核](../devlogs/2026-W50.md#放炉前自动复核与产量对照)，并网后有[早期人工继续](../devlogs/2026-W50.md#并网后人工继续)，v5 有[备料恢复](../devlogs/2026-W51.md#inventory-runtime) | 同一候选扩建前与完成后分别退出、跨进程继续，核对库存、在途、功率、目标与后续生产 |
+| 10–15 分钟首程体验 | [v2 起步的熟悉玩家](../devlogs/2026-W51.md#full-review)约 2 分 50 秒并网，5 分 52 秒领可选回报，期间有后台生产 | 先在获准的隔离新档记录至首次 `DONE` 的前台时间、模拟时间与卡点，继续另验。熟悉玩家用时不代替新玩家证据，盲测须先解冻 |
+| v6 专项与入口选择 | [第一批真人保存](../devlogs/2026-W51.md#core-repair-manual)与[自动续档](../devlogs/2026-W51.md#core-repair) | 首矿、整线与同世界交接待验证。若采用新开局，按新默认重验主线。若保留 v5，单列 v6 未验范围 |
 
-1. `game/` 不 import `client/`，旧 Demo 仍可回查。
-2. 内核 parity 通过：物料守恒、存读档、电力账、物流吞吐。
-3. 新 UI、新任务层、新存档 schema 独立工作。
-4. 切片可完整走通，保存后能继续。
+**默认入口选择和阶段退出分别记录。** 主线以第二炉落地、北仓收过板且已并网为完成事实。可选工艺和外矿道另记，不能补足主线时长。评审通过前保留 `client/` 原位。
 
 ## 本阶段边界
 
-- 在本机 macOS 的 Godot 中完善内核、玩法、存读档和桌面交互。功能完善、准备正式发布并转入长期维护时，再集中做 Windows 导出与原生验收。Windows 仍是首发目标，Linux 支持范围届时按实际发行目标决定。
-
-正式试玩与自动探针各自使用隔离批次，保留原存档和约定证据。
-
-- `game/` 运行时禁止 import `client/` 或 `legacy/`。
-- 旧二维、ARPG 战斗 / 任务、旧 codec、旧资源不进入正式项目。
-- 不做 D1 / D2、多人、完整科技树、正式美术量产；旧 3D 原型只作占位。
-- `client/` 在 Step 2 通过前不移动；旧 schema 只作测试夹具。
-- 启动 Godot、安装依赖、打包、推送和发布仍须另行授权。
+- 在 macOS 开发复核。Windows 为首发目标，导出与原生验收留至发布准备，Linux 范围届时评估。
+- `game/` 运行时禁止 import `client/` 或 `legacy/`。旧二维、ARPG 战斗与任务、旧 codec 和旧资源不进入正式项目。旧 schema 只作测试夹具，旧 3D 原型只作占位。
+- 不开展 D1 / D2、多人、完整科技树或正式美术量产。[历史 E 阶段](../archive/planning-demo-v1/current-plan-2026-11-28.md)不作为当前排期。
+- 陌生玩家盲测与试玩分发仍冻结。正式试玩与自动探针各用独立批次。[启动 Godot](../process/agent-collaboration.md#godot-启动授权)、安装依赖、打包、推送和发布须另行授权。
 
 ## 入口
 
-- [Formal Project Reset V1](formal-project-reset-v1.md)
-- [Formal Art Bible V1](../design/formal-art-bible-v1.md)
-- [Formal Art Proof Plan V1](../design/formal-art-proof-plan-v1.md)
-- [Game README](../../game/README.md)
-- [Legacy README](../../legacy/README.md)
-- [Daily Start](daily-start.md)
+[每日接手](daily-start.md) · [正式工程](../../game/README.md) · [正式美术](../design/formal-art-bible-v1.md) · [旧工程边界](../../legacy/README.md) · [历史专题](../archive/pre-formal/README.md) · [文档门禁](../STANDARDS.md#automation)

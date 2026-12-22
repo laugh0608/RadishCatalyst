@@ -1,10 +1,15 @@
+---
+maintenance: frozen
+authority: reference
+---
+
 # Endfield Production Planning Study
 
 查阅日期：2026-10-17、2026-10-18
 
 ## 用途与来源边界
 
-萝卜SAMA先指定两份社区工具，随后要求扩大来源并通过已打开的森空岛 Wiki 核对。本文记录工具观察、官方社区 Wiki 词条和本项目取舍，不移植代码、模型或图标。具体提案见[生产内容扩展 V1](../features/factory-production-expansion-v1.md)；跨游戏比较见[生产游戏对照](factory-game-production-study.md)。
+萝卜SAMA先指定两份社区工具，随后要求扩大来源并通过已打开的森空岛 Wiki 核对。本文记录工具观察、官方社区 Wiki 词条和本项目取舍，不移植代码、模型或图标。具体提案见[生产内容扩展 V1](../archive/pre-formal/features/factory-production-expansion-v1.md)；跨游戏比较见[生产游戏对照](factory-game-production-study.md)。
 
 | 来源 | 本次实际读取 | 能支持什么 |
 | --- | --- | --- |

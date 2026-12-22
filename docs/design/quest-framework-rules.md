@@ -1,4 +1,10 @@
+---
+maintenance: frozen
+---
+
 # Narrative And Quest Framework - 任务框架规则
+
+> 本文保存旧纵切的首版叙事设想。正式世界观仍在评审，当前首程目标按[生产事实](../architecture/formal-game-runtime-v1.md#facts)派生。
 
 返回：[Narrative And Quest Framework](narrative-and-quest-framework.md)
 

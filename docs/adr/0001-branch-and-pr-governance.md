@@ -1,6 +1,10 @@
+---
+maintenance: normative
+---
+
 # ADR 0001: Branch And PR Governance
 
-更新时间：2026-08-29
+更新时间：2026-12-22
 
 ## 状态
 
@@ -8,7 +12,7 @@ Accepted
 
 ## 背景
 
-RadishCatalyst 是刚初始化的新仓库，当前重点不是堆功能，而是先建立能长期协作的仓库地基、文档结构、验证入口和分支治理方式。
+仓库需要分开日常集成与稳定发布。分支角色约束 PR 的来源与去向，远端写入另按[协作授权](../process/agent-collaboration.md#授权与外部边界)执行。
 
 如果继续在 `master` 上直接累积所有文档、规范和未来代码，后续很难形成稳定主线，也不利于多人或多代理协作。
 
@@ -20,7 +24,8 @@ RadishCatalyst 是刚初始化的新仓库，当前重点不是堆功能，而�
 
 - `master` / `main`：稳定主线，只接受 Pull Request 合并，并作为每轮阶段合并后的拓扑锚点。
 - `dev`：常态开发与日常集成分支，允许直接承载日常开发提交；开始下一轮开发前必须包含默认分支最新提交。
-- `feature/*`：功能开发分支。
+- `agent/<topic>`：Agent 需要隔离、并行或处理紧急修复时使用的工作分支，普通集成目标为 `dev`。该前缀不提供稳定线 PR 例外。
+- `feature/*`、`fix/*`：一般贡献的功能与修复分支。
 - `docs/*`：文档、策划和规范分支。
 - `chore/*`：基础设施、脚本、CI、仓库治理分支。
 - `hotfix/*`：仅用于必须直接修复稳定主线的问题。
@@ -45,7 +50,7 @@ RadishCatalyst 是刚初始化的新仓库，当前重点不是堆功能，而�
 ### 合并策略
 
 - 串行推进的普通开发默认直接在 `dev` 完成，不为了流程形式自动创建主题分支、Pull Request 或额外 worktree。
-- 项目所有者明确要求、外部贡献、并行写入、确有隔离价值的高风险改动或明确需要评审时，使用 `feature/*` / `docs/*` / `chore/*` 等主题分支并向 `dev` 发 Pull Request；Agent 不自动创建 `codex/*` 等临时分支。
+- 外部贡献、并行写入、确有隔离价值的改动或明确需要评审时，按上述角色选择主题分支并向 `dev` 发 Pull Request。Agent 不自动创建临时分支。
 - 阶段性稳定后，再通过 PR 将 `dev` 合并到 `master` / `main`。
 - 每次默认分支 PR 合并后，必须完成默认分支到 `dev` 的回流，闭环完成前不开始下一轮日常开发。
 - 仅在必须修复主线问题时，才允许 `hotfix/*` 直接向 `master` / `main` 发 PR。
@@ -54,7 +59,7 @@ RadishCatalyst 是刚初始化的新仓库，当前重点不是堆功能，而�
 
 - 禁止直接 push。
 - 必须通过 PR 合并。
-- 必须通过聚合检查 `Candidate Quality`；当前由 `Repo Hygiene` 组件执行统一 `check-repo`，覆盖治理合同、活跃 Markdown 相对链接、文本与文档卫生、客户端静态基线、检查器单元测试、提交信息和 PR diff 空白；归档历史不纳入当前链接合同。
+- 必须通过聚合检查 `Candidate Quality`；当前由 `Repo Hygiene` 组件执行统一 `check-repo`，覆盖治理合同、现行与历史文档的链接、索引、架构图及工具输入路径、文本与文档卫生、客户端静态基线、检查器单元测试、提交信息和 PR diff 空白；归档历史不纳入当前链接合同。
 - 单人维护阶段不要求额外审批，但仍要求已解决会话。
 - 允许 `merge commit` 与 `rebase merge`，禁用 `squash merge`；阶段 PR 优先使用 `merge commit`，若使用 rebase merge，则承担普通 merge 回流 `dev` 的拓扑成本。
 - 管理员仅可通过 PR 方式绕过规则。
@@ -99,14 +104,14 @@ RadishCatalyst 是刚初始化的新仓库，当前重点不是堆功能，而�
 - 文本编码与文件格式检查脚本：
   - `scripts/check-text-files.ps1`
   - `scripts/check-text-files.sh`
-- 文档篇幅检查脚本：
+- [文档治理](../STANDARDS.md#automation)检查脚本：
   - `scripts/check-docs.ps1`
   - `scripts/check-docs.sh`
-- 客户端默认检查脚本：
+- 旧 Demo 检查脚本：
   - `scripts/check-client.ps1`
   - `scripts/check-client.sh`
 
-当前默认分支 PR 的 CI 由稳定聚合门禁 `Candidate Quality` 收口；`Repo Hygiene` 组件通过统一入口强制治理文件与模板合同、活跃 Markdown 相对链接、JSON、文本卫生、文档篇幅、客户端静态数据、场景引用、检查器单元测试、Conventional Commits 和提交 diff 空白。默认 `check-client` 不启动 Godot；需要 Godot 可执行文件的运行时验证按改动范围在本地或手动流程显式执行，等 GitHub runner 上 Godot 环境稳定后再评估是否作为独立组件接入聚合门禁。
+当前默认分支 PR 的 CI 由稳定聚合门禁 `Candidate Quality` 收口；`Repo Hygiene` 组件通过统一入口强制治理文件与模板合同、活跃 Markdown 相对链接、JSON、文本卫生、文档篇幅、客户端静态数据、场景引用、检查器单元测试、Conventional Commits 和提交 diff 空白。旧 Demo 静态检查须[显式禁用 Godot](../../CONTRIBUTING.md#本地验证)。正式工程按[探针说明](../../game/tests/README.md)验证，启动前须取得当次授权。
 
 ## 影响
 
@@ -123,7 +128,7 @@ RadishCatalyst 是刚初始化的新仓库，当前重点不是堆功能，而�
 - 需要维护远端 ruleset 和 GitHub 仓库设置。
 - 直接在 `dev` 连续开发时，需要维护者按改动风险主动执行并如实记录本地验证。
 - 每次默认分支 PR 合并后增加一次快进回流与推送步骤，完成前不能继续向 `dev` 提交。
-- 当前只有仓库卫生门禁，未来 Godot 工程建立后需要补充正式构建和测试基线。
+- 仓库静态检查不覆盖正式工程的运行时、窗口和真人体验。
 
 ## 二进制资产门禁
 

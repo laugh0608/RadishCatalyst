@@ -1,13 +1,17 @@
 # Product Documents
 
-当前项目方向和产品定义类文档。
+## 产品定位
 
-- [Project Definition](project-definition.md)
-- [Demo Integration Contract](../features/factory-demo-integration-v1.md)（当前设计整合与子合同路由）
-- [Production-Centered Direction](production-centered-direction.md)
-- [Creative Development Brief](creative-development-brief.md)
-- [Reference Positioning](reference-positioning.md)
-- [Player Wiki And Official Tools](player-wiki-and-official-tools.md)
-- [Visual And UI Direction](visual-and-ui-direction.md)
-- [Worldbuilding Premise](worldbuilding-premise.md)
-- [MVP Feature List](mvp-feature-list.md)
+- [产品定义](project-definition.md) · [生产经营方向](production-centered-direction.md)
+- [三维画面与交互原则](visual-and-ui-direction.md) · [正式美术规范](../design/formal-art-bible-v1.md)
+- [产品路线图](../planning/roadmap.md) · [当前阶段](../planning/current.md) · [六大专题](../features/capability-map.md)
+
+## 候选与长期设计
+
+- [世界观候选](worldbuilding-premise.md)
+- [玩家 Wiki 与官方工具](player-wiki-and-official-tools.md)
+- [同类作品参考及取舍](reference-positioning.md)
+
+## 历史依据
+
+- [创始总纲、MVP 与早期参考](../archive/pre-formal/product/README.md)

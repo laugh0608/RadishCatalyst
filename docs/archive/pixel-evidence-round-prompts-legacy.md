@@ -2,7 +2,7 @@
 
 归档时间：2026-07-18
 
-本文收纳介质证据轮交接副本的 2026-07-13 旧口径历史段落（S1 至 S7，旧 3/4 立面投影）。全部段落已被视角修正轮（高斜角俯视口径）取代，仅作历史证据留档，勿用于任何新生成。当前活跃交接副本见 [Pixel Evidence Round Prompts](../reference/pixel-evidence-round-prompts.md)。
+本文收纳介质证据轮交接副本的 2026-07-13 旧口径历史段落（S1 至 S7，旧 3/4 立面投影）。全部段落已被视角修正轮（高斜角俯视口径）取代，仅作历史证据留档，勿用于任何新生成。当前活跃交接副本见 [Pixel Evidence Round Prompts](pre-formal/reference/pixel-evidence-round-prompts.md)。
 
 ## S1 风格锚点：基础反应器（同一提示词生成 3 张候选）
 

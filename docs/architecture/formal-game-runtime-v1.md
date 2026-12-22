@@ -1,6 +1,10 @@
+---
+maintenance: living
+---
+
 # 正式项目首程运行时与存档
 
-更新时间：2026-12-17
+更新时间：2026-12-22
 
 项目全貌见[项目架构与进度图](architecture-map.html)。本文说明 [`game/`](../../game/README.md) 的灰盒首程。玩家操作与验收见[首程专题](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，当前进度见[阶段进度图](../planning/current.md#progress)。旧 Demo 的整合 schema 9、工厂 schema 1 和二维切片各自独立。
 
@@ -63,7 +67,7 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 | [隔离开局](../features/factory-first-journey-core-start-v1.md#repair) `ONLINE` | 核心实体已修复，基础容量由 0 恢复到 360 kW | 背包有密封件只表示可维修。核心恢复供电后仍未送载体，未完成扩建 |
 | 主炉回程接通 | 从带格与朝向还原入口和拐点 | 带尾积货仍未送到核心，领板要看核心实存 |
 | [分批备料](../features/factory-first-journey-guidance-v1.md#inventory-transfer) | 随身有板可投，尚缺板可补，4 块全投后等待回库 | 两个构件包实际入库才可装配，出口和在途不重复计数 |
-| 扩建首程 `DONE` | 第二炉已落地、北仓收过板且电网已接通 | 电芯耗尽可提前并网，仍须交板。已验证领板的化工档即使北仓为空也保留完成 |
+| 扩建首程 `DONE` | 第二炉已落地、北仓收过板且电网已接通 | 电芯耗尽可提前并网，仍须交板。[收过板](../../game/scripts/core/first_run_model.gd)由北仓有板或已验证的领板后供给判定，领空后仍保留完成 |
 | [催化剂投产](../../game/scripts/core/first_catalyst_line.gd) `RUNNING` | 产线接通且 `delivered > 0`，至少一份实物抵达专仓 | 首批制成或在途还不算入仓。领空专仓后仍已投产 |
 | [外矿道回报](../../game/scripts/core/first_passage.gd) `COMPLETE` | 外矿道已开，已取一次富晶，富晶配方完成一批且制剂机输出已取空，背包收到 3 份 | 走到矿点、加工结束或成品待取均未完成。回报不增加专仓累计交付 |
 
@@ -76,9 +80,9 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 | 入口或操作 | 恢复模型与供给变化 |
 | --- | --- |
 | 原预置线、已接好回程的首程 v1 | 原预置线恢复为 `IntegratedModel`，扩建首程 v1 恢复为 `FirstRun`。各自保留原布局 |
-| 默认新游戏 v5 或旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。并网后在北仓[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
+| 默认新游戏 v5 或旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。主线完成、北仓实存至少两块板且背包为空，近身[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
 | v3 化工线投产后 | [确认核心改装](../../game/scripts/core/first_passage.gd)才切到 v4。供给切换在下次保存成功后写盘 |
-| 单核心 v6 | 新建与继续都限隔离目录。`CoreStartModel` 继承 `FirstRun`，单独校验采集、维修与封存物资。第一批修复后仍是 v6，当前没有切换到 v5 的命令 |
+| 单核心 v6 | 新建与继续都限隔离目录。`CoreStartModel` 继承 `FirstRun`，单独校验采集、维修与封存物资。第一批修复后仍是 v6，当前没有切换到 v5 的命令。[同世界交接](../features/factory-first-journey-core-start-v1.md#batch-3b)仍为设计 |
 
 1. 保存角色、实体与带上货物、库存、在制批次、研究、发现、供电、计数和时钟余量。解码按 `statistics_ticks` 还原时间，重建索引和自动电网，再检查人物位置。扩建档还须通过 `check_restored_line()` 与物料守恒检查。
 2. 新建时写首档。扩建完成面板的保存按钮和 F5 可再次保存。继续时若已经完成，不因加载重弹面板或自动加序号。可选操作后的进度要另行保存。

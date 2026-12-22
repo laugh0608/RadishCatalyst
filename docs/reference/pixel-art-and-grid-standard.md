@@ -1,3 +1,7 @@
+---
+maintenance: frozen
+---
+
 # Pixel Art And Grid Standard
 
 更新时间：2026-11-01
@@ -10,7 +14,7 @@
 
 气质与 UI 方向见 [Visual And UI Direction](../product/visual-and-ui-direction.md)；本文只定可度量参数，不重复气质描述。
 
-介质方向由 2026-07-12 项目级复盘确认：由“写实 2.5D 整景”切换为“像素 + 2D 俯视网格”。切换理由、失败证据与第一目的见 [Project Purpose And Solo AI Development Review](../planning/project-purpose-and-solo-ai-development-review.md)。
+介质方向由 2026-07-12 项目级复盘确认：由“写实 2.5D 整景”切换为“像素 + 2D 俯视网格”。切换理由、失败证据与第一目的见 [Project Purpose And Solo AI Development Review](../archive/pre-formal/planning/project-purpose-and-solo-ai-development-review.md)。
 
 ## 为什么是像素网格
 

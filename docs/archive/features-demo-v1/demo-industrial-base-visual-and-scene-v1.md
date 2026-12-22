@@ -21,7 +21,7 @@
 ## 与整体规划的关系
 
 - 覆盖 [Demo Definition V1](demo-definition-v1.md) 的核心场景完成度、工业基建模块、资源 / 生产链、UI / HUD 和初步美术规格。
-- 承接 [Visual And UI Direction](../product/visual-and-ui-direction.md)：清晰克制的工业科幻现场界面，叠加危险异星生态和化工设施可读性。
+- 承接 [Visual And UI Direction](../../product/visual-and-ui-direction.md)：清晰克制的工业科幻现场界面，叠加危险异星生态和化工设施可读性。
 - 参考方向是《The Riftbreaker》一类“工业基地为主，探索 / 战斗反哺基地”的体验，并吸收“玩家先开路、设备接管稳定产出”的基建节奏，而不是纯 ARPG 外勤任务链。
 - 本专题取代“继续泛化补场景设备读法”的明日建议；后续专题必须优先回答工业基地如何成立。
 

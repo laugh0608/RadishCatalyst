@@ -9,7 +9,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import unquote
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +49,13 @@ REQUIRED_FILES = (
     "scripts/check-repo.sh",
     "scripts/tests/test_check_repo.py",
     "scripts/tests/test_check_docs.py",
+    "scripts/check-docs.py",
+    "scripts/check-docs.sh",
+    "scripts/check-docs.ps1",
+    "scripts/doc_links.py",
+    "scripts/doc_map.py",
+    "scripts/tests/test_doc_links.py",
+    "scripts/tests/test_doc_map.py",
 )
 
 FORBIDDEN_DIRECTORY_NAMES = {"__pycache__", "node_modules"}
@@ -59,9 +65,6 @@ CONVENTIONAL_COMMIT = re.compile(
 )
 ALLOWED_MERGE_COMMIT = re.compile(
     r"^Merge (pull request|branch|remote-tracking branch)"
-)
-MARKDOWN_LINK = re.compile(
-    r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+['\"][^'\"]*['\"])?\)"
 )
 
 
@@ -80,7 +83,7 @@ def repository_files(repo_root: Path) -> list[Path]:
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "git ls-files failed")
     return sorted(
-        (repo_root / item for item in result.stdout.split("\0") if item),
+        (repo_root / item for item in result.stdout.split("\0") if item and (repo_root / item).exists()),
         key=lambda path: path.as_posix(),
     )
 
@@ -124,33 +127,19 @@ def check_json_files(repo_root: Path, paths: list[Path], errors: list[str]) -> N
             errors.append(f"invalid JSON: {relative(repo_root, path)}: {exc}")
 
 
-def check_markdown_links(repo_root: Path, paths: list[Path], errors: list[str]) -> None:
-    resolved_root = repo_root.resolve()
+def check_source_doc_paths(repo_root: Path, paths: list[Path], errors: list[str]) -> None:
+    """Keep tool inputs and source comments valid when documentation moves."""
+    indexed = {relative(repo_root, p) for p in paths if p.suffix == ".md"}
     for path in paths:
-        if not path.is_file() or path.suffix.lower() != ".md":
+        if path.suffix not in {".gd", ".py", ".ps1", ".sh"}:
             continue
-        if relative(repo_root, path).startswith("docs/archive/"):
+        name = relative(repo_root, path)
+        if not name.startswith(("client/", "game/", "tools/", "scripts/check-client")):
             continue
-        text = path.read_text(encoding="utf-8")
-        for match in MARKDOWN_LINK.finditer(text):
-            target = unquote(match.group(1))
-            if target.startswith(("#", "/", "http://", "https://", "mailto:")):
-                continue
-            target = target.split("#", 1)[0].split("?", 1)[0]
-            if not target:
-                continue
-            resolved = (path.parent / target).resolve()
-            try:
-                resolved.relative_to(resolved_root)
-            except ValueError:
-                errors.append(
-                    f"relative link escapes repository: {relative(repo_root, path)} -> {target}"
-                )
-                continue
-            if not resolved.exists():
-                errors.append(
-                    f"broken relative link: {relative(repo_root, path)} -> {target}"
-                )
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for target in re.findall(r"\bdocs/[\w./-]+\.md\b", line):
+                if target not in indexed:
+                    errors.append(f"{name}:{line_no}: missing documentation input: {target}")
 
 
 def check_issue_templates(repo_root: Path, errors: list[str]) -> None:
@@ -346,10 +335,13 @@ def run_subcheck(repo_root: Path, label: str, args: list[str], errors: list[str]
         errors.append(f"{label} failed: {detail}")
 
 
-def run_existing_checks(repo_root: Path, errors: list[str]) -> None:
+def run_existing_checks(repo_root: Path, errors: list[str], base_ref: str | None = None) -> None:
+    docs = [sys.executable, "scripts/check-docs.py", str(repo_root)]
+    if base_ref:
+        docs.extend(["--base-ref", base_ref])
     checks = (
         ("text hygiene", [sys.executable, "scripts/check-text-files.py", str(repo_root)]),
-        ("documentation budget", [sys.executable, "scripts/check-docs.py", str(repo_root)]),
+        ("documentation governance", docs),
         ("client static data", [sys.executable, "scripts/check-client-data.py", str(repo_root)]),
         ("client scene references", [sys.executable, "scripts/check-client-scenes.py", str(repo_root)]),
         (
@@ -379,7 +371,7 @@ def main() -> int:
     check_required_files(REPO_ROOT, errors)
     check_paths_and_sizes(REPO_ROOT, paths, errors)
     check_json_files(REPO_ROOT, paths, errors)
-    check_markdown_links(REPO_ROOT, paths, errors)
+    check_source_doc_paths(REPO_ROOT, paths, errors)
     check_issue_templates(REPO_ROOT, errors)
     check_ruleset_contract(REPO_ROOT, errors)
     check_workflow_contract(REPO_ROOT, errors)
@@ -387,7 +379,7 @@ def main() -> int:
     check_agent_contract(REPO_ROOT, errors)
     check_diff(REPO_ROOT, args.base_ref, errors)
     check_commit_messages(REPO_ROOT, args.base_ref, errors)
-    run_existing_checks(REPO_ROOT, errors)
+    run_existing_checks(REPO_ROOT, errors, args.base_ref)
 
     if errors:
         print("RadishCatalyst repository baseline failed:", file=sys.stderr)

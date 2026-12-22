@@ -1,23 +1,22 @@
+---
+maintenance: living
+---
+
 # Godot Runtime Verification Guide (For AI Agents)
 
-更新时间：2026-12-17
+更新时间：2026-12-22
 
 ## 用途与定位
 
-本文沉淀"命令行启动 Godot → 自动跑真实场景 → 断言 + 截图复核"的通用方法，供任何执行会话 / AI Agent 做运行时验证使用。方法在 2026-07 切片各专题（存档闭环、建造放置、视角修正换装）中反复实证。
-
-**硬约束入口**：`AGENTS.md` 与 `CLAUDE.md` 已将本指南列为玩家可见功能的强制验证流程；默认 `check-client` 或纯 headless 断言不能替代正式入口、有窗口输入链、自动截图与截图实际审阅。
-
-- 定位：玩家可见目标以**实机截图与运行时路径复核为主证据**，`check-client` 静态检查只覆盖旧 `client/`；本方法就是产出主证据的机械化手段。
-- 启动前按 [Godot 启动授权](../process/agent-collaboration.md#godot-启动授权)核对本次明确授权，包括 headless 和工程导入。
-- 平台：macOS 下 Godot 可执行文件为 `/Applications/Godot.app/Contents/MacOS/Godot`；以下记为 `$GODOT`。
+本文提供运行验证方法与历史案例。所有工程的启动、隔离、窗口、证据保留及停止规则统一见 [Godot 启动授权](../process/agent-collaboration.md#godot-启动授权)。任何 Godot 启动都要先取得本次明确授权，包括导入、headless 及脚本间接启动。历史记录只覆盖原批次。
 
 ## 正式工程 `game/`
 
-- [Game Probes](../../game/tests/README.md) 提供正式 Boot 的模型、场景、跨进程与普通窗口复核入口。自动首程存档使用 `tools/runtime-intake/check-runs/formal-first-run/` 下的独立批次。先读退出码、断言和引擎错误，再审阅原图。
-- [设备面板](../../game/tests/README.md#inventory)和[单核心开局](../../game/tests/README.md#core-start)的窗口原图分别在自动目录的 `inventory_scene/<批次>/shots/`、`core_start_scene/<批次>/shots/`。扩建、视线、化工与外矿道的窗口探针仍输出到 `assets/art-intake/`。
-- [隔离试玩](../../game/tests/README.md#隔离试玩)在 Boot 入树前设置 `save_root`，手动批次位于 `tools/runtime-intake/review-worlds/`。普通入口用 `review`，单核心入口用 `core-review <批次>`，两种入口均不注入操作。复核旧进度时在独立批次只放一个世界，复制主档、备份和摘要并核对哈希。直接启动 `godot --path game` 使用正式 `user://saves`，不用于隔离试玩。
-- [计时](../../game/tests/README.md#如何读首玩计时)在失焦时暂停前台采样，世界仍可生产。按[焦点约定](#焦点与用户桌面)操作，合成输入与真人体验分开记录。下文涉及 `client/`、旧菜单和旧存档服务的示例仅用于旧 Demo。
+- [正式探针](../../game/tests/README.md)维护实际命令、前置条件与产物目录。内核对照、模型、跨进程存读、Boot 场景和窗口分别选取。窗口结果需核对原图，真人操作另记。
+- [普通试玩](../../game/tests/README.md#隔离试玩)和[单核心试玩](../../game/tests/README.md#单核心真人试玩)由同一[窗口探针](../../game/tests/slice_window_probe.gd)在 Boot 入树前注入隔离的 `save_root`。直接运行工程使用正式 `user://saves`，禁止用于复测。
+- [首玩计时](../../game/tests/README.md#如何读首玩计时)区分前台时间与模型时间。失焦期间仍可生产，不能把后台推进计入玩家前台用时。
+
+**以下各节仅供旧 Demo `client/` 回查。** 其中的 Boot、菜单、存档服务、V5 等均沿用原工程含义，与正式供给版本及其验收分开。macOS 示例中的 `$GODOT` 表示当时使用的 Godot 可执行文件。
 
 ## 旧 Demo 定向检查
 
@@ -29,12 +28,14 @@ E1 的定向入口是 `sh tools/check-factory-expansion.sh <mode> <新 batch> [�
 
 ## 焦点与用户桌面
 
+正式与旧工程共同遵循[窗口与计时规则](../process/agent-collaboration.md#godot-启动授权)。以下为旧 Demo 的功能和性能复核经验。
+
 - 有窗口验证不得循环调用 `grab_focus()`、强制置顶或在失焦后自动切回。萝卜SAMA切换窗口时停止采样或中断检查，不能抢占桌面来凑前台时长。
 - 按 2026-10-08 确认，旧 Demo 三维工厂失焦后继续生产与保存，只取消未完成输入。前台功能驱动仍可停止输入并等待手动切回，但世界会自然推进；其操作超时按驱动活动区间计算，不将后台生产误记为前台测试时长。设备功能默认优先选显式 `background-write` / `background-read` 无窗口入口，不等待原生焦点或注入 focused=true；其他检查的模式与局限以脚本为准。
 - 连续前台性能采样仍在失焦时中断，不将功能路径允许后台运行或等待解释为性能采样允许拼接。
 - 用户关闭测试窗口后不自动重开；需要连续前台占用的长测，应在用户方便的时段另行安排。中断结果保持未完成，不能把后台时间或短测拼成连续前台通过。
 
-无窗口功能模式只证明真实主循环、权威状态、合成输入路由和独立存读，不渲染截图。结果必须记录 `execution_mode`、实际计时和 `skipped_screenshots`；原生焦点、窗口系统和性能另验。不要简单把 `--headless` 加到依赖 `frame_post_draw` / 原生焦点的旧脚本上，也不把省略截图记为截图通过。新设备入口复用同一 Boot 与输入助手，只在无窗口下跳过绘制等待、截图和原生焦点门禁，固定 60 FPS 限制测试空转占用，不加速模拟。
+旧设备检查的无窗口功能模式覆盖真实主循环、权威状态、合成输入路由和独立存读，不渲染截图。结果必须记录 `execution_mode`、实际计时和 `skipped_screenshots`；原生焦点、窗口系统和性能另验。不要简单把 `--headless` 加到依赖 `frame_post_draw` / 原生焦点的旧脚本上，也不把省略截图记为截图通过。该设备入口复用同一 Boot 与输入助手，只在无窗口下跳过绘制等待、截图和原生焦点门禁，固定 60 FPS 限制测试空转占用，不加速模拟。
 
 macOS 的 `open -g` 与运行时 `Window.unfocusable` 组合尚不能作为本项目可靠的不抢焦点渲染入口：10 月 8 日短探针仍记录 98 个有焦点帧，已退出并保留失败。不能仅凭启动参数宣称背景运行成功；要核对实际窗口焦点与画面，未经验证不反复启动此路线。截图复核可保留为单独短时任务，批次事实见 W41。
 
@@ -50,87 +51,42 @@ repo_root="$PWD"
 ```
 
 - `--path client` 加载完整工程上下文：全局类（`class_name`）、输入映射、工程设置全部可用，脚本里可直接 `preload("res://scenes/boot/Boot.tscn")`。
-- 脚本自己决定做什么、何时 `quit(exit_code)`；exit code 即检查结果（0 过 / 1 挂）。
+- 脚本调用 `quit(exit_code)` 表达断言结果，调用方还要核对断言摘要、解析错误和引擎日志。
 - 有窗口运行可渲染可截图；加 `--headless` 则无渲染（快，适合纯逻辑断言，**不能截图**）。
 
-## 标准流程
+<a id="标准流程"></a>
 
-1. **先导入**（新增素材 / 场景 / 脚本后必做，否则资源缺失）：
-   `"$GODOT" --headless --path client --import --quit --no-header`
-2. **纯逻辑断言**用 `--headless` 跑（快）；**需要截图**的用有窗口跑。
-3. 将输出写入日志，核对退出码并定位真实错误；仅排除已确认的 macOS `ret != noErr` 噪声：
-   `rg '^(SCRIPT ERROR|ERROR:)' log | rg -v 'Condition "ret != noErr"'`
-4. 一次性检查脚本放仓库内忽略提交的 `tools/runtime-intake/YYYY-MM-DD-<topic>/`；形成稳定通用回归价值后，再迁入正式 `scripts/` 或客户端检查入口。
-5. 自动检查、临时验证和人工复测存档一律放在仓库内忽略提交的 `tools/runtime-intake/`，不得写入 `/tmp`、系统临时目录或工作区外：自动运行使用 `check-runs/<topic>/`，稳定人工档使用 `review-worlds/current/` 或 `review-worlds/<topic>/`，专题正式入口也可继续使用同批次 `save-root/`。开跑前可清理自己的隔离目录，但通过后不得删除最终主档 / 备份档；纯破坏性 / 迁移失败测试使用独立子目录并可清理，任何测试都不得覆盖正式 `game/` 的 `user://saves/<world_id>/` 或旧 Demo 的 `user://saves/slice/`、`user://saves/factory/`。
-6. 截图落到 git 忽略的 `assets/art-intake/<日期>-<主题>-preview/`，供人工 / 视觉复核，结论记入当周周志。多图可以用 `./scripts/create-screenshot-contact-sheet.sh <output.png> <inputs...>` 生成带编号联系表辅助导航，但视觉结论必须按任务风险审阅足够的原生尺寸截图；联系表不能替代文字、材质、构图和整体观感判断。
+## 旧 Demo 标准流程
 
-## 脚本骨架模板
+1. 核对本次授权、工程、批次名和写入范围。旧工程资源需导入时，授权范围须覆盖 `"$GODOT" --headless --path client --import --quit --no-header`。
+2. 逻辑检查使用适配的无窗口模式。截图使用授权的窗口模式，保留原图。联系表只帮助定位，文字、遮挡和材质须检查必要的原生尺寸截图。
+3. 按[工具说明](../../tools/README.md#正式工厂定向检查)为各模式指定独立批次。临时脚本位于仓库忽略的 `tools/runtime-intake/YYYY-MM-DD-<topic>/`。需要重试时保留旧批次和失败记录，另建新批次。
+4. 核对退出码、断言、`SCRIPT ERROR` 和 `ERROR:`。记录输入方式、时钟、窗口及人工复核范围。历史噪声判断不能直接套在新环境。
+
+<a id="脚本骨架模板"></a>
+
+## 旧 Demo 双根隔离示例
+
+[旧 Boot](../../client/scripts/boot/boot.gd) 在入树时调用二维目录的迁移逻辑，进入工厂菜单时再使用工厂根。即使只检查工厂，也要在 `root.add_child(boot)` 前隔离两处。以下节选自[旧联合首程检查](../../client/scripts/checks/factory_integrated_first_run.gd)，其中 `evidence` 须为本次核对过的独立检查批次目录。
 
 ```gdscript
-extends SceneTree
-
-const BootScene := preload("res://scenes/boot/Boot.tscn")
-const BATCH_DIR := "tools/runtime-intake/YYYY-MM-DD-topic"
-const SHOT_DIR := "/绝对路径/assets/art-intake/YYYY-MM-DD-topic-preview"
-
-var failures: Array[String] = []
-
-func _init() -> void:
-	# 构造期不做事，等树就绪后再执行
-	call_deferred("_execute")
-
-func _execute() -> void:
-	await _run()
-	if failures.is_empty():
-		print("My checks passed.")
-		quit(0)
-		return
-	for failure in failures:
-		push_error(failure)
-	quit(1)
-
-func _expect(condition: bool, context: String) -> void:
-	if not condition:
-		failures.append(context)
-
-func _run() -> void:
-	# 1. 清基线（如删存档文件，保证从新档开始）
-	# 2. 走真实入口链路，不直接实例化内部场景：
-	var boot := BootScene.instantiate()
-	var repo_root := ProjectSettings.globalize_path("res://").path_join(
-		".."
-	).simplify_path()
-	boot.slice_save_catalog = SliceSaveCatalog.new(
-		repo_root.path_join(BATCH_DIR).path_join("save-root")
-	)
-	root.add_child(boot)
-	await process_frame
-	var menu := boot.startup_menu as StartupMenu
-	menu.new_game_button.pressed.emit()
-	await process_frame
-	menu.world_name_input.text = "专项复核世界"
-	menu.create_world_button.pressed.emit()
-	await process_frame
-	# 3. 拿到世界引用后逐项断言……
-	# 4. 验证通过后保留最终隔离存档，供萝卜SAMA直接载入复核
-
-func _screenshot(file_name: String) -> void:
-	await process_frame
-	await process_frame  # 等两帧确保画面已渲染
-	var image := root.get_texture().get_image()
-	DirAccess.make_dir_recursive_absolute(SHOT_DIR)
-	image.save_png(SHOT_DIR.path_join(file_name))
+boot = Boot.instantiate()
+boot.slice_save_catalog = SliceSaveCatalog.new(evidence.path_join("slice"))
+boot.factory_save_root = evidence.path_join("factory")
+root.add_child(boot)
 ```
+
+[二维载档启动器](../../client/scripts/tools/slice_save_review_launcher.gd)只覆盖二维目录，不能用于工厂复测。旧纵切的其他存档服务另查实际根目录，未隔离前禁止写档。
 
 ## 常用手法
 
-- **真实入口链路**：从 `Boot` 实例化，先注入独立 `SliceSaveCatalog` 根，再用“新游戏 → 输入名称 → 创建并进入”或“载入存档 → 选择世界 → 载入”按钮信号进入游戏；只按 `new_game_button` 现在仅打开世界列表，不会直接实例化世界。不要绕过入口直接搭内部场景（那验证不了 wiring）。
+- **真实入口链路**：先完成[双根隔离](#脚本骨架模板)，再由旧 Boot 菜单选择对应玩法。二维菜单的新游戏先进入世界列表，创建世界与工厂入口分开验证。
 - **输入模拟**：`Input.action_press("move_up")` → 若干 `await physics_frame` → `Input.action_release(...)`，走真实物理与动画路径。**用完必须 release**，Input 状态跨段残留。
 - **传送 + 真实交互结合**：跨图赶路可以直接设 `player.position`（省时），但被验证的机制本身（交互、碰撞、放置）必须走真实路径。
 - **位置里程碑而非定帧计时**：断言"走到某处"用位置条件 + 帧数上限兜底；固定帧数在高刷新率下失真（W29 经验）。
 - **模型时间与运行时钟分别验证**：显式传入时间可以定向验证配方、守恒与状态推进，但不能证明实际主循环没有丢失活动时间。持续验证需同时记录单调墙钟、暂停 / 失焦时段、模型已推进时间与待处理余量；不得用加速模型检查替代真实持续生产。
 - **存档闭环**：同脚本内 `boot.free()` → 再实例化新 `Boot` 走"载入存档"，可验证读档还原；要更严格的进程隔离就分两次 godot 调用（存档进程 + 读档进程），断言中间落盘 JSON。
-- **人工复核存档**：自动链可以在启动时删除自己上一次的隔离目录，结束时必须停在最有复核价值的通过状态并保留存档。若一个包需要人工检查多个互斥状态，为每个状态使用独立隔离目录；报告目录、载入后预期状态和是否保留备份档。
+- **人工复核存档**：保留存档与日志。复测用独立批次或核对哈希后的副本。若一个包需要人工检查多个互斥状态，为每个状态使用独立隔离目录；报告目录、载入后预期状态和是否保留备份档。
 - **截图时机**：状态就位后 `await process_frame` 两次再抓 `root.get_texture().get_image()`；相机跟随玩家时把玩家挪到构图点即可控制取景。
 - **窗口分辨率**：`--resolution WxH` 控制窗口；注意 Retina 下帧缓冲是物理像素（截图尺寸 ≠ 逻辑窗口尺寸），验证拉伸/填充行为时按物理像素取样四角与中心颜色。
 
@@ -141,13 +97,13 @@ func _screenshot(file_name: String) -> void:
 3. **物理查询上下文**：`direct_space_state.intersect_shape` 在 `_physics_process` 上下文调用安全；别在树外或构造期调。
 4. **`--headless` 无渲染**：截不了图；只在纯逻辑断言时用它提速。
 5. **测试脚本类型转换**：`Array[Vector2i]` 等 typed array 的比较/转换在脚本里容易 parse error，逐元素断言更稳。
-6. **噪声过滤**：当前 macOS `Condition "ret != noErr"` 已确认是系统证书查询噪声；不要据此忽略所有证书相关错误。其余 `SCRIPT ERROR` / `ERROR:` 与检查失败均须核对。
+6. **噪声过滤**：当时 macOS 上的 `Condition "ret != noErr"` 经核对为系统证书查询噪声；不要据此忽略所有证书相关错误。其余 `SCRIPT ERROR` / `ERROR:` 与检查失败均须核对。
 7. **信号驱动的按钮**：`button.pressed.emit()` 可以验证信号后的业务连接，但不覆盖鼠标命中、遮挡、焦点和禁用状态；与真实输入及用户亲测分别记录。
 
 ## 断言与产物规范
 
 - 失败收集进数组、最后统一 `push_error` 并 `quit(1)`；调用侧同时核对退出码与 `SCRIPT ERROR` / `ERROR:` 日志，因为脚本解析失败可能返回 0。只精确排除已确认的平台噪声，不忽略真实错误。
-- 每包验证的断言数、截图文件名、结论写入当周周志；截图目录不入库（`art-intake` 已忽略），复核图（放大对比等）用完即删。
+- 每包验证的断言数、截图文件名、结论写入当周周志；截图目录不入库（`art-intake` 已忽略），原图与复核产物按当次约定保留，清理须在当次明确授权范围内。
 - 自动化产生多张截图时保留原图；联系表用于快速定位，最终判断按风险直接检查必要原图，不设置单会话图片张数上限。
 - 调用侧按场景设置超时；普通窗口检查保持短时，真实生产 / 长测明确时长、进度和取消路径。长测不能因用户失焦而自动抢回窗口，不能将超时或中断写成通过。
 
@@ -155,7 +111,7 @@ func _screenshot(file_name: String) -> void:
 
 ## 旧 Demo 三维工厂验证路由
 
-工厂已接入同一 Boot，旧示例的 `SliceSaveCatalog` 注入不足以隔离全部存档；还须在加入场景树前设置 `boot.factory_save_root`。基础工厂使用 `factory-foundation-v1` 的 `check-runs/` / `review-worlds/`，操作与截图规则见[首包专题](../features/factory-foundation-and-persistence-v1.md)；勘探工厂的电力与发现检查分别归入 `factory-power-v1` / `factory-discovery-v1`，同样隔离两个根，具体批次与原图见 W39 周志。
+二维与工厂使用同一 Boot。按[双根隔离示例](#脚本骨架模板)在入树前注入 `SliceSaveCatalog` 和 `boot.factory_save_root`。基础工厂使用 `factory-foundation-v1` 的 `check-runs/` / `review-worlds/`，操作与截图规则见[首包专题](../archive/pre-formal/features/factory-foundation-and-persistence-v1.md)；勘探工厂的电力与发现检查分别归入 `factory-power-v1` / `factory-discovery-v1`，同样隔离两个根，具体批次与原图见 W39 周志。
 
 临时前台诊断若需要“点击开始”准备页，复用 `client/scripts/checks/factory_diagnostic_gate.gd`，不要复制窗口初始化代码：
 
@@ -175,10 +131,10 @@ await super._run() # 仅在派生诊断脚本中进入原检查流程。
 - 正式检查中的逐帧模拟耗时只围绕 `model.advance`，不代表整帧 CPU 或 GPU。额外视口 CPU / GPU 与节点处理计时来自单列的一次性诊断；GPU 全零读数记为不可用，分位数不能直接相加或相减来推算未测开销。临时同步开 / 关对照须保留设置、恢复过程和中断边界，不改写正式验收结果。
 - `--gpu-profile` 与 `viewport_set_measure_render_time` 是不同层级的诊断开销：分项采样须与关闭分项的同状态段对照，预算结论回到无额外 GPU 时间戳的正式帧采样。GPU / CPU 原始时间戳单位应结合当前引擎实现和实际读数核对，不能凭接口名称猜单位；本机 Godot GPU 原始值按纳秒、CPU 按微秒处理。本次固定构建的 [Metal 时间戳实现](https://github.com/godotengine/godot/blob/5b4e0cb0fd279832bbdd69fed5354d4e5ad26f88/drivers/metal/rendering_device_driver_metal.cpp) 清零查询结果，与本机内置接口不可用现象一致；不代表 Metal 本身无法测量。使用 Instruments 的原生 GPU 轨迹与该接口分开记录，并单列采样干扰时段。
 - Instruments `Metal System Trace` 即使附加单个 PID，也可能含共享 GPU / 显示事件；分析先按目标 PID 筛选，再对并行通道与层级重叠区间求并集，不能简单累加。记录轨迹自身起止时间并对应生产段，区分采集与后续整理开销；drawable 等待可与 GPU 执行重叠，不能用分位数相减解释等待原因。
-- 呈现回调抵达时间、drawable 的实际呈现时间和命令完成时间分别记录；先核对时钟基准，再关联对象。Surface ID、Drawable ID、队列 ID 或合成 seed 不因数值重合就视为同一身份；无标识等待事件不能据时间先后证明回收因果。已验证方法及反例见 [Metal 呈现诊断记录](factory-metal-presentation-review-20260912.md)。
+- 呈现回调抵达时间、drawable 的实际呈现时间和命令完成时间分别记录；先核对时钟基准，再关联对象。Surface ID、Drawable ID、队列 ID 或合成 seed 不因数值重合就视为同一身份；无标识等待事件不能据时间先后证明回收因果。已验证方法及反例见 [Metal 呈现诊断记录](../archive/pre-formal/reference/factory-metal-presentation-review-20260912.md)。
 - 隔离诊断构建按源码 / 补丁清单、revision 和二进制 SHA-256 关联样本；相同版本字符串不能证明二进制相同。分析器须显式覆盖该版新增事件，旧事件检查通过不代表新分段已验证。成对区间与 fence / command 生命周期先校验再计时，指针复用不跨生命周期关联；信号编码请求不等于 GPU 完成，延迟回调不强归相邻绘制帧，嵌套跨度不重复累加。
 - 第二版固定源码的捕获在删除 RenderingServer 后、删除 DisplayServer / RenderingDevice 前 flush；捕获末尾仍存活的 fence 单列为未观察到析构，不据此伪造 free 或宣称完整释放验证通过。捕获内销毁后继续使用、未销毁就复用地址仍失败。drawable 数值编号 0 不能单独判定空获取，应同时核对该版记录的 texture 与实际调用语义。
-- `check-client` 默认只做静态检查；Shell / PowerShell 的 Godot 路径已纳入工厂 `state` / `save` / `clock` / `view_state` / `power` / `discovery` / `statistics`，不因此覆盖全部跨进程、规模、原生窗口或持续性能模式。具体执行范围以脚本与当批日志为准。
+- 旧 `check-client` 静态回查须显式设置 `CHECK_CLIENT_WITH_GODOT=0` 并省略启动开关，见[命令](../architecture/code-style-and-language-practices.md#验证入口)。获授权的 Shell / PowerShell 运行时路径已纳入工厂 `state` / `save` / `clock` / `view_state` / `power` / `discovery` / `statistics`，不因此覆盖全部跨进程、规模、原生窗口或持续性能模式。具体执行范围以脚本与当批日志为准。
 - 操作存读使用同一唯一 batch 的两个独立进程；同一进程销毁再建 Boot 只作为较窄的恢复证据。旧世界入口 / schema 回归继续独立执行。
 - 2026-09-09 已补单调时钟、准备 / 采样中断和规模定向证据；窗口计时、原生保存返回 / 重进及后台长测已有通过记录，前台性能仍待诊断与完整重跑。时钟一致性按同一已处理帧边界比较墙钟与“推进 + 余量变化”；原始帧、模拟步和保存记录分别保留，注入故障 / 保存与正常自动保存须区分。批次事实见 [W37 周志](../devlogs/2026-W37.md)。
 
@@ -188,15 +144,15 @@ await super._run() # 仅在派生诊断脚本中进入原检查流程。
 
 - 2026-09-25 后续：收到明确开始通知后，正式版本四档各 450 秒前台长测完成，29 项检查通过、无失焦，60 次采样内自动保存成功；批次 `performance-1790317200-22165` 的四张阶段起始原图已审阅。此独立完整批次关闭本机持续性能缺口，不拼接前次中断，也不替代窗口故障反馈、Windows 或用户亲测；明细仍见 W39 周志。
 
-- 同日 `menu-review-20260925-a` 已补备份 / 坏档 / 未来版本、独立持锁进程阻断与显式恢复、旧二维载入界面：55 项通过、11 张原图已审阅，合成输入与原生 / 用户亲测分列。独立亲测入口及路径见[首包亲测交付](../features/factory-foundation-and-persistence-v1.md#用户亲测交付)，本机证据齐备不替代体验确认或 Windows 验收。
+- 同日 `menu-review-20260925-a` 已补备份 / 坏档 / 未来版本、独立持锁进程阻断与显式恢复、旧二维载入界面：55 项通过、11 张原图已审阅，合成输入与原生 / 用户亲测分列。独立亲测入口及路径见[首包亲测交付](../archive/pre-formal/features/factory-foundation-and-persistence-v1.md#用户亲测交付)，本机证据齐备不替代体验确认或 Windows 验收。
 
 - D2-A / D2-B 已增加 `tools/check-factory-power.sh` 和 `tools/check-factory-discovery.sh`，模式、固定夹具目录和跨进程顺序见 [Tools](../../tools/README.md#正式工厂定向检查)。发现窗口使用加速生产的分段夹具与合成输入，不能拼成自然玩家全路径；完整统计页、自然发现循环和窗口尺寸全覆盖仍属 D3。上述 74 入口全套与四档长测发生于 D1–D2 代码变更前，适用于当时的基础工厂，不代表最新 schema 2 全量或性能通过。
 
 ## 统计性能准备与对照
 
-统计性能的 V5 准备与恢复入口见 [Tools](../../tools/README.md#正式工厂定向检查)和 [D4 方案](../planning/factory-d3-exit-and-d4-validation.md)。`prepare-v5` 从成功 C 完成态的只读副本开始，以真实碰撞行走和近身空载配置开放 G4，再显式推进 600 秒填满历史；`verify-v5` 在正式 Boot 三份独立双根中冻结首帧、比较全快照，按相同 900 步比对终点。它们是准备 / 状态证据，不是自然玩家路径或性能验收。
+统计性能的 V5 准备与恢复入口见 [Tools](../../tools/README.md#正式工厂定向检查)和 [D4 方案](../archive/pre-formal/planning/factory-d3-exit-and-d4-validation.md)。`prepare-v5` 从成功 C 完成态的只读副本开始，以真实碰撞行走和近身空载配置开放 G4，再显式推进 600 秒填满历史；`verify-v5` 在正式 Boot 三份独立双根中冻结首帧、比较全快照，按相同 900 步比对终点。它们是准备 / 状态证据，不是自然玩家路径或性能验收。
 
-工程规模使用独立的 `tools/check-factory-engineering.sh` / `.ps1`，模式与参数见 Tools，边界见 [工程合同](../architecture/factory-engineering-scale-v1.md)。批次根为 `tools/runtime-intake/check-runs/factory-engineering-scale-v1/<new-batch>/`，窗口原图在 `assets/art-intake/<date>-factory-engineering-preview/<batch>/`。全部子检查消费成功父批次的哈希副本，核对完整父目录未变；运行代码指纹与状态兼容指纹分开记录，后者严格核对正式 factory / data / boot 脚本及固定布局，增加独立读检查不会使旧世界被改写。旧负载批次缺少产物完成时哈希时，只允许明确标记消费时补采，不能伪称原批次已记录。`prepare` 的全局放置、碰撞行走与显式模型时间属于工程准备；`short-window` 才使用真实前台时钟，手动开始、四档各 12 秒且失焦停止，不替代 S1 四档各 450 秒。`sustained` 是 S1 原四档入口，仍须取得本批授权并手动开始；`workload-check` / `sustained-preflight` / `sustained-interrupt` 分别核对计数、真实自动保存与中断，不作前台成绩。`workload.json` 保留逐设备事件所在步区间、保守最大无事件间隔、每秒加工状态及带 / 附件占用；`result.json` 逐档列自动保存与设备计数。原始样本的 `sampling_context.start_usec` 与自动保存 `at_usec` 可对齐保存慢帧；不删尖峰。
+工程规模使用独立的 `tools/check-factory-engineering.sh` / `.ps1`，模式与参数见 Tools，边界见 [工程合同](../archive/pre-formal/architecture/factory-engineering-scale-v1.md)。批次根为 `tools/runtime-intake/check-runs/factory-engineering-scale-v1/<new-batch>/`，窗口原图在 `assets/art-intake/<date>-factory-engineering-preview/<batch>/`。全部子检查消费成功父批次的哈希副本，核对完整父目录未变；运行代码指纹与状态兼容指纹分开记录，后者严格核对正式 factory / data / boot 脚本及固定布局，增加独立读检查不会使旧世界被改写。旧负载批次缺少产物完成时哈希时，只允许明确标记消费时补采，不能伪称原批次已记录。`prepare` 的全局放置、碰撞行走与显式模型时间属于工程准备；`short-window` 才使用真实前台时钟，手动开始、四档各 12 秒且失焦停止，不替代 S1 四档各 450 秒。`sustained` 是 S1 原四档入口，仍须取得本批授权并手动开始；`workload-check` / `sustained-preflight` / `sustained-interrupt` 分别核对计数、真实自动保存与中断，不作前台成绩。`workload.json` 保留逐设备事件所在步区间、保守最大无事件间隔、每秒加工状态及带 / 附件占用；`result.json` 逐档列自动保存与设备计数。原始样本的 `sampling_context.start_usec` 与自动保存 `at_usec` 可对齐保存慢帧；不删尖峰。
 
 `interrupt-v5` 注入失焦 / 关闭信号，验证采样中断与后续阶段终止，不声明原生切窗覆盖。`window-v5` 才承担三段各 45 秒的前台对照，准备页须手动开始、失焦即停止；保存尖峰计入帧统计，并检查样本内自动保存和两类产品实际入仓。父批次 / 准备产物 / 代码哈希一致才可派生，每次新 batch；不复用消耗后的恢复目录。启动前核对本批授权，不自动重开。PowerShell 入口已补齐但尚未实跑，不能以本机 Shell 通过代签平台验收。
 
@@ -212,7 +168,7 @@ A 专题使用 `sh tools/check-factory-routing.sh`，模式及参数见 [Tools](
 
 B 使用 `sh tools/check-factory-admission.sh`，模式及参数见 [Tools](../../tools/README.md#正式工厂定向检查)。`state/process-read/menu` 验证 V5 权威配额、坏档 / 原档保护及 4→5 菜单；`background-write/background-read` 由正式 Boot 普通零库存世界自然筛料、拾样 / 试制、定量 4 件。第三件送出 / 第四件半程且停止接收时保存，独立 read 只再送一件，再启用不重置，显式重置后续产。合成输入、精确放置 / 下拉候选与真实主循环计时分列，不注入物料 / 解锁 / 人物位置或加速。
 
-`review` 从哈希核对的未消费起点副本启动短窗口：暂停恢复、F / Tab、普通 / 最小面板、模型与 R 预览原图；不声明执行自然生产或配置提交。结果的 input 按模式填写，不能沿用完整驱动能力表冒充执行证据。运行根 `tools/runtime-intake/check-runs/factory-item-admission-v1/`，原图 `assets/art-intake/2026-10-12-factory-item-admission-preview/`，用户副本另放 `tools/runtime-intake/review-worlds/factory-item-admission-v1/`。新建默认 V5，旧 2 / 3 / 4 原规则继续与各级升级分别选择；已消费 read 保留，不重复作为原 write 检查点。亲测入口及待验范围见[准入口专题](../features/factory-item-admission-v1.md#playtest)。
+`review` 从哈希核对的未消费起点副本启动短窗口：暂停恢复、F / Tab、普通 / 最小面板、模型与 R 预览原图；不声明执行自然生产或配置提交。结果的 input 按模式填写，不能沿用完整驱动能力表冒充执行证据。运行根 `tools/runtime-intake/check-runs/factory-item-admission-v1/`，原图 `assets/art-intake/2026-10-12-factory-item-admission-preview/`，用户副本另放 `tools/runtime-intake/review-worlds/factory-item-admission-v1/`。新建默认 V5，旧 2 / 3 / 4 原规则继续与各级升级分别选择；已消费 read 保留，不重复作为原 write 检查点。亲测入口及待验范围见[准入口专题](../archive/pre-formal/features/factory-item-admission-v1.md#playtest)。
 
 ## 两原料组合定向入口
 

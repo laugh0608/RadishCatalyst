@@ -22,7 +22,7 @@
 
 - 服务 [Demo First Playable Slice Assembly V1](demo-first-playable-slice-assembly-v1.md) 的新档首屏和后续基地段。
 - 承接 [Demo Playable UI And Art Pass V1](demo-playable-ui-and-art-pass-v1.md) 的首屏问题复盘。
-- 以 [Visual And UI Direction](../product/visual-and-ui-direction.md) 的工业科幻现场界面为视觉约束。
+- 以 [Visual And UI Direction](../../product/visual-and-ui-direction.md) 的工业科幻现场界面为视觉约束。
 
 ## 当前已有基础
 

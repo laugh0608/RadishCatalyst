@@ -1,6 +1,12 @@
+---
+maintenance: frozen
+---
+
 # Resources And Process Chain - 资源链模型
 
 返回：[Resources And Process Chain](resources-and-process-chain.md)
+
+> 以下设备、星球与污染链属于早期设计。正式工艺及其可用范围见[首程资源链](resources-and-process-chain.md)。
 
 ## 文档目的
 
@@ -170,7 +176,7 @@
 - 中级副产物可以回收为燃料、溶剂或催化材料。
 - 高级副产物可能关联秘境、异常生态或主线真相。
 
-当前原型中的污染链已经采用这一口径：
+旧纵切原型的污染链采用以下处理方式。
 
 ```text
 污染沉积物 + 基础溶剂

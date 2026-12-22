@@ -1,12 +1,20 @@
+---
+maintenance: living
+status: partial
+statusNote: 重置决策已确认，内核吸收与首程验证进行中，旧工程尚未迁移。
+---
+
 # Formal Project Reset V1
 
-更新时间：2026-12-17
+更新时间：2026-12-22
 
 状态：萝卜SAMA已确认。正式项目从产品层重置；已验证的模拟内核与核心玩法吸收，旧 Demo 代码与资源转入对照 / 归档线。
 
+本文维护工程边界和迁移条件。产品目标见[路线图](roadmap.md#m1)，当前进度与出口见[第一里程碑矩阵](current.md#第一里程碑)。
+
 ## 决策
 
-- 同仓库新建 `game/` 作为唯一正式产品线；`client/` 保留为旧 Demo 对照线，内核提取通过后移入 `legacy/`。
+- 同仓库新建 `game/` 作为唯一正式产品线；`client/` 保留为旧 Demo 对照线，Step 2 通过并确认迁移后移入 `legacy/`。
 - 产品层从零：美术风格、世界观、主线 / 支线、UI、新手引导与内容数据重新设计。
 - 吸收已验证的内核与核心玩法：20 Hz 权威模型、真实物流、物料守恒、电力账、原子存读档，以及核心 / 研究 / 扩建循环。
 - `game/` 运行时禁止 import `client/` 或 `legacy/`；旧代码只通过“提取 + 测试”进入新工程。
@@ -53,21 +61,14 @@ RadishCatalyst/
 | 阶段 | 做什么 | 退出条件 |
 | --- | --- | --- |
 | 1 结构定稿 | 本文、`game/README.md`、`legacy/README.md`、`game/` 空骨架 | 布局、归档规则、第一里程碑明确 |
-| 2 内核吸收 | 提取内核并对照，验证 10–15 分钟切片和跨进程续档 | 不 import `client/`；parity 测试通过；切片可玩 |
+| 2 内核吸收 | 提取内核并对照，验证 10–15 分钟切片和跨进程续档 | 按 [M1 退出矩阵](current.md#第一里程碑)评审并明确确认 |
 | 3 归档旧线 | `client/`、旧 2D 检查、旧 2D 资产移入 `legacy/`；更新脚本 / 文档 / 根入口 | 旧 Demo 可从 `legacy/` 回查；`check-game` 成为主检查 |
 
 `client/` 在 Step 2 通过前不移动。截至 2026-12-02 约 1,081 处 `client/` 引用，Step 3 必须用批量替换加检查脚本一次性处理，不手工散改。
 
-### Step 2 早期探针快照（2026-12-02）
-
-`game/tests/kernel_probe.gd` 在 Godot 4.7 headless 通过 20 项断言：base model 90 秒生成 77 晶体 / 9 催化剂，物料守恒；base codec 与 integrated schema 9 codec 快照 / 解码通过；integrated core / grid 可推进。随后探针副本收窄为 `scripts/core/` 的 13 个运行时文件；旧 codec 只保留 V1 / V9 与必要 validator，作为 `tests/legacy_save/` 测试夹具。正式 schema v1 / store 已通过 18 项断言：创建、保存、主档读回、继续 3 秒、第二次保存、损坏主档回退备份；v1 不持久化统计窗口历史，只保存 `statistics_ticks`。灰盒 3D 首程已可玩：Boot 新游戏 / 继续、预置铁矿线、C2 相机、中文 HUD、5 步任务与 F5 保存；headless setup 7/0、scene 14/0，窗口截图在忽略目录。建筑 / 放置、研究 / 升级、正式美术与任务数据尚未覆盖；Windows 尚未验证。证据见 [W49 周志](../devlogs/2026-W49.md)。
-
 ### Step 2 当前覆盖
 
-[运行时架构](../architecture/formal-game-runtime-v1.md)沿用正式 schema v1，按供给区分布局与玩法。旧 Demo 与正式项目已对照主炉单线和两处晶矿的共同规则。首程专用的领板、改装与回报另由正式工程验证。
-
-- [12 月 16 日整段试玩](../devlogs/2026-W51.md#full-review)从 v2 起步，经扩建并网、西南线投产走到外矿道回报。当前默认 v5 新增设备面板和分批投料，待复核项见[阶段进度图](current.md#progress)。
-- [隔离 v6](../features/factory-first-journey-core-start-v1.md#repair)从空背包和一座停机核心起步。第一批已到修复供电和保存。第二批以采集器产出首矿为终点。整线接回默认流程的设计见[供给交接](../features/factory-first-journey-core-start-v1.md#save)，尚未实施。
+[当前阶段图](current.md#progress)区分历史供给、默认新游戏和隔离开局。早期探针、旧 codec 夹具和原预置线的证据保留在 [W49](../devlogs/2026-W49.md)。共同规则见 [W50](../devlogs/2026-W50.md#daily-review-1212)，后续交互和单核心修复见 [W51](../devlogs/2026-W51.md#daily-review-1217)。
 
 ## 极简核心
 
@@ -83,28 +84,20 @@ RadishCatalyst/
 
 ## 第一里程碑
 
-“极简核心 + 10–15 分钟垂直切片”：干净启动 → 新档 → 采集 / 加工 / 发电 / 扩建 → 保存 / 读档。
-
-退出条件：
-
-1. `game/` 不 import `client/`，旧 Demo 仍可从原路径或 `legacy/` 回查。
-2. 内核 parity 测试通过，物料账、存读档、电力账、物流吞吐与旧 Demo 对照一致。
-3. 新 UI、新任务层、新存档 schema 能独立工作。
-4. 10–15 分钟切片可完整走通，保存后能继续。
-5. 旧 3D 原型只作占位，不作为正式资产验收。
+工程 Step 2 对应[产品 M1](roadmap.md#m1)，以[当前退出矩阵](current.md#第一里程碑)为唯一判定清单。旧 3D 原型只作占位，正式美术按[小样计划](../design/formal-art-proof-plan-v1.md#排期与授权点)单独评审。
 
 ### 首程试玩与续档
 
-使用隔离测试存档和正式 Boot，按[运行验证指南](../reference/godot-runtime-verification-guide.md)取得窗口与人工路径证据，保留原内核对照要求。玩法与完成依据见[正式项目灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，验证范围见 [W50 对照与续档](../devlogs/2026-W50.md#daily-review-1212)和 [W51 试玩记录](../devlogs/2026-W51.md#full-review)。按起步供给分别保留证据。
+使用隔离测试存档和正式 Boot，先确认[当次授权](../process/agent-collaboration.md#godot-启动授权)，按[正式工程探针](../../game/tests/README.md)取得窗口与人工路径证据，保留原内核对照要求。玩法与完成依据见[正式项目灰盒首程](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，验证范围见 [W50 对照与续档](../devlogs/2026-W50.md#daily-review-1212)和 [W51 试玩记录](../devlogs/2026-W51.md#full-review)。按起步供给分别保留证据。
 
-**单核心隔离档 v6。** [自动复核](../devlogs/2026-W51.md#core-repair)覆盖只采一处、已合成、已维修三个存读节点。[真人试玩](../devlogs/2026-W51.md#core-repair-manual)到 F5 保存后退出，未重开原档。下一轮按[第二批路径](../features/factory-first-journey-core-start-v1.md#first-ore)验证装配、配电、矿床放置及首矿。
+**单核心隔离档 v6。** 按[分批验收](../features/factory-first-journey-core-start-v1.md#batches)分别核对维修、首矿、自产板入库、首次送载体交接和扩建。局部续档与空背包整段体验分列，默认入口变更须另行评审。
 
 **默认新档 v5 与早期供给。**
 
 1. 原预置线已复现完成后重进回退到最后一步。原 `factory_integrated_starter_v1` 没有保存末次确认动作，继续时只展示实际生产进度。新档以第二炉、北仓交付与并网事实判定完成，重进既不要求再次确认，也不重新弹出完成面板。
 2. 新档启矿后，在主炉出料带末端选择核心北侧进料口与拐点并铺带。观察待接通、真实交付、角色受遮和临时物流查看。新游戏 v5 在[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)之间按量取退金属板，分批送到组装机。两个构件包回库后装配精炼炉，启动发电机，选择位置、接通供电与物流。对照扩建前后的耗材、电力余量和实际产出。选路和放置失败或取消都不扣料、不重复生成设备。
 3. 扩建前和完成后各验证一次保存、退出和新进程继续。先核对位置与生产状态，再看能否继续施工或恢复供货。[分批备料的四种中途状态](../devlogs/2026-W51.md#inventory-runtime)已做跨进程自动回归，[首次面板试玩](../devlogs/2026-W51.md#inventory-manual)已完成取板，拖放和失焦修正后玩家反馈可继续。后续整段试玩观察分批投料和切回应用后的操作。完成后不得重复扣料或重弹面板。放炉前继续仅做[自动复核](../../game/tests/README.md#三个进程的自然时钟回归)，并网后已有[人工继续记录](../devlogs/2026-W50.md#并网后人工继续)。
-4. 新档按 10–15 分钟目标观察自然移动、操作、等待和卡点。五步结束后记录玩家是否主动继续[可选工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)和[外矿道](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)。两个可选环节不改变主线完成条件。玩家停下时记录停下的位置和原因。
+4. 新档按 10–15 分钟目标观察自然移动、操作、等待和卡点。主线计时止于首次 [DONE](../../game/tests/README.md#如何读首玩计时)。五步结束后记录玩家是否主动继续[可选工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)和[外矿道](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)。两个可选环节不改变主线完成条件。玩家停下时记录停下的位置和原因。
 5. 局部副本、跨进程自动回归与整段真人体验分列。显式移位或快进仅用于定向检查。若交互或辨识受阻，先复核对应站位、提示和真实库存变化，再决定修正范围。
 
 ## 风险控制
@@ -119,4 +112,4 @@ RadishCatalyst/
 
 - 正式项目入口：[game/README.md](../../game/README.md) · [运行时架构图](../architecture/formal-game-runtime-v1.md#runtime) · [接下来的事项](current.md#next-actions)
 - 归档规则：[legacy/README.md](../../legacy/README.md)
-- 旧 Demo 历史：[W48 周志](../devlogs/2026-W48.md)、[Demo 整合合同](../features/factory-demo-integration-v1.md)、[归档的 2026-11-28 计划](../archive/planning-demo-v1/current-plan-2026-11-28.md)
+- 旧 Demo 历史：[W48 周志](../devlogs/2026-W48.md)、[Demo 整合合同](../archive/pre-formal/features/factory-demo-integration-v1.md)、[归档的 2026-11-28 计划](../archive/planning-demo-v1/current-plan-2026-11-28.md)

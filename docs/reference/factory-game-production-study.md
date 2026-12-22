@@ -1,10 +1,15 @@
+---
+maintenance: frozen
+authority: reference
+---
+
 # Factory Game Production Study
 
 查阅日期：2026-10-17；终末地离线资料补读：2026-10-18
 
 ## 用途与结论
 
-按萝卜SAMA“扩大到官方 Wiki、其他资料与其他游戏，取其精华”的要求，对照六款游戏的生产组织与成品用途。本文补充[终末地社区工具研究](endfield-production-planning-study.md)，用于修订[生产内容扩展 V1](../features/factory-production-expansion-v1.md)，不直接解冻新系统。
+按萝卜SAMA“扩大到官方 Wiki、其他资料与其他游戏，取其精华”的要求，对照六款游戏的生产组织与成品用途。本文补充[终末地社区工具研究](endfield-production-planning-study.md)，用于修订[生产内容扩展 V1](../archive/pre-formal/features/factory-production-expansion-v1.md)，不直接解冻新系统。
 
 建议保留当前“扩建、能源、开拓”三条用途，优先改善它们的关系：直接工艺承担起步和独立供料，混料工艺承担有条件的节材；持续消费与一次性项目分开计算；副产物必须在需求变化后仍有可解释的去处。物品数量本身不是深度指标。
 

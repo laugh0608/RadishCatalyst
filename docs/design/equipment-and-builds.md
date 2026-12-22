@@ -1,4 +1,10 @@
+---
+maintenance: frozen
+---
+
 # Character Progression And Equipment - 装备与 Build
+
+> 旧原型的角色成长与装备设想仅供回查。正式首程的成长途径见[科技成长与探索](../features/capability-map.md#progression)。
 
 返回：[Character Progression And Equipment](character-progression-and-equipment.md)
 

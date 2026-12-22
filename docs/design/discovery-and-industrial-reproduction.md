@@ -1,8 +1,10 @@
+---
+maintenance: living
+---
+
 # Discovery And Industrial Reproduction
 
-更新时间：2026-09-25
-
-状态：体验目标获认可；[首个具体功能专题](../features/factory-discovery-and-production-v1.md)已按联合范围完成 D1–D2-B 实现及定向工程验证，D3–D4 继续统计页面、自然路径与体验收口。本文仍为长期设计依据，下文更广的候选机制不因此全部获准或视为已验证。
+已确认的长期体验目标是让玩家把一次发现转化为自己掌握的生产能力。下文的装备、随机投入和试制机制是设计候选，实际开发范围见[当前计划](../planning/current.md)。
 
 ## 用途与适用范围
 
@@ -10,7 +12,7 @@
 
 - 产品方向以 [Production-Centered Direction](../product/production-centered-direction.md) 为准。
 - 设计工业研发、勘探、装备成长或探索回报时阅读本文；无需在日常性能排查中展开。
-- [Factory Foundation And Persistence V1](../features/factory-foundation-and-persistence-v1.md) 开发机交付已收口，Windows 单列待验；联合包已进入实施，当前顺位见 [Current Plan](../planning/current.md)。本文不增加首包验收项。
+- [旧工厂发现与生产](../archive/pre-formal/features/factory-discovery-and-production-v1.md)及 [D3 / D4 记录](../archive/pre-formal/planning/factory-d3-exit-and-d4-validation.md)仅保留旧 Demo 的实测与待验项。
 - 2026-09-19 的授权覆盖理念与建议入档；下文案例、参数维度与机制取舍均是后续设计候选，不代表已实现或已获玩法验证。
 
 ## 核心体验
@@ -87,9 +89,11 @@ Warframe 的动作体验支撑了其重复任务；本项目需要依靠生产�
 
 ## 后续体验验证候选
 
-首包收口后，优先讨论的问题是：玩家是否会为了明确的新能力主动改善产线，并在使用工业成果后认为建设值得。
+[M1 的可选样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺)让玩家从两处晶矿选一处。西北矿带路短，西南矿离核心近。[W51 试玩](../devlogs/2026-W51.md#full-review)记录了西南线及最终领取回报，玩家为何继续、是否比较两个矿点仍待了解。
 
-以下为一条候选路径，物品与环境均为玩法示意，不是已冻结内容：
+[M2 经营体验](../planning/roadmap.md#m2)可先从这些问题复盘。玩家如何解释自己的选择？第一轮产出后，下一次想改哪里？改过以后，什么变化说明值得？分别记录操作、世界变化和玩家解释。玩家选择停在并网或中途停止时，记录原因，保留已达成的主线结果。不要为了补齐观察而要求玩家继续。
+
+[M3 探索与工业成长](../planning/roadmap.md#m3)可进一步观察玩家能否稳定复现工艺，将成果用于下一轮行动。以下物品与环境仅为候选示意。
 
 1. 玩家在现有规模的固定区域发现特殊环境与资源线索，普通装备只能支持有限调查。
 2. 带回样本后，了解一种新能力的用途和实现条件；必要线索与基础能力可确定获得。
@@ -110,7 +114,7 @@ Warframe 的动作体验支撑了其重复任务；本项目需要依靠生产�
 | 不走运是否仍能推进 | 必要能力可确定获得，失败信息能支持下一次决策 | 核心进度长期受单次掉落限制 |
 | 风险是否形成选择 | 玩家能说明危险、准备方式与恢复路径 | 损失原因无法判断，最合理做法只是回避探索 |
 
-这些是后续玩家验证问题，不是本次通过结论。进入实现前需在 `docs/features/` 定义玩家路径、实际资产与场景介质、状态 / 存档、HUD、成本与获取规则、失败恢复及验证方法，再确认范围。玩家体验需正式 Boot、有窗口证据与人工路径；具体样本、时长与通过标准由该专题确定，不扩写当前首包合同。
+这些是后续玩家验证问题，不是本次通过结论。进入实现前需在 `docs/features/` 定义玩家路径、实际资产与场景介质、状态 / 存档、HUD、成本与获取规则、失败恢复及验证方法，再确认范围。玩家体验需正式 Boot、有窗口证据与人工路径；具体样本、时长与通过标准由该专题确定，M1 继续沿用[当前退出条件](../planning/current.md#第一里程碑)。
 
 ## 参考来源与相关文档
 
@@ -119,5 +123,5 @@ Warframe 的动作体验支撑了其重复任务；本项目需要依靠生产�
 - [Warframe Collect and Customize Guide](https://www.warframe.com/pt-br/news/collect-and-customize-guide)：蓝图、资源与制造目标。
 - [Warframe Mods Guide](https://www.warframe.com/en/news/mod-ja)：容量、配置及堕落 Mod 的属性取舍。
 - [Warframe Relic Hunting 101](https://www.warframe.com/en/news/relic-hunting-101)：目标遗物、精炼与组队收集。
-- [Core Gameplay Loop](core-gameplay-loop.md)：既有循环与历史原型证据；当前优先级以产品方向为准。
+- [Core Gameplay Loop](core-gameplay-loop.md)：正式经营循环与历史原型证据。当前优先级见[当前计划](../planning/current.md)。
 - [Development Decision Gates](../process/development-decision-gates.md)：后续功能专题与玩家证据要求。

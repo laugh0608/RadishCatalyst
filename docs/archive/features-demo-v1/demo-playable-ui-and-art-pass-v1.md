@@ -19,7 +19,7 @@
 ## 与整体规划的关系
 
 - 服务 [Demo First Playable Slice Assembly V1](demo-first-playable-slice-assembly-v1.md)。
-- 承接 [Visual And UI Direction](../product/visual-and-ui-direction.md) 的工业科幻现场界面方向。
+- 承接 [Visual And UI Direction](../../product/visual-and-ui-direction.md) 的工业科幻现场界面方向。
 - 接管 [Demo Industrial Base Visual And Scene V1](demo-industrial-base-visual-and-scene-v1.md) 中未完全解决的视觉主读法问题。
 
 ## 当前已有基础

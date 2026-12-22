@@ -16,11 +16,11 @@
 | --- | --- |
 | 今天做什么、当前阶段和下一步 | [Daily Start](docs/planning/daily-start.md)、[Current Plan](docs/planning/current.md)、当前活跃专题、最新周志 |
 | Agent 协作、授权和文档分层 | [Agent Collaboration](docs/process/agent-collaboration.md) |
-| 玩家可见功能、专题切换和失败复盘 | [Feature Documents](docs/features/README.md)、[Development Decision Gates](docs/process/development-decision-gates.md) |
-| 图像生成、素材落盘和视觉审阅 | [Image Generation And Review Workflow](docs/process/image-generation-and-review-workflow.md)、[Pixel Art And Grid Standard](docs/reference/pixel-art-and-grid-standard.md) |
-| Godot 正式入口、截图和隔离存档 | [Godot Runtime Verification Guide](docs/reference/godot-runtime-verification-guide.md)、[Development Retest Baselines](docs/design/development-retest-baselines.md) |
-| 项目方向和首小时体验 | [Creative Development Brief](docs/product/creative-development-brief.md)、[Onboarding And First Hour](docs/design/onboarding-and-first-hour.md) |
-| 联机、存档和运行时边界 | [Multiplayer And Save Architecture](docs/architecture/multiplayer-and-save-architecture.md)、相关架构专题 |
+| 玩家可见功能、专题切换和失败复盘 | [能力与子专题地图](docs/features/capability-map.md)、[Development Decision Gates](docs/process/development-decision-gates.md) |
+| 图像生成、素材落盘和视觉审阅 | [图像工作流](docs/process/image-generation-and-review-workflow.md)、[正式美术规范](docs/design/formal-art-bible-v1.md)、[旧二维像素规范](docs/reference/pixel-art-and-grid-standard.md) |
+| Godot 正式入口、截图和隔离存档 | [启动授权与隔离](docs/process/agent-collaboration.md#godot-启动授权)、[正式探针与试玩](game/tests/README.md)、[复测范围](docs/design/development-retest-baselines.md) |
+| 项目方向和首小时体验 | [产品定义](docs/product/project-definition.md)、[总体路线](docs/planning/roadmap.md)、[Onboarding And First Hour](docs/design/onboarding-and-first-hour.md) |
+| 联机、存档和运行时边界 | [正式运行时与存档](docs/architecture/formal-game-runtime-v1.md)、[联机前置设计](docs/architecture/multiplayer-and-save-architecture.md) |
 | 代码结构、语言实践和重构 | [Code Style And Language Practices](docs/architecture/code-style-and-language-practices.md) |
 | 分支、PR、提交和回流 | [Branch And PR Governance](docs/adr/0001-branch-and-pr-governance.md) |
 | 文档结构、索引和篇幅 | [Documentation](docs/README.md) |
@@ -73,14 +73,14 @@
 
 ## Git、验证与高频命令
 
-- **分支与主线**：常态串行直推 `dev`，不自动建临时分支或 worktree；隔离、并行或 hotfix 场景统一使用 `agent/<topic>`。`master` / `main` 稳定主线按 ADR 0001 经 PR 晋级并回流 `dev`。
+- **分支与主线**：常态串行直推 `dev`，不自动建临时分支或 worktree；Agent 隔离、并行或 hotfix 工作分支统一使用 `agent/<topic>`。`master` / `main` 稳定主线按 ADR 0001 经 PR 晋级并回流 `dev`。
 - **工程基线与提交卫生**：优先治理根因并控制改动范围，使用当前用户身份与 Conventional Commits；提交卫生与 AI 署名由 `.githooks/commit-msg` 强制拦截，UTF-8/LF、单源码文件体量（建议 ≤ `1000` 行、硬上限 `1500` 行）与文档预算由检查脚本兜底。
 - **验证与文档同步**：变更架构、阶段边界、协作规则或验证基线时同步 `docs/` 真相源，重要推进记入本周周志；正式工程 `game/` 按[正式探针与隔离试玩](game/tests/README.md)验证。
 
 ```bash
 ./scripts/check-repo.sh                                  # macOS / Linux 仓库治理入口（Windows: pwsh ./scripts/check-repo.ps1）
-./scripts/check-docs.sh                                  # macOS / Linux 文档预算入口（Windows: pwsh ./scripts/check-docs.ps1）
-CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh   # 旧 client/ 静态检查（Windows: pwsh ./scripts/check-client.ps1，不启动 Godot）
+./scripts/check-docs.sh                                  # macOS / Linux 文档预算、索引、锚点与架构图检查（Windows: pwsh ./scripts/check-docs.ps1）
+CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh   # 旧 client/ 静态检查（Windows 见 CONTRIBUTING.md，显式禁用 Godot）
 ```
 
 ## 入口文件维护

@@ -1,4 +1,10 @@
+---
+maintenance: frozen
+---
+
 # Combat And Interaction Prototype - 玩家战斗与工具
+
+> 本文记录旧纵切的战斗原型。正式 [M1](../planning/roadmap.md#m1) 以生产、扩建和继续为目标，旧战斗用例仅供回查。
 
 返回：[Combat And Interaction Prototype](combat-and-interaction-prototype.md)
 

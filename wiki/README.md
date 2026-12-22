@@ -1,49 +1,10 @@
-# RadishCatalyst Player Wiki
+# 异星催化 · 旧版玩家指南
 
-本目录是未来面向玩家的 Wiki 源内容，不是开发者内部设计文档。
+本页收录两套旧版试玩内容。新版三维工厂使用不同的开局、按键、生产与存档规则，尚无对应的完整玩家指南。
 
-目标是：当项目进入可公开阶段后，本目录内容可以较低成本迁移为在线 Wiki、官网知识库或社区文档。
+## 二维空间工厂
 
-## 内容边界
-
-Wiki 面向玩家，记录玩家应该能看到、能学习、能检索的内容：
-
-- 新手入门
-- 世界观公开信息
-- 材料与物品
-- 配方与合成路线
-- 设备与操作
-- 生产线与工艺链
-- 区域、未知区域与秘境
-- 怪物、Boss 与生态
-- 状态、伤害、抗性与异常
-- 任务、事件与探索线索
-- 常见问题与机制说明
-
-Wiki 不记录：
-
-- 内部开发计划
-- 未公开剧情真相
-- 剧透级隐藏机制
-- 还没有定稿的实现细节
-- AI 协作规则、PR 流程和仓库治理规则
-
-## 推荐目录
-
-- `guides/`：新手指南、机制说明、常见问题。
-- `items/`：物品、材料、装备、消耗品。
-- `recipes/`：配方、合成路线、替代路线。
-- `facilities/`：设备、建筑、管线、储罐、反应器等。
-- `production-lines/`：典型生产线、工艺链、产能规划。
-- `regions/`：地图区域、资源分布、危险等级、未知区域。
-- `enemies/`：怪物、Boss、敌对生态。
-- `dungeons/`：秘境、副本、特殊远征区域。
-- `mechanics/`：战斗、采集、污染、安全、事故、联机等机制说明。
-- `lore/`：公开世界观、阵营、事件和可公开剧情。
-
-## 当前正式切片词条
-
-以下页面与启动菜单当前进入的空间工厂切片一致：
+如果你在像素地图上采集晶体、铺设工业地板并用储物箱接带，请从这里开始。
 
 - [空间工厂建造与物流入门](guides/spatial-factory-basics.md)
 - [工业地板](facilities/industrial-floor.md)
@@ -53,13 +14,10 @@ Wiki 不记录：
 - [储物箱](facilities/basic-storage.md)
 - [第一工业晶体线](production-lines/first-industrial-crystal-line.md)
 
-## 冻结旧纵切保留词条
+## 旧版外勤与前哨
 
-仓库仍保留旧 `GameRoot + VerticalSliceMap` 纵切用于开发回归。以下词条说明那条路径的任务、战斗、污染和前线内容，不应与当前空间工厂操作混用。
+如果你在受损前哨整备补给，前往污染边界完成任务，请从[首小时外勤入门](guides/first-hour-field-guide.md)开始。本版的任务、战斗和固定建造点仅适用于这条路线。
 
-以下页面适合新玩家或首小时复查：
-
-- [首小时外勤入门](guides/first-hour-field-guide.md)
 - [基础零件](items/basic-parts.md)
 - [基础过滤模块](items/basic-filter-module.md)
 - [污染沉积物](items/polluted-residue.md)
@@ -92,12 +50,9 @@ Wiki 不记录：
 - [核心稳压缓冲包](items/core-stabilization-buffer.md)
 - [核心写入校验片](items/core-write-charge.md)
 
-其中功能与过渡区域速览、交互反馈与受阻恢复、前线回稳、稳定窗口和锚定桥前线区域页面已覆盖非核心区路线身份、现场对象处理、失败恢复路线、轻量前线行动、基地行动选择、压力清障、风险收益确认、下一次出发整备、行动候选判断、同一前线窗口反馈、高压窗口三模块联锁和核心稳定站 demo 终点。
+## 按类别查看旧版词条
 
-## 编写原则
-
-- 文件名使用英文，正文使用中文。
-- 面向玩家解释，不使用内部代号替代正式名称。
-- 每个页面优先包含“用途 / 获取方式 / 相关配方 / 相关区域 / 注意事项”。
-- 数据类内容未来应尽量从结构化游戏数据生成，避免 Wiki、游戏和官方工具三处手写不一致。
-- 剧透内容应单独标记或延后公开。
+- [指南](guides/README.md) · [设施](facilities/README.md) · [生产线](production-lines/README.md)
+- [物品](items/README.md) · [配方](recipes/README.md) · [区域](regions/README.md)
+- [机制](mechanics/README.md) · [敌人](enemies/README.md)
+- [秘境](dungeons/README.md) · [世界观](lore/README.md)（暂无独立词条）

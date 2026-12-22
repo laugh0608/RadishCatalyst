@@ -1,3 +1,7 @@
+---
+maintenance: living
+---
+
 # RadishCatalyst / 异星催化 联机模式与存档架构前置设计 - 存档归属模型
 
 返回：[RadishCatalyst / 异星催化 联机模式与存档架构前置设计](multiplayer-and-save-architecture.md)
@@ -115,7 +119,7 @@
 
 #### 当前切片执行口径（2026-08-25）
 
-当前切片已按 [Slice Multi-World Save List V1](../features/slice-multi-world-save-list-v1.md) 完成最多 30 个本地世界的目录、列表与游戏内返回：
+当前切片已按 [Slice Multi-World Save List V1](../archive/pre-formal/features/slice-multi-world-save-list-v1.md) 完成最多 30 个本地世界的目录、列表与游戏内返回：
 
 - 最多 30 个本地世界；上限只计算世界，不计算备份。
 - 一个稳定世界 ID 对应一个目录、`metadata.json`、一个权威 `autosave.json` 和三份备份；显示名变化不改变 ID。

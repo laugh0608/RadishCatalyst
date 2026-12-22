@@ -8,12 +8,12 @@
 
 | 入口 | 用途与合同 |
 | --- | --- |
-| `sh tools/run-web-topdown-3d-demo.sh` | 本机 `4318`：`/play/` 为[首条三维产线](../docs/features/web-first-production-line-v1.md)，`/` 为[七机视觉样场](../docs/design/web-topdown-3d-demo-v1.md)；已有 Node 与局部锁定 Three.js，无游戏存档 |
-| `sh tools/run-web-style-demo.sh` | 本机 `4317`：[手绘 / 像素 Canvas 对照](../docs/design/web-style-comparison-demo-v1.md)，只需已有 Node |
-| `sh tools/run-topdown-3d-demo.sh` | [独立 Godot 3D](../docs/design/topdown-3d-comparison-demo-v1.md)，不借用正式 Boot |
-| `sh tools/run-pipe-visual-study.sh` | [透明管道样板](../docs/design/transparent-pipe-module-visual-validation-v1.md)，正式 Boot 隔离世界 |
-| `sh tools/run-industrial-volume-study.sh` | [像素体积样板](../docs/design/industrial-volume-visual-study-v1.md)，正式 Boot 隔离世界 |
-| `sh tools/run-raised-pipe-modules.sh` | [架空管道模块](../docs/design/raised-pipe-module-visual-validation-v1.md)，正式 Boot 隔离世界 |
+| `sh tools/run-web-topdown-3d-demo.sh` | 本机 `4318`：`/play/` 为[首条三维产线](../docs/archive/pre-formal/features/web-first-production-line-v1.md)，`/` 为[七机视觉样场](../docs/archive/pre-formal/design/web-topdown-3d-demo-v1.md)；已有 Node 与局部锁定 Three.js，无游戏存档 |
+| `sh tools/run-web-style-demo.sh` | 本机 `4317`：[手绘 / 像素 Canvas 对照](../docs/archive/pre-formal/design/web-style-comparison-demo-v1.md)，只需已有 Node |
+| `sh tools/run-topdown-3d-demo.sh` | [独立 Godot 3D](../docs/archive/pre-formal/design/topdown-3d-comparison-demo-v1.md)，不借用正式 Boot |
+| `sh tools/run-pipe-visual-study.sh` | [透明管道样板](../docs/archive/pre-formal/design/transparent-pipe-module-visual-validation-v1.md)，正式 Boot 隔离世界 |
+| `sh tools/run-industrial-volume-study.sh` | [像素体积样板](../docs/archive/pre-formal/design/industrial-volume-visual-study-v1.md)，正式 Boot 隔离世界 |
+| `sh tools/run-raised-pipe-modules.sh` | [架空管道模块](../docs/archive/pre-formal/design/raised-pipe-module-visual-validation-v1.md)，正式 Boot 隔离世界 |
 
 四个 Godot 入口均支持 `--verify`；使用已安装 Godot，允许 `GODOT_EXE` 指定路径。Web 仅监听 loopback；若服务已经运行，直接访问，不重复启动或重装依赖。三维 Demo 内的 `npm test` 只覆盖原样场，完整产线定向检查命令见产线专题。
 
@@ -21,7 +21,7 @@
 
 正式工厂 D1 模型导出、布局检查与静态预览见 [Factory Content Authoring](factory-content/README.md)。独立低投入交互样板使用 `bash tools/factory-content/refinement-demo.sh`；两件自有模型导出和 `check-refinement.gd` 定向检查也见该文。样板通过双根隔离 Boot 挂载、内存运行，不接入正式新世界菜单或保存规则；不支持上述四个入口的 `--verify` 约定，开窗前仍须取得明确授权。
 
-R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用 `sh tools/factory-content/core-study.sh`，R1-C / D 材质对照追加 `--materials`。macOS 提供对应的 `.command` 准备页入口。样板默认 C2 / 21 格 / 跟随。R1-A 54 项回归通过，R1-B 的 `outline-06` 1,360 项通过，轮廓和 R1-C / D 代表品质已获认可。旧候选的失败与本轮证据分别保留。见 [Factory Content](factory-content/README.md) 与 [R1 专题](../docs/features/factory-camera-and-representative-scene-v1.md)。
+R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用 `sh tools/factory-content/core-study.sh`，R1-C / D 材质对照追加 `--materials`。macOS 提供对应的 `.command` 准备页入口。样板默认 C2 / 21 格 / 跟随。R1-A 54 项回归通过，R1-B 的 `outline-06` 1,360 项通过，轮廓和 R1-C / D 代表品质已获认可。旧候选的失败与本轮证据分别保留。见 [Factory Content](factory-content/README.md) 与 [R1 专题](../docs/archive/pre-formal/features/factory-camera-and-representative-scene-v1.md)。
 
 ## 正式工厂定向检查
 
@@ -67,7 +67,7 @@ R1-A 镜头用 `sh tools/factory-content/camera-study.sh`，R1-B 核心轮廓用
 | `sh tools/check-factory-expansion.sh background-complete-read <新 batch> <read 父 batch>` | 再次独立恢复，回用产出两包并取入背包供玩家选择下一次扩建 |
 | `sh tools/check-factory-expansion.sh review <新 batch> <write 或 read 父 batch>` | 短窗口：自然半批副本、真实主副口拆带 / 修复、三设备两种窗口、背包与装配栏；窗口关闭即停 |
 | `sh tools/check-factory-expansion.sh feedback/feedback-window <新 batch> <read 父 batch>` | 混料半批的电力常显 / 连线开关、配额提示与镜头定位、鼠标不移动 / WASD 行走、自然完成与保存；前者无窗口，后者两种尺寸原图 |
-| `sh tools/check-factory-engineering.sh identity/identity-read <新 batch> [父 batch]` | [D4-S0 工程合同](../docs/architecture/factory-engineering-scale-v1.md)的严格身份、地图与隔离；identity-read 必须指定成功 identity 父批次 |
+| `sh tools/check-factory-engineering.sh identity/identity-read <新 batch> [父 batch]` | [D4-S0 工程合同](../docs/archive/pre-formal/architecture/factory-engineering-scale-v1.md)的严格身份、地图与隔离；identity-read 必须指定成功 identity 父批次 |
 | `sh tools/check-factory-engineering.sh prepare/prepare-read <新 batch> [父 batch]` | 零库存合法前置、20 单元全量构建、服务路线和真实 600 秒历史；prepare-read 从成功 prepare 副本独立比对首态与 20 步轨迹 |
 | `sh tools/check-factory-engineering.sh capacity/density/repair/competition <新 batch> <prepare 父 batch>` | 分别为 2,500 秒总容量、900–1,000 件高密度、拆带 / 停复电、真实竞争 / 配额；全为模型显式步，不计前台性能 |
 | `sh tools/check-factory-engineering.sh checkpoint-write <新 batch> <prepare 或负载父 batch>` | 对命名状态生成独立 20 步预期；保留输入、来源整目录哈希与每个检查点，历史产物若在消费时补哈希会明确登记 |
@@ -143,7 +143,7 @@ PowerShell 使用同名 `-Mode`、`-Batch`、`-ParentBatch` 和对应的 `-Prefl
 
 准入口批次根为 `tools/runtime-intake/check-runs/factory-item-admission-v1/`，原图为 `assets/art-intake/2026-10-12-factory-item-admission-preview/`，亲测另用 `tools/runtime-intake/review-worlds/factory-item-admission-v1/`。write 不复用已有目录，read 续产并保存，只消费一次；review 从未消费检查点副本启动，报告分别声明实际输入和计时，不能把截图拼成自然路径。面板下拉 / 整数候选由驱动精确设置，提交走真实按钮；状态组合夹具的显式时间推进与自然 Boot 分列。
 
-C 入口由 Shell / PowerShell 调用已有 Python 3 标准库 runner，不安装依赖；PowerShell 参数为 `-Mode`、`-Batch`、`-Source`，支持 `-GodotExe`。所有模式均要求新 batch，恢复直接提供父 batch 名，由入口复制所需存档 / 上下文并生成 `origin.json`；父结果必须断言通过且 runner 无错误，持锁、软链接或已消费 write 拒绝。子进程结束再次核对父文件 SHA-256，`runner-result.json` 同时记录退出码与 Godot 错误，不以绿色断言掩盖字体 / 脚本错误。根为 `tools/runtime-intake/check-runs/factory-conveyor-combination-v1/`；不自动加入依赖自然检查点的默认 Godot 状态套件。逐项运行证据见 [C 专题](../docs/features/factory-conveyor-combination-v1.md)。
+C 入口由 Shell / PowerShell 调用已有 Python 3 标准库 runner，不安装依赖；PowerShell 参数为 `-Mode`、`-Batch`、`-Source`，支持 `-GodotExe`。所有模式均要求新 batch，恢复直接提供父 batch 名，由入口复制所需存档 / 上下文并生成 `origin.json`；父结果必须断言通过且 runner 无错误，持锁、软链接或已消费 write 拒绝。子进程结束再次核对父文件 SHA-256，`runner-result.json` 同时记录退出码与 Godot 错误，不以绿色断言掩盖字体 / 脚本错误。根为 `tools/runtime-intake/check-runs/factory-conveyor-combination-v1/`；不自动加入依赖自然检查点的默认 Godot 状态套件。逐项运行证据见 [C 专题](../docs/archive/pre-formal/features/factory-conveyor-combination-v1.md)。
 
 10 月 8 日确认薄传送带须使用带面采样，修正检查驱动并保留失败退出；返回菜单释放按钮后仍核对激活次数，但不再访问已释放控件。`unified-window-20261008-b` 的 write 211 / read 32 项通过，包含新面板下首程目标与回压恢复；read 已续产保存，不重复消费。10 月 5 日 c 与 10 月 8 日 a 的失败证据保留，不能当作通过批次；详见 [W41 周志](../docs/devlogs/2026-W41.md)。旧电力 / 发现 / 统计脚本的面板入口已适配并编译通过，本轮未重跑其全部窗口路径。
 
@@ -153,7 +153,7 @@ C 入口由 Shell / PowerShell 调用已有 Python 3 标准库 runner，不安�
 
 统计窗口 write 使用 HUD 精确放置按钮、合法接线命令、稳定 ID 选择、合成 WASD 与原生面板 Enter，不预填材料、传送人物、直接解锁或加速时间。普通功能路径失焦时停止输入、等待手动切回，在同一进程 / 世界继续并记录失焦区间；不抢焦点，连续性能检查仍失焦即中断。同名 batch 不用于重建自然路径，失败批次须保留。read 仅用于已完成 write 的批次：通过键盘 Enter 进入工厂菜单，先冻结首帧核对完整快照，再在真实恢复世界分别观察正常供料、拆带断料、重建修复各 60 秒，最后保存并记录 `read-final.json`。因此 read 成功后不能以同一最终存档再次比较原 write 快照；若需复跑，使用新 write 批次，失败证据单独保留。它是自动工程路径，不替代用户亲测或首次阅读 / 建线时长。
 
-统计性能的 Shell / PowerShell 共用 Python runner；PowerShell 参数为 `-Mode`、`-Batch`、`-Source`、可选 `-InterruptAt` / `-GodotExe`。V5 来源必须是成功 C `complete-read` 或成功 `prepare-v5`，拒绝持锁、软链接、覆盖和失败父批次；复制后 / 运行后复核父哈希，准备产物与模型 / 检查代码指纹必须匹配。批次根仍为 `factory-statistics-v1`；当前已验证准备为 `p0-v5-prepare-20261017-c`，P1 可另选新 batch 运行 `window-v5`。代码变化则重新准备；无窗口结果 `performance_acceptance=false`，不代替窗口结果。Windows / PowerShell 尚未实跑，批次范围见 [D4 方案](../docs/planning/factory-d3-exit-and-d4-validation.md)及 [W42](../docs/devlogs/2026-W42.md)。
+统计性能的 Shell / PowerShell 共用 Python runner；PowerShell 参数为 `-Mode`、`-Batch`、`-Source`、可选 `-InterruptAt` / `-GodotExe`。V5 来源必须是成功 C `complete-read` 或成功 `prepare-v5`，拒绝持锁、软链接、覆盖和失败父批次；复制后 / 运行后复核父哈希，准备产物与模型 / 检查代码指纹必须匹配。批次根仍为 `factory-statistics-v1`；当前已验证准备为 `p0-v5-prepare-20261017-c`，P1 可另选新 batch 运行 `window-v5`。代码变化则重新准备；无窗口结果 `performance_acceptance=false`，不代替窗口结果。Windows / PowerShell 尚未实跑，批次范围见 [D4 方案](../docs/archive/pre-formal/planning/factory-d3-exit-and-d4-validation.md)及 [W42](../docs/devlogs/2026-W42.md)。
 
 首程窗口复用已有完整路径：建造使用 HUD 精确字段 / 动作，操作使用聚焦 Enter，人物 WASD 行走，统计与新增引导入口使用合成鼠标；焦点注入明确登记。自动供电连接只检查实际图，不发送旧接线命令。全程不注入物料、解锁、人物位置或加速时间。恢复通过列表 / 按钮信号首帧冻结核对。日志 / 世界在 `factory-first-journey-v1`，截图在 `2026-10-05-factory-first-journey-preview`；合成路径不当作首次游玩时长。
 
@@ -201,7 +201,7 @@ python3 -m venv .venv-art
 
 发现状态检查支持 `--evidence=<仓库隔离目录>`，可将本轮夹具与历史固定快照分开；独立读进程须明确指向同一批目录。routing 的 `write/read` 为对应有窗口完整模式，普通功能验证优先 `background-*`；所有 read / review 都会继续生产和保存，不重复消费同一起点。
 
-E1 / E2 runner 使用已有 Python 3 标准库，Shell / PowerShell 均要求全新 batch；恢复模式明确指定成功父批次，复制前后核对整目录 SHA-256，父档不消费。日志同时核对退出码与 Godot 错误。源码哈希写入 `execution-inputs.json`；窗口原图和无窗口功能时长分列。路径、合同和亲测入口见 [E1 专题](../docs/features/factory-production-expansion-e1.md)。V8 使用 `check-factory-energy-feedback.sh` / `.ps1`（PowerShell 的 `-LegacySource` 对应 `--legacy-source`），批次根为 `tools/runtime-intake/check-runs/factory-energy-and-focus-feedback-v1/`，截图根为 `assets/art-intake/2026-10-27-factory-energy-feedback-preview/`。旧 runner 的新建入口随产品创建 V8，旧 V7 状态测试仍保留原规则；需要新版完整反馈证据时使用新 runner。原 E2 批次根独立为 `tools/runtime-intake/check-runs/factory-production-expansion-e2/`，窗口原图在 `assets/art-intake/2026-10-23-factory-energy-e2-preview/`。`check-client` 的显式 Godot 路径包含 E2 状态检查，不因此代表自然 Boot 或窗口通过。PowerShell 可通过 `GODOT_EXE` 指定现有程序；不自动安装任何依赖。
+E1 / E2 runner 使用已有 Python 3 标准库，Shell / PowerShell 均要求全新 batch；恢复模式明确指定成功父批次，复制前后核对整目录 SHA-256，父档不消费。日志同时核对退出码与 Godot 错误。源码哈希写入 `execution-inputs.json`；窗口原图和无窗口功能时长分列。路径、合同和亲测入口见 [E1 专题](../docs/archive/pre-formal/features/factory-production-expansion-e1.md)。V8 使用 `check-factory-energy-feedback.sh` / `.ps1`（PowerShell 的 `-LegacySource` 对应 `--legacy-source`），批次根为 `tools/runtime-intake/check-runs/factory-energy-and-focus-feedback-v1/`，截图根为 `assets/art-intake/2026-10-27-factory-energy-feedback-preview/`。旧 runner 的新建入口随产品创建 V8，旧 V7 状态测试仍保留原规则；需要新版完整反馈证据时使用新 runner。原 E2 批次根独立为 `tools/runtime-intake/check-runs/factory-production-expansion-e2/`，窗口原图在 `assets/art-intake/2026-10-23-factory-energy-e2-preview/`。`check-client` 的显式 Godot 路径包含 E2 状态检查，不因此代表自然 Boot 或窗口通过。PowerShell 可通过 `GODOT_EXE` 指定现有程序；不自动安装任何依赖。
 
 ## 整合设计离线核算
 
@@ -209,6 +209,6 @@ E1 / E2 runner 使用已有 Python 3 标准库，Shell / PowerShell 均要求全
 
 `python3 tools/design/audit-asset-inventory.py` 只读盘点已跟踪的媒体 / Godot 资源，输出逐文件归属、字面引用 / 动态候选、来源清单哈希、制作工具候选和本地缓存元数据；CSV / JSON 位于忽略的 `tools/runtime-intake/design-references/2026-11-01-asset-inventory/`。详见[资产盘点](../docs/reference/asset-inventory-and-transition-v1.md)与[来源映射](../docs/reference/asset-source-and-export-map.md)。不运行导出器、不修改资产或客户端；未命中字面引用不是可删除证明，旧工具候选也不代表当前可重放入口。
 
-`python3 tools/design/audit-camera-study.py` 核对[R1 镜头 / 布局候选](../docs/reference/factory-camera-study-layout-and-framing.md)的占格、口锚点、中心尺度、示例视锥与贴图字节估算，并读取选用 GLB 元数据。仅用标准库，报告在忽略的 `tools/runtime-intake/design-references/2026-11-01-camera-study/design-audit.json`；不运行 Godot、不写资产，结果不代表遮挡、点击、画面或性能通过。
+`python3 tools/design/audit-camera-study.py` 核对[R1 镜头 / 布局候选](../docs/archive/pre-formal/reference/factory-camera-study-layout-and-framing.md)的占格、口锚点、中心尺度、示例视锥与贴图字节估算，并读取选用 GLB 元数据。仅用标准库，报告在忽略的 `tools/runtime-intake/design-references/2026-11-01-camera-study/design-audit.json`；不运行 Godot、不写资产，结果不代表遮挡、点击、画面或性能通过。
 
 D2 长期对照入口目前仅有上述三个模式；`run / resume-check / review / play` 尚未实现。PowerShell 用同名 `.ps1 -Mode <mode> -Batch <新 batch> -ParentBatch <prepare 父 batch>`（prepare 省略 ParentBatch），共用 Python 标准库驱动；本轮未执行 PowerShell / Windows。失败批次与父档保留，不自动清仓、续跑、改变工作负载或重试找通过样本。方案与故障预检停止原因见 [D2 长期对照](../docs/features/factory-d2-production-comparison.md)。

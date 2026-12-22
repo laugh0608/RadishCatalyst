@@ -1,8 +1,14 @@
+---
+maintenance: frozen
+---
+
 # D2 测控优化
+
+> 旧三维 Demo 的 D2 对照依赖，保留原路径。历史结论与授权只适用于当时批次。见[归档说明](../archive/pre-formal/README.md)。
 
 更新时间：2026-11-22
 
-核心 III、E2 独立储能、C1 节拍调度、C2 储能反馈与 [C3 负载组](factory-load-groups-c3.md)已分别接入 schema 11–15 隔离档。C3 合同已确认，开发机定向、窗口与跨进程验证通过，证据见 [W46](../devlogs/2026-W46.md#c3-load-group-delivery)。开发顺位见[整合总合同](factory-demo-integration-v1.md)，基础能源与旧档沿[固定燃烧合同](factory-fixed-burn-energy-v1.md)。[长期真实产线对照](factory-d2-production-comparison.md)已完成 v4 成对预检和 Fd 排空错峰诊断。v4 收益未达标，错峰诊断通过。[schema 16 开工联锁](factory-load-groups-c3.md#c3-start-interlock)已接入，首周期与 Fd 重启短测均通过。[W47 短测记录](../devlogs/2026-W47.md#d2-v5-short-checks)
+核心 III、E2 独立储能、C1 节拍调度、C2 储能反馈与 [C3 负载组](factory-load-groups-c3.md)已分别接入 schema 11–15 隔离档。C3 合同已确认，开发机定向、窗口与跨进程验证通过，证据见 [W46](../devlogs/2026-W46.md#c3-load-group-delivery)。开发顺位见[整合总合同](../archive/pre-formal/features/factory-demo-integration-v1.md)，基础能源与旧档沿[固定燃烧合同](../archive/pre-formal/features/factory-fixed-burn-energy-v1.md)。[长期真实产线对照](factory-d2-production-comparison.md)已完成 v4 成对预检和 Fd 排空错峰诊断。v4 收益未达标，错峰诊断通过。[schema 16 开工联锁](factory-load-groups-c3.md#c3-start-interlock)已接入，首周期与 Fd 重启短测均通过。[W47 短测记录](../devlogs/2026-W47.md#d2-v5-short-checks)
 
 2026-11-13：萝卜SAMA已确认 [C2 实施合同](#d2-feedback-contract)及存档边界并授权实现。C2 已完成开发机定向、正式 Boot 窗口与跨进程验证；证据和亲测范围见 [W46](../devlogs/2026-W46.md#c2-feedback-delivery)，不据此宣称 D2 长期收益通过。
 
@@ -145,7 +151,7 @@
 
 沿 `timed_dispatch_model.gd` 的真实职责接入反馈能力，研究定义、命令、持久字段和校验仅对新身份启用；不把反馈默认字段塞入旧 schema。物流只消费模型提供的许可，面板只发命令和展示结果。当前 `_step` 先结算电力、再运行物流，因此不能在物流阶段读取已充放后的电量作为步初样本，也不能让 `power_state()` 查询提交控制状态。
 
-按[存档合同的 C2 边界](../architecture/factory-integrated-demo-save-v1.md#c2-feedback-save-contract)落实独立身份与严格解码，再接研究 / 绑定 / 采样 / 物流，最后接面板与定向 Boot 路径。必要的共用接缝调整须保持旧模型行为与摘要不变；遇到不能保持旧边界的结构问题先说明影响，不借此迁移旧档。
+按[存档合同的 C2 边界](../archive/pre-formal/architecture/factory-integrated-demo-save-v1.md#c2-feedback-save-contract)落实独立身份与严格解码，再接研究 / 绑定 / 采样 / 物流，最后接面板与定向 Boot 路径。必要的共用接缝调整须保持旧模型行为与摘要不变；遇到不能保持旧边界的结构问题先说明影响，不借此迁移旧档。
 
 #### C2 验收与失败判据
 
@@ -166,13 +172,13 @@ C2 短程记录实际送入 / 激活电芯数、G 余时、储能变化、缺口
 
 ### C3 负载组交付
 
-2026-11-13 萝卜SAMA确认 [C3 实施合同](factory-load-groups-c3.md)及 [schema 15 存档边界](../architecture/factory-load-groups-save-v15.md)后，已完成研究、成员配置、每秒预算、只暂停新批、拓扑失效 / 冲突、手动接管和严格存读。定向入口为 `load-state / load-window`，隔离新建选择 C3；旧 9–14 保留原身份。开发机证据、失败修正与亲测副本见 [W46](../devlogs/2026-W46.md#c3-load-group-delivery)，玩家亲测、目标平台及长期收益仍待验。
+2026-11-13 萝卜SAMA确认 [C3 实施合同](factory-load-groups-c3.md)及 [schema 15 存档边界](../archive/pre-formal/architecture/factory-load-groups-save-v15.md)后，已完成研究、成员配置、每秒预算、只暂停新批、拓扑失效 / 冲突、手动接管和严格存读。定向入口为 `load-state / load-window`，隔离新建选择 C3；旧 9–14 保留原身份。开发机证据、失败修正与亲测副本见 [W46](../devlogs/2026-W46.md#c3-load-group-delivery)，玩家亲测、目标平台及长期收益仍待验。
 
 2026-11-14 接入可选开工联锁。组功率预算沿原采样规则；配置联锁的成员在每次开批前额外检查来源设备的尾批结果、停机和同网状态。规则及隔离界面见 [C3 开工联锁](factory-load-groups-c3.md#c3-start-interlock)。
 
 ### 储能和控制验收边界
 
-- E2 与 C1 已实现的持久字段见各自交付节；C2 字段和恢复顺序以[存档合同](../architecture/factory-integrated-demo-save-v1.md#c2-feedback-save-contract)为准。原 C3 字段与采样倒计时见 [schema 15 合同](../architecture/factory-load-groups-save-v15.md)，联锁条件和尾批结果见 [schema 16 合同](../architecture/factory-load-interlocks-save-v16.md)。保存玩家本机停机状态，运行许可由恢复的权威配置和当前拓扑派生。回收时，C2 清理反馈引用，C3 联锁来源须先解除或改绑。
+- E2 与 C1 已实现的持久字段见各自交付节；C2 字段和恢复顺序以[存档合同](../archive/pre-formal/architecture/factory-integrated-demo-save-v1.md#c2-feedback-save-contract)为准。原 C3 字段与采样倒计时见 [schema 15 合同](../archive/pre-formal/architecture/factory-load-groups-save-v15.md)，联锁条件和尾批结果见 [schema 16 合同](../architecture/factory-load-interlocks-save-v16.md)。保存玩家本机停机状态，运行许可由恢复的权威配置和当前拓扑派生。回收时，C2 清理反馈引用，C3 联锁来源须先解除或改绑。
 - 全局电能账为 `核心实际供能 + G 释能 + 期初储能 = 用电 + 弃能 + 充电损耗 + 储能拆除损失 + 期末储能`。燃料余时和回收损失仍在独立燃料账，负载缺口为请求减实际用电。统计分别显示充、放、损耗、拆除损失和净储能，分网时按拓扑派生当前读数，全局历史保存一次。
 - 实现顺序为核心 III 与独立存档、E2 储能、C1 真实节拍、C2 回差，再接 C3 分组。正式窗口用现有核心研究、布线与设备面板走完整路线。定向验证冷启动、满储能、跨网、多个储能、燃料尾步、短暂和持续断供、带货回压、手动接管以及相位边沿保存。独立进程比较半程带货、燃烧尾 tick、充放状态、回差与分组的 30 秒轨迹。
 - 长期吞吐、正常供燃收益与 C3 断燃收益的具体实施、计量公式和候选通过线统一见[长期真实产线对照方案](factory-d2-production-comparison.md)。已实现固定步检查驱动，当前停在 v5 首个断燃周期样本门禁。自然长测待预检通过并获萝卜SAMA确认。普通供料、Windows、目标硬件和玩家实测继续分别记录。

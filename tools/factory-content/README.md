@@ -34,11 +34,11 @@ macOS 双击 `tools/factory-content/camera-study.command`，或仓库根执行 `
 
 日志为 `tools/runtime-intake/check-runs/factory-camera-v1/<session>/godot.log`，审阅 JSON / 隔离根为 `tools/runtime-intake/review-worlds/factory-camera-v1/<session>/`，逐图 PNG / JSON 为 `assets/art-intake/factory-camera-v1/<session>/`，均忽略提交。每次新会话避免覆盖证据。
 
-定向检查（事先取得启动授权）：Godot `--headless --path <repo>/client --script <repo>/tools/factory-content/check-camera-study.gd --log-file <ignored-batch>/godot.log`，路径用绝对值。检查已选默认值、实际相机高度与缩放边界、双根、几何、投影 / UI 换算、射线选取、碰撞、密集替换及不写工厂存档；必须同时查退出码与错误日志。原生窗口和主人偏好另验；范围与实测见[R1 方案](../../docs/features/factory-camera-and-representative-scene-v1.md)。
+定向检查（事先取得启动授权）：Godot `--headless --path <repo>/client --script <repo>/tools/factory-content/check-camera-study.gd --log-file <ignored-batch>/godot.log`，路径用绝对值。检查已选默认值、实际相机高度与缩放边界、双根、几何、投影 / UI 换算、射线选取、碰撞、密集替换及不写工厂存档；必须同时查退出码与错误日志。原生窗口和主人偏好另验；范围与实测见[R1 方案](../../docs/archive/pre-formal/features/factory-camera-and-representative-scene-v1.md)。
 
 ## R1-B 核心轮廓候选
 
-macOS 双击 `core-study.command` 或执行 `sh tools/factory-content/core-study.sh`；默认 C2 / 21 / 跟随，支持结构 I / II、邻带接入 / 移开、端口 ID、占地框和四侧观察点。观察点是位置跳转，实际行走用 WASD。当前 `outline-06` 为每面三进一出的 16 口候选，每口示例使用直带，轮廓已获萝卜SAMA认可。样板与 R1-A 入口并存，核心为几何审阅对象。见[R1-B 复测](../../docs/features/factory-camera-and-representative-scene-v1.md#r1-b-outline-06)。
+macOS 双击 `core-study.command` 或执行 `sh tools/factory-content/core-study.sh`；默认 C2 / 21 / 跟随，支持结构 I / II、邻带接入 / 移开、端口 ID、占地框和四侧观察点。观察点是位置跳转，实际行走用 WASD。当前 `outline-06` 为每面三进一出的 16 口候选，每口示例使用直带，轮廓已获萝卜SAMA认可。样板与 R1-A 入口并存，核心为几何审阅对象。见[R1-B 复测](../../docs/archive/pre-formal/features/factory-camera-and-representative-scene-v1.md#r1-b-outline-06)。
 
 制作命令 `node tools/factory-content/export-core-outline.mjs <new-batch> --publish-prototype` 使用已有 Three.js；先留独立 `assets/art-intake/2026-11-01-core-outline/<batch>/`，再仅复制新 GLB / 来源清单至 `client/assets/prototypes/base_core_outline/`。既有 batch 不覆盖，每批保留可编辑源快照；不下载 / 安装、改旧模型或执行其他导出器。首次须经 Godot 导入，启动前核对本次授权，编辑器配置放仓库忽略的隔离目录。
 
@@ -48,7 +48,7 @@ macOS 双击 `core-study.command` 或执行 `sh tools/factory-content/core-study
 
 macOS 双击 `material-study.command` 或执行 `sh tools/factory-content/core-study.sh --materials`。在原核心和代表反应器上比较 M0、M1 岩土及 M1 工作面。最小窗口的口位标尺和端口 ID 分开查看。旧核心轮廓入口继续可用。
 
-贴图源运行 `python3 tools/factory-content/export-representative-materials.py <new-batch> --copy-to-study`。需先导入 Godot，事先取得启动授权。定向入口为 `check-material-study.gd -- <new-batch>`，无窗口时给 Godot 加 `--headless`。窗口验证去掉 `--headless`，并在脚本用户参数中追加 `--window`。证据位于 `tools/runtime-intake/check-runs/factory-material-study-v1/` 与 `assets/art-intake/factory-material-study-v1/`。见[样板复测](../../docs/features/factory-camera-and-representative-scene-v1.md#r1-material-review)。
+贴图源运行 `python3 tools/factory-content/export-representative-materials.py <new-batch> --copy-to-study`。需先导入 Godot，事先取得启动授权。定向入口为 `check-material-study.gd -- <new-batch>`，无窗口时给 Godot 加 `--headless`。窗口验证去掉 `--headless`，并在脚本用户参数中追加 `--window`。证据位于 `tools/runtime-intake/check-runs/factory-material-study-v1/` 与 `assets/art-intake/factory-material-study-v1/`。见[样板复测](../../docs/archive/pre-formal/features/factory-camera-and-representative-scene-v1.md#r1-material-review)。
 
 ## R2 核心首件实机对照
 
@@ -56,7 +56,7 @@ macOS 双击 `material-study.command` 或执行 `sh tools/factory-content/core-s
 
 ## R2 基础反应器产线对照
 
-事先取得启动授权，运行 `sh tools/factory-content/r2-reactor-review.sh <new-batch>`。同一正式 Boot 的隔离 S1-P 产线配对截图使用 `current`、`geometry`、`r2` 分别标记接入前的原件、refinement 原材质和材质候选。检查实际晶体进料与同一催化剂批次出炉、入核心，再检查最小窗口点选和建造预览。候选 `reactor-r2.tscn` 与原图留在 `assets/art-intake/<date>-factory-representative-assets/<batch>/`，日志、货流断言和帧样本位于 `tools/runtime-intake/check-runs/factory-r2-reactor-v1/<batch>/`。[设计与验收](../../docs/design/factory-representative-asset-brief-v1.md#r2-基础反应器隔离复核)
+事先取得启动授权，运行 `sh tools/factory-content/r2-reactor-review.sh <new-batch>`。同一正式 Boot 的隔离 S1-P 产线配对截图使用 `current`、`geometry`、`r2` 分别标记接入前的原件、refinement 原材质和材质候选。检查实际晶体进料与同一催化剂批次出炉、入核心，再检查最小窗口点选和建造预览。候选 `reactor-r2.tscn` 与原图留在 `assets/art-intake/<date>-factory-representative-assets/<batch>/`，日志、货流断言和帧样本位于 `tools/runtime-intake/check-runs/factory-r2-reactor-v1/<batch>/`。[设计与验收](../../docs/archive/pre-formal/design/factory-representative-asset-brief-v1.md#r2-基础反应器隔离复核)
 
 ## 低投入交互样板
 
@@ -64,7 +64,7 @@ macOS 双击 `material-study.command` 或执行 `sh tools/factory-content/core-s
 
 核对本次 Godot 启动授权后导入资源：`/Applications/Godot.app/Contents/MacOS/Godot --headless --path client --import --quit --no-header`。手工入口：`bash tools/factory-content/refinement-demo.sh`。它先启动双根隔离 Boot，再挂载独立 demo；不添加正式新世界选项，不读写玩家世界。
 
-预置采集器、电源、仓库，物料从零生产；依次放反应器、节点、铺两段带并观察首件入仓。点击设备看库存 / 进度 / 供电；右键或 Esc 取消建造，R 改带方向，WASD 移动，滚轮缩放，重置按钮重新开始。关闭后不保存。半径 6 格仅为样板参数，人物沿用现有资产；这不是完整正式新手任务、存档规则接入或美术定稿。范围及失败判据见[样板专题](../../docs/features/factory-refinement-demo-v1.md)。
+预置采集器、电源、仓库，物料从零生产；依次放反应器、节点、铺两段带并观察首件入仓。点击设备看库存 / 进度 / 供电；右键或 Esc 取消建造，R 改带方向，WASD 移动，滚轮缩放，重置按钮重新开始。关闭后不保存。半径 6 格仅为样板参数，人物沿用现有资产；这不是完整正式新手任务、存档规则接入或美术定稿。范围及失败判据见[样板专题](../../docs/archive/pre-formal/features/factory-refinement-demo-v1.md)。
 
 定向无窗口检查（同样须有启动授权）：`/Applications/Godot.app/Contents/MacOS/Godot --headless --path client --script ../tools/factory-content/check-refinement.gd --no-header --log-file ../tools/runtime-intake/refinement-check.log`。覆盖自动电网边界、真实产线与关键 UI 构造 / 布局；不能代替窗口交互和用户亲测。
 
