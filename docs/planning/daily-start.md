@@ -14,7 +14,9 @@ maintenance: living
 
 ## 当前交接
 
-[第三批 B 真人交接](../devlogs/2026-W52.md#core-handoff-manual)已实收 2 份载体。玩家主动继续扩建，副本主档序号 5、备份 4 均已并网。取板前存读仅有[自动证据](../devlogs/2026-W52.md#core-handoff)。补取板前真人保存需另获授权，从[第三批 A 序号 2](../devlogs/2026-W52.md#core-line-manual)新建独立副本，保留两批现有记录。[第三批 C](../features/factory-first-journey-core-start-v1.md#batch-3c)已有一次取投后并网的路线，待验分批取退投、扩建前与完成后继续。默认新游戏保持 v5。[图上定位](../architecture/architecture-map.html#handoff) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+[第三批 B 真人交接](../devlogs/2026-W52.md#core-handoff-manual)已实收 2 份载体。玩家主动继续扩建，副本主档序号 5、备份 4 均已并网。取板前存读仅有[自动证据](../devlogs/2026-W52.md#core-handoff)。[第三批 C 自动复核](../devlogs/2026-W52.md#core-expansion)已验证分批取退投、放炉前与并网后跨进程继续，B 真人档独立副本也能续产。默认新游戏保持 v5。
+
+下一步把[分批拖放和真实切回](../features/factory-first-journey-guidance-v1.md#inventory-transfer)并入整段候选试玩，避免重复跑线。若只核对面板，另获授权后把 [C 自动样本](../../game/tests/README.md#core-expansion)的 `handoff` 序号 2（取板前）或 `split` 序号 3（已投 1、背包 1）复制到全新 `core-review` 批次。B 真人原档已并网，不能用来复现这两处。入口选择与阶段退出另评。[图上定位](../architecture/architecture-map.html#built-expansion) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

@@ -158,6 +158,8 @@ func check_restored_line() -> Dictionary:
 		return failure("载体输送或采集状态无效")
 	if not _valid_return():
 		return failure("主炉回程、传送带数量或核心收料记录不符")
+	if supply_id == SUPPLY and not _valid_ore_feed():
+		return failure("铁矿分流器、主炉矿带或北线预留矿带不符")
 	if supply_id == SUPPLY and not _valid_press_belts():
 		return failure("组装机连接带方向、在途货物或载体数量不符")
 	if supply_id == SUPPLY and not _valid_plate_supply():
@@ -197,6 +199,19 @@ func check_restored_line() -> Dictionary:
 	if not material_balance().balanced:
 		return failure("首程原料、在制品与成品不守恒")
 	return success()
+
+
+## Both v5 origins share the fixed ore feed. A valid kit count alone
+## cannot detect a reversed belt upstream of the buildable northern lane.
+func _valid_ore_feed() -> bool:
+	for path: Array[Vector2i] in [ore_path(), north_branch()]:
+		var directions := path_directions(path, DIRS.find(Vector2i.RIGHT))
+		for i in path.size():
+			var unit := entity_at(path[i])
+			var type := "splitter" if path[i] == FORK else "belt"
+			if unit.get("type") != type or unit.dir != directions[i] or unit.cargo not in ["", "iron_ore"]:
+				return false
+	return true
 
 
 func _valid_lane(extra: Dictionary) -> bool:

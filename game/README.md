@@ -50,6 +50,8 @@ godot --path game
 
 [第三批 B](../docs/features/factory-first-journey-core-start-v1.md#batch-3b)接通回程、装好组装机后即可启动输送。回核心按 F 查看去向，Esc 取消，点击「送出载体 × 2」或按 Enter 确认。西口开启后，载体逐份送往组装机，首板可继续在途。任务接到第 2 步，按 I 恢复普通背包。B 段观察组装机实收 2 份载体后按 F5 保存，停在取板前。
 
+[第三批 C](../docs/features/factory-first-journey-core-start-v1.md#batch-3c)从这里继续。可以分次把板从核心拖入背包，多拿的拖回仓库。投给组装机后，等两包都回到核心再装配精炼炉。存档保留已经转移的物料，未松手的拖动和放炉预览会在继续时取消。
+
 ### 默认新游戏 v5
 
 Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已接入。WASD 移动、滚轮缩放、F 近身交互、F5 保存。新游戏先在核心按 F 送出载体，到西北铁矿启矿，再到核心北侧带尾按 B [接通回程](../docs/features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)。选择黄色入口前的方格，横向选入口、纵向选拐点。也可用左右、上下键调整。左键或 Enter 铺设，右键或 Esc 取消。
@@ -68,6 +70,6 @@ Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.m
 
 [设备端口](../docs/features/factory-first-journey-guidance-v1.md#full-review-followup)的黄色箭头朝内，表示收料。青色箭头朝外，表示出料。小箭头是空口，带双侧护边的大箭头表示已接通。制剂机手动投取。设备遮住人物时显示轮廓，按住 Alt（Mac 为 ⌥）可[查看附近物流](../docs/features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。
 
-12 月 2 日版预置档保留原生产线。[首次人工试玩](../docs/devlogs/2026-W50.md#formal-first-play)的扩建档仍按接通状态继续，旧接带档 v2 保留一次领齐的流程。要体验分批取放，请从新游戏 v5 开始。北仓领板后的 v3 与改装后的 v4 可按 I 查看背包，保留原来的近身操作。旧程序无法读取 v5。验证路径见 [Game Probes](tests/README.md)。
+12 月 2 日版预置档保留原生产线。[首次人工试玩](../docs/devlogs/2026-W50.md#formal-first-play)的扩建档仍按接通状态继续，旧接带档 v2 保留一次领齐的流程。默认 v5 和单核心交接后的 v5 均支持分批取放。北仓领板后的 v3 与改装后的 v4 可按 I 查看背包，保留原来的近身操作。旧程序无法读取 v5。验证路径见 [Game Probes](tests/README.md)。
 
 美术方向 A「精密工程套件」已确认，Blender 5.2.5 → GLB → Godot 4.7 探针通过；核心 L1 已由萝卜SAMA确认（19,116 三角形、5 材质、16 口、开口铲斗式端口托盘 + 三角挡板 + 底面 V 方向楔、无横向条、底边贴地、MSAA 4x），作为 A 精细档基线；核心 L2 程序化材质首版与 L2-b 共享 trim / decal 候选已完成（L2-b：2K 共享 atlas、2 材质、24 个贴花面、C2 21 / 16 / 近景 Godot 证据，未定稿），并已由萝卜SAMA保留。精炼炉 L1 候选与共享 L2-b atlas 跨设备复用测试已完成（7,948 三角、2.671 × 3.0 × 2.77、西 2 进 / 东 2 出、共享 atlas 2 材质；Godot 节点、材质与 C2 21 / 16 / 10 + 同族比例证据），未定稿；材质族成立，但核心专属烘焙的磨损 / 板缝 / AO 在新 UV 上错位，L2 定稿需决定设备无关 trim 或逐设备再烘焙。资产未进正式路径。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。

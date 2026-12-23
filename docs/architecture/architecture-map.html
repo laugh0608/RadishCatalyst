@@ -130,7 +130,7 @@ footer p{margin-top:7px;max-width:96ch}
 <div class="brand">
 <svg viewBox="0 0 32 34" aria-hidden="true"><path fill="#8cf4d8" d="m16 0 14 8-7 4-7-4-7 4-7-4z"/><path fill="#3fc3b4" d="m2 10 7 4v8l7 4v8L2 26z"/><path fill="#a0f3ee" d="m30 10-7 4v8l-7 4v8l14-8z"/><path fill="#e6b855" d="m16 11 5 3v6l-5 3-5-3v-6z"/></svg>
 RadishCatalyst <small>异星催化</small></div>
-<nav aria-label="文档入口"><a href="../planning/current.md#next-actions">当前规划 ↗</a><a href="formal-game-runtime-v1.md#runtime">运行时架构 ↗</a><a href="../devlogs/2026-W52.md#core-handoff-manual">开发周志 ↗</a></nav>
+<nav aria-label="文档入口"><a href="../planning/current.md#next-actions">当前规划 ↗</a><a href="formal-game-runtime-v1.md#runtime">运行时架构 ↗</a><a href="../devlogs/2026-W52.md#core-expansion">开发周志 ↗</a></nav>
 <span class="stamp">2026.12.23</span>
 </div></header>
 <main class="wrap">
@@ -149,7 +149,7 @@ RadishCatalyst <small>异星催化</small></div>
 <select id="status" aria-label="筛选进度"><option value="">全部状态</option></select>
 <span id="count" aria-live="polite"></span>
 <div class="actions"><button class="control" id="reset">重置视图</button><button class="control" id="expand">展开全部</button>
-<button class="control" id="next">第三批 B · 交接 <span aria-hidden="true">→</span></button></div>
+<button class="control" id="next">第三批 C · 扩建 <span aria-hidden="true">→</span></button></div>
 </div>
 <div class="workspace">
 <section class="board" aria-label="项目架构树">
@@ -185,7 +185,7 @@ RadishCatalyst <small>异星催化</small></div>
   {"id":"logistics","parent":"model","title":"端口与物流","status":"已接入","stage":"传送带 · 连接方向","note":"通过设备端口、相邻带格和朝向计算实际连接，连接状态和在途物品分开。","check":"箭头表示收发方向，接通并不保证有料或正在加工。","source":"../features/factory-first-journey-guidance-v1.md#full-review-followup","code":"../../game/scripts/core/logistics.gd","upstream":["clock"]},
   {"id":"balance","parent":"model","title":"库存与物料守恒","status":"自动验证","stage":"库存 · 消耗 · 在途","note":"区分起步配发、实际采集、在制投入和已完成批次。检查背包、仓储、设备与带上物品。","check":"封存材料只结算一次。校验失败的状态不能进入游戏。","source":"../../game/scripts/save/README.md#首程供给","code":"../../game/scripts/core/first_run_model.gd","upstream":["recipes","logistics"]},
   {"id":"research","parent":"model","title":"研究与解锁","status":"已接入","stage":"精密装配 · 样本工艺","note":"精密装配从初始物资支付。化工研究还依赖北仓供给、样本和实际背包材料。","check":"起步 4 块封存板不能作为玩家自产的扩建板。完整科技树尚未开放。","source":"../features/factory-first-journey-core-start-v1.md#materials","code":"../../game/scripts/core/integrated_model.gd","upstream":["balance"]},
-  {"id":"opening","parent":"rc","title":"单核心开局","status":"进行中","stage":"隔离 v6 · 三批实施","note":"从空背包修复核心，装配采集器，沿矿带建主炉和回程，安装组装机。","check":"修复、首矿和第三批 A 回板均已真人走通并保存。首次送载体已真人实收并继续到北线并网。取板前存读仅有自动证据。","source":"../features/factory-first-journey-core-start-v1.md#batches","code":"../../game/scripts/world/core_start_journey.gd","upstream":["v6"]},
+  {"id":"opening","parent":"rc","title":"单核心开局","status":"进行中","stage":"隔离 v6 · 三批实施","note":"从空背包修复核心，装配采集器，沿矿带建主炉和回程，安装组装机。","check":"修复、首矿和第三批 A 回板均已真人走通并保存。真人交接后主动并网。取板前存读、分批取退投和扩建前后继续有自动证据。","source":"../features/factory-first-journey-core-start-v1.md#batches","code":"../../game/scripts/world/core_start_journey.gd","upstream":["v6"]},
   {"id":"gather","parent":"opening","title":"近身采集","status":"真人走通","stage":"第一批 · GATHER","note":"靠近残骸或树脂点按 F，全量入包后该点消失。四处合计 8 份铁质残片和 4 份树脂。","check":"真人采集了出生点附近两处。自动探针另查采集组合、距离、满包和重复领取。","source":"../features/factory-first-journey-core-start-v1.md#materials","code":"../../game/data/factory/core_start_rules.gd","upstream":["v6"]},
   {"id":"craft","parent":"opening","title":"随身合成","status":"真人走通","stage":"第一批 · CRAFT","note":"按 I 用 2 份铁质残片和 1 份树脂压制一个密封件。无需供电，支持分次或按最大量合成。","check":"真人只制作一个密封件。分次合成、缺料与错误数量另有自动验证。","source":"../devlogs/2026-W51.md#core-repair","code":"../../game/scripts/world/core_start_inventory.gd","upstream":["gather"]},
   {"id":"repair","parent":"opening","title":"核心修复与供电","status":"真人走通","stage":"第一批 · 恢复供电","note":"安装一个密封件，核心从 0 恢复到 360 kW。精密装配从封存物资结算，核心留下两份多孔载体。","check":"真人用时 31.1 秒恢复供电，59.0 秒手动保存。背包还剩 4 份残片、2 份树脂。","source":"../devlogs/2026-W51.md#core-repair-manual","code":"../../game/scripts/core/core_start_model.gd","upstream":["craft","power"]},
@@ -194,11 +194,11 @@ RadishCatalyst <small>异星催化</small></div>
   {"id":"first-ore","parent":"opening","title":"第一份铁矿","status":"真人走通","stage":"第二批 · 验收终点","note":"靠近采集器按 F 启动。第二批在出口出现首份铁矿后保存。第三批 A 可从积矿继续铺带。","check":"真人前台 67.368 秒出矿，F5 保存时出口有 12 份。主档序号 2，未重开。玩家确认供电范围、出矿方向和积料原因都清楚。","source":"../devlogs/2026-W52.md#core-ore-manual","code":"../../game/scripts/world/core_start_journey.gd","upstream":["distribution"]},
   {"id":"starter-line","parent":"opening","title":"主炉与组装机","status":"真人走通","stage":"第三批 A · 自产板回库","note":"主炉可提前备好，也可出矿后补装。矿带与北线预留整组确认。先装组装机或先收板都能继续。","check":"真人出矿后折返备炉，组装机先就位，前台 140.008 秒首板入库。保存时实收 5 块、在途 4 块，载体未送出。原档未重开。","source":"../features/factory-first-journey-core-start-v1.md#batch-3a","code":"../devlogs/2026-W52.md#core-line-manual","upstream":["first-ore","logistics"]},
   {"id":"handoff","parent":"opening","title":"接回分批备料","status":"真人走通","stage":"第三批 B · v6 至 v5","note":"在核心确认送出两份载体，整线校验通过后开启西口。保留人物、时钟、在制、在途与库存。首板可仍在途中。","check":"真人从 A 副本继续，19.995 秒实收两份，确认去向和取板时机清楚。首次保存已并网，取板前存读仅有自动证据。","source":"../features/factory-first-journey-core-start-v1.md#batch-3b","code":"../devlogs/2026-W52.md#core-handoff-manual","upstream":["starter-line","codec"]},
-  {"id":"built-expansion","parent":"opening","title":"自建线扩建与继续","status":"待复核","stage":"第三批 C · 扩建与继续","note":"真人一次取投 4 块板，收齐构件包，完成北炉施工、交板和并网，主档序号 5。","check":"待验分批取退投、扩建前与完成后跨进程继续。完整验证后另评默认入口。","source":"../features/factory-first-journey-core-start-v1.md#batch-3c","code":"../devlogs/2026-W52.md#core-handoff-manual","upstream":["handoff","grid","store"]},
+  {"id":"built-expansion","parent":"opening","title":"自建线扩建与继续","status":"自动验证","stage":"第三批 C · 扩建与继续","note":"真人一次取投 4 块板后建炉并网。自动分批取退投，放炉前与并网后跨进程继续，双线增收。","check":"真人并网档副本也已续产。真人拖放和应用切回待观察，完整候选与默认入口另评。","source":"../features/factory-first-journey-core-start-v1.md#batch-3c","code":"../devlogs/2026-W52.md#core-expansion","upstream":["handoff","grid","store"]},
   {"id":"journey","parent":"rc","title":"产线与探索","status":"待复核","stage":"默认首程 · 两段可选玩法","note":"主线目标是扩建、交付与并网。之后可以研究催化剂，再用工业制品开拓外矿道。","check":"12 月 16 日完整真人路线从 v2 起步。分批投板加入后的 v5 整段体验仍需复核。","source":"../devlogs/2026-W51.md#full-review","code":"../../game/scripts/world/slice_journey.gd","upstream":["v5"]},
   {"id":"feed","parent":"journey","title":"送载体与启矿","status":"已接入","stage":"1 / 5 · 启动生产","note":"从核心向组装机送出两份载体，再去西北矿点启动铁矿采集器。","check":"核心西口启用和采集器启动分别保存。v6 修复状态不能代替送载体。","source":"../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据","code":"../../game/scripts/core/first_run_model.gd","upstream":["v5","power"]},
   {"id":"return","parent":"journey","title":"接通主炉回程","status":"自动验证","stage":"2 / 5 · 接带","note":"主炉出料带尾有三个可选核心入口，每个入口有五种拐点。确认铺设后按实际路径扣带。","check":"自动覆盖 15 条路线、非法方向、取消和存读。真人已接通一条路线。","source":"../devlogs/2026-W50.md#first-return-pace","code":"../../game/scripts/world/slice_return_preview.gd","upstream":["feed","logistics"]},
-  {"id":"packs","parent":"journey","title":"分批备料与回库","status":"待复核","stage":"2 / 5 · v5 投板","note":"按量取退金属板，将 4 块板投入组装机。每两块板和一份载体制成一包，两个构件包入核心才能装炉。","check":"已自动验证部分领取、投一块、在制、在途的跨进程继续。真人分批投料与回库留待整段观察。","source":"../devlogs/2026-W51.md#inventory-runtime","code":"../../game/tests/first_inventory_probe.gd","upstream":["return","plate-drag"]},
+  {"id":"packs","parent":"journey","title":"分批备料与回库","status":"待复核","stage":"2 / 5 · v5 投板","note":"按量取退金属板，将 4 块板投入组装机。每两块板和一份载体制成一包，两个构件包入核心才能装炉。","check":"已自动验证部分领取、投一块、在制、在途的跨进程继续。自建线已自动分批取退投，真人拖放与切回待观察。","source":"../devlogs/2026-W51.md#inventory-runtime","code":"../../game/tests/first_inventory_probe.gd","upstream":["return","plate-drag"]},
   {"id":"second","parent":"journey","title":"装炉与选址","status":"已接入","stage":"3–4 / 5 · 北线工程","note":"消耗两包构件装配第二台炉。启动独立发电机，在矿带和北仓之间选址。","check":"先装配后落地。检查人物碰撞、供电和进出带空间，失败或取消不消耗构件。","source":"../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据","code":"../../game/scripts/world/slice_placement.gd","upstream":["packs","preview"]},
   {"id":"grid","parent":"journey","title":"交板与并网","status":"真人走通","stage":"5 / 5 · DONE","note":"第二台炉落地、北仓收到自产板并接通主网，五步主线完成。","check":"v2 真人路线已走通。完成时尝试保存，继续时不重弹完成面板。v5 新面板整段另验。","source":"../devlogs/2026-W51.md#full-review","code":"../../game/scripts/core/first_run_model.gd","upstream":["second","power"]},
   {"id":"catalyst","parent":"journey","title":"样本工艺与投产","status":"真人走通","stage":"可选 · v3","note":"成功从北仓领取两块研究用板后转入 v3。玩家选择晶矿，建立工艺线，以首份催化剂实际入仓为准。","check":"西南线有真人记录，两处晶矿均有自动对照。后续领空仓库不会撤销投产。","source":"../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺","code":"../../game/scripts/core/first_catalyst_line.gd","upstream":["grid","research"]},
@@ -218,8 +218,8 @@ RadishCatalyst <small>异星催化</small></div>
   {"id":"old-saves","parent":"storage","title":"预置线与旧接带档","status":"已接入","stage":"原整合档 · 首程 v1 / v2","note":"原预置线以板材抵达核心为据。首程 v1 已接回程，v2 自选路线、一次领齐四块板。","check":"旧供给沿原规则读回，避免补造未保存的确认动作。旧 Demo 的存档另行隔离。","source":"../../game/scripts/save/README.md#首程供给","code":"../../game/scripts/core/first_run_model.gd","upstream":["codec"]},
   {"id":"switch","parent":"storage","title":"供给切换","status":"自动验证","stage":"v6 → v5，v2 或 v5 → v3 → v4","note":"v6 确认开启西口进入 v5。北仓领板成功进入 v3，确认核心改装后进入 v4。只有正常保存成功才写到磁盘。","check":"读档、预览、取消与失败不会改变供给。主档无法解码时尝试原世界备份。","source":"formal-game-runtime-v1.md#save-contract","code":"../../game/scripts/core/first_catalyst_line.gd","upstream":["catalyst","solvent"]},
   {"id":"resume","parent":"storage","title":"单核心续档","status":"自动验证","stage":"单核心 · 维修至交接","note":"维修、首矿、分段施工与回板旧进度可继续。首次开启西口后，保存的 v5 主档可与 v6 备份共存。","check":"未保存退出或写入失败保留上次进度。损坏的西口带向触发备份恢复，主备均不可读时明确报错。","source":"../devlogs/2026-W52.md#core-handoff","code":"../../game/scripts/save/formal_codec.gd","upstream":["store","starter-line"]},
-  {"id":"main-resume","parent":"storage","title":"主线扩建前后续档","status":"待复核","stage":"默认候选 · 跨进程","note":"放炉前有自动复核，并网后有早期人工继续，v5 分批备料已做定向恢复。","check":"在同一候选复核扩建前和完成后退出继续。核对库存、在途、功率与目标，不重扣或重复弹出完成面板。","source":"../planning/current.md#第一里程碑","code":"../../game/tests/README.md#三个进程的自然时钟回归","upstream":["store","grid"]},
-  {"id":"checks","parent":"rc","title":"验证与交付","status":"进行中","stage":"Step 2 · 证据与退出条件","note":"模型、自动路线、窗口画面和真人试玩分别记录。阶段评审需要对照每一项的实际适用范围。","check":"当前继续推进灰盒首程。完整时长、设备投料和新路线交接仍有待复核项。","source":"../planning/current.md#progress","code":"../../game/tests/README.md","upstream":[]},
+  {"id":"main-resume","parent":"storage","title":"主线扩建前后续档","status":"待复核","stage":"默认候选 · 跨进程","note":"默认 v5 和自建线交接后，均已自动验证放炉前、并网后跨进程继续。真人并网档副本已续产。","check":"评审选定候选时，复核库存、在途、功率、目标与产出，不重扣或重复弹出完成面板。","source":"../planning/current.md#第一里程碑","code":"../../game/tests/README.md#三个进程的自然时钟回归","upstream":["store","grid"]},
+  {"id":"checks","parent":"rc","title":"验证与交付","status":"进行中","stage":"Step 2 · 证据与退出条件","note":"模型、自动路线、窗口画面和真人试玩分别记录。阶段评审需要对照每一项的实际适用范围。","check":"当前继续推进灰盒首程。新路线交接和扩建已自动验证，真人分批拖放与完整首程时长仍待复核。","source":"../planning/current.md#progress","code":"../../game/tests/README.md","upstream":[]},
   {"id":"parity","parent":"checks","title":"模拟内核对照","status":"自动验证","stage":"主炉 · 两处晶矿","note":"使用相同规则对照旧 Demo 与正式工程的生产、电力、库存和恢复。","check":"脚本对应两处晶矿，主炉对照另见周志。只比较共同规则，存档各自读写。首程特有操作另验。","source":"../devlogs/2026-W50.md#daily-review-1212","code":"../../tools/check-formal-catalyst-parity.gd","upstream":["model"]},
   {"id":"probes","parent":"checks","title":"自动探针与截图","status":"已接入","stage":"模型 · Boot · 窗口","note":"检查世界启动、保存、操作和布局。定点、快进、合成键鼠与真人体验分开记录。","check":"检查退出码、断言、引擎错误与原图。每轮启动 Godot 前核对授权。","source":"../../game/tests/README.md#core-start","code":"../../game/tests/core_start_scene_probe.gd","upstream":["world","store"]},
   {"id":"manual","parent":"checks","title":"真人试玩与隔离","status":"已接入","stage":"review · core-review","note":"普通新游戏与单核心新档使用不同批次。退出时保留原档，复核继续使用独立副本。","check":"记录阶段和前台时间。切出时暂停计时，世界仍可生产，不能将后台生产算作前台耗时。","source":"../planning/daily-start.md#review-copy","code":"../../game/tests/slice_review_clock.gd","upstream":["probes"]},
@@ -252,7 +252,7 @@ const viewport = $('viewport'), graph = $('graph'), detail = $('detail');
 const search = $('search'), statusSelect = $('status');
 const root = nodes[0].id, groups = children.get(root);
 const mobile = matchMedia('(max-width:680px)');
-const defaultNode = 'handoff';
+const defaultNode = 'built-expansion';
 const fromHash = () => byId.has(location.hash.slice(1)) ? location.hash.slice(1) : defaultNode;
 const groupOf = id => groups.includes(id) ? id : byId.get(id).parent;
 let active = fromHash(), opened = new Set([groupOf(active)]), zoom = 1, autoFit = true;
@@ -498,7 +498,7 @@ for (const [state,color] of Object.entries(colors)) {
   $('legend').append(key);
 }
 for (const btn of document.querySelectorAll('.segment')) btn.onclick=()=>jump(btn.dataset.id);
-$('next').onclick=()=>jump('handoff');
+$('next').onclick=()=>jump('built-expansion');
 $('reset').onclick=reset;
 $('expand').onclick=()=>{
   const close=opened.size===groups.length;

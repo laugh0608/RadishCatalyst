@@ -55,6 +55,20 @@ func _run() -> void:
 
 
 func _click(button: Button) -> void:
+	# Allow the ordinary window to acquire its first real focus. Never
+	# activate the app or resume driving it after the user switches away.
+	if not shots.is_empty() and not checked_resume and not root.focus_exited.is_connected(_focus_lost):
+		var deadline := Time.get_ticks_msec() + 25000
+		var previous: String = boot.status_label.text
+		boot.status_label.text = "自动复核等待窗口进入前台，切换窗口将结束检查。"
+		while not root.has_focus():
+			if Time.get_ticks_msec() >= deadline:
+				push_error("No initial window focus")
+				quit(2)
+				return
+			await process_frame
+		root.focus_exited.connect(_focus_lost)
+		boot.status_label.text = previous
 	if button == boot.continue_button:
 		var records: Array = boot.store.list_worlds()
 		if records.size() != 1:
@@ -64,6 +78,11 @@ func _click(button: Button) -> void:
 		# before the mouse helper yields and the first belt can advance.
 		button.pressed.connect(_check_resume.bind(records.front()), CONNECT_ONE_SHOT)
 	await super._click(button)
+
+
+func _focus_lost() -> void:
+	push_error("Window lost focus, stopping input")
+	quit(2)
 
 
 func _check_resume(meta: Dictionary) -> void:
@@ -136,19 +155,23 @@ func _prepare() -> void:
 	expect(world.journey.stage == Stage.BUILD and boot.store.sequence == 2, "saved before building")
 
 
-func _build() -> void:
-	if world.journey.stage != Stage.BUILD or boot.store.sequence != 2 or world.model.kits.refinery != 1:
+func _build(prebuild_sequence := 2) -> void:
+	if world.journey.stage != Stage.BUILD or boot.store.sequence != prebuild_sequence or world.model.kits.refinery != 1:
 		expect(false, "expected prebuild checkpoint")
 		return
 	var kits: Dictionary = world.model.kits.duplicate()
 	expect(world.model.powered() and not world.model.linked(), "independent power before building")
 	await _key(KEY_B)
 	expect(world.placement.active, "preview opened after continue")
+	await _shot("08-preview")
 	await _key(KEY_ESCAPE)
 	expect(not world.placement.active and world.model.kits == kits, "cancel retains all kits")
 	await _key(KEY_B)
-	await _key(KEY_LEFT)
-	await _key(KEY_ENTER)
+	if shots.is_empty():
+		await _key(KEY_LEFT)
+		await _key(KEY_ENTER)
+	else:
+		await _point(SITE, true)
 	kits.refinery -= 1
 	expect(world.journey.stage == Stage.INPUT and world.model.kits == kits,
 		"placing consumes only the furnace")
@@ -160,27 +183,29 @@ func _build() -> void:
 	kits.belt -= Line.OUTLET.x - SITE.x - 1
 	expect(world.journey.stage == Stage.SHIP and world.model.kits == kits, "charge only the output span")
 	_record("belts connected")
+	await _shot("09-connected")
 	if not await _walk(0, -16.5):
 		return
 	if not await _until(func(): return world.journey.stage == Stage.LINK, 45):
 		return
 	await _key(KEY_F)
-	expect(world.completion_panel.visible and boot.store.sequence == 3, "completed and saved")
+	expect(world.completion_panel.visible and boot.store.sequence == prebuild_sequence + 1, "completed and saved")
+	await _shot("10-done")
 	if world.completion_panel.visible:
 		await _click(world.save_button)
-	expect(not world.completion_panel.visible and boot.store.sequence == 4, "saved by button")
+	expect(not world.completion_panel.visible and boot.store.sequence == prebuild_sequence + 2, "saved by button")
 
 
-func _resume() -> void:
+func _resume(sequence := 4, site := SITE) -> void:
 	expect(world.journey.stage == Stage.DONE and not world.completion_panel.visible, "no repeated task")
-	expect(boot.store.sequence == 4 and world.model.kits.refinery == 0, "sequence and kit")
-	expect(world.model.entity_at(SITE).get("type") == "refinery" and world.model.linked(), "site and power")
+	expect(boot.store.sequence == sequence and world.model.kits.refinery == 0, "sequence and kit")
+	expect(world.model.entity_at(site).get("type") == "refinery" and world.model.linked(), "site and power")
 	var count: int = world.model.shipped()
 	var plates: int = world.model.core.items.get("metal_plate", 0)
 	var both_delivered := func(): return world.model.shipped() > count and world.model.core.items.get("metal_plate", 0) > plates
 	if not await _until(both_delivered, 22):
 		return
-	expect(world.journey.stage == Stage.DONE and boot.store.sequence == 4 and not world.completion_panel.visible,
+	expect(world.journey.stage == Stage.DONE and boot.store.sequence == sequence and not world.completion_panel.visible,
 		"both deliveries continue without another completion or save")
 
 

@@ -278,34 +278,3 @@ func _check_ports() -> void:
 	world._update_camera(0, true)
 	world._update_marker()
 	expect(not world.marker.visible and world.inventory_labels[ui.device_id].font_size == 54, "highlight follows selected device")
-
-
-func _center(control: Control) -> Vector2:
-	return control.get_global_rect().get_center()
-
-
-func _hold(slot: Control, destination: Control) -> void:
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.button_mask = MOUSE_BUTTON_MASK_LEFT
-	event.pressed = true
-	event.position = _center(slot)
-	root.push_input(event, true)
-	var motion := InputEventMouseMotion.new()
-	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-	motion.position = _center(destination)
-	root.push_input(motion, true)
-
-
-func _release(destination: Control) -> void:
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.position = _center(destination)
-	root.push_input(event, true)
-
-
-func _drag(slot: Control, destination: Control) -> void:
-	_hold(slot, destination)
-	_release(destination)
-	await process_frame
-	await process_frame

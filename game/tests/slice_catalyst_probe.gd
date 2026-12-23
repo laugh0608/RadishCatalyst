@@ -52,29 +52,6 @@ func _run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
-func _click(button: Button) -> void:
-	# Allow the ordinary window to acquire its first real focus. Never
-	# activate the app or resume driving it after the user switches away.
-	if not shots.is_empty() and not checked_resume and not root.focus_exited.is_connected(_focus_lost):
-		var deadline := Time.get_ticks_msec() + 25000
-		var previous: String = boot.status_label.text
-		boot.status_label.text = "自动复核等待窗口进入前台，切换窗口将结束检查。"
-		while not root.has_focus():
-			if Time.get_ticks_msec() >= deadline:
-				push_error("No initial window focus")
-				quit(2)
-				return
-			await process_frame
-		root.focus_exited.connect(_focus_lost)
-		boot.status_label.text = previous
-	await super._click(button)
-
-
-func _focus_lost() -> void:
-	push_error("Window lost focus, stopping input")
-	quit(2)
-
-
 func _step_is(expected: Step) -> void:
 	var actual: Step = world.journey.chemistry.step
 	expect(world.journey.stage == Stage.DONE and not world.completion_panel.visible, "main journey remains complete")

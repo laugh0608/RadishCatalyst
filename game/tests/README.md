@@ -21,7 +21,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 - `kernel_probe` 复核基础产线、物料守恒与旧 V1 / V9 codec 夹具。`legacy_save/` 只用于测试。
 - `save_probe` 复核正式 schema v1、首帧与续跑、备份回退。损坏主档的故障注入仅针对新建测试档。
 - `slice_setup_probe` 复核新档预置生产、守恒和读回后 30 秒的状态一致性。
-- `first_run_probe` 复核真实耗材、供电、非法放置、单侧接带、断电、并网、燃料耗尽、异常存档及各中间状态的往返。
+- `first_run_probe` 复核真实耗材、供电、非法放置、单侧接带、断电、并网、燃料耗尽、异常存档及各中间状态的往返。另逐格反转 v5 固定矿带，核对拒读。电芯耗尽先应急并网时，仍须北仓实收才算完成。
 - `first_return_probe` 让未接通的主炉先生产 108 秒。从有货排队的同一状态分别铺设 15 条可选路线，验证扣料与流向、三种接收端口、存读继续、错误方向、带尾缺失、重复确认、非法施工和旧供给。
 - `first_catalyst_probe` 从真实首程生产准备北仓两块板，验证旧供给、领空续档、唯一取样、背包付款、两处晶矿六种布局、分段施工、断电暂停与恢复、错误档、在途与入仓。显式推进模拟时间，断电只注入到测试模型。
 - `first_passage_probe` 检查改装前后供给、两矿八个制剂机位、整批领料、分次取料与续批、停电、四份开路、单次采集、三份入包、在制与待取存读以及异常档。
@@ -85,6 +85,7 @@ core_batch="manual_$(date +%Y%m%d_%H%M%S)"
 
 - 第三批 A 从空背包开始，观察备炉选择、分流和北线预留、回程选路与实际入库能否看懂。仓库已收自产板、组装机就位且尚未送载体时按 F5 保存。
 - 第三批 B 观察玩家能否判断载体从哪里送到哪里，取消后是否明白如何继续，以及开启西口、组装机实收、手动取板三者的区别。组装机实收 2 份载体且任务进入第 2 步后按 F5 保存，**停在取板前**。真人反馈和存档事实分别记录。
+- 第三批 C 若只核对拖放和真实切回，可从[自动复核](#core-expansion)的 `handoff` 或 `split` 另建独立试玩副本。仅复制该世界主档、备份和摘要，核对哈希，在新批次点继续。注明自动样本起点，单列人工操作。
 
 <a id="inventory"></a>
 
@@ -100,6 +101,37 @@ inventory_batch="transfer_$(date +%Y%m%d_%H%M%S)"
 - 写入使用全新标识符。读回使用同一批次的 `inventory/<批次>/`。部分领取、投 1 块后退回余量、首批在制、首包在途各保存一个独立世界。第二个进程逐档检查剩余需求、补料、两包回库、装配和守恒。另查 v2 原操作、非法数量、容量、超领与旁路拒绝。
 - 场景探针从正式 Boot 新建 `inventory_scene/<随机批次>/`，用定点、快进和合成键鼠检查 I、F、Tab、仓库双向拖放、拖板入组装机、按量确认、失焦保留面板和选量、库存变化、F5 存读、自动回库和端口位置。生产推进要跨过模拟刻度。无窗口时另查缺载体和出口阻塞的提示，断开测试组装机电源再恢复，核对批次和进度。
 - 窗口验证另需明确授权，命令为 `"$GODOT" --windowed --resolution 1440x810 --max-fps 60 --path game --script res://tests/slice_inventory_probe.gd`。自动设置 1920 × 1080、1100 × 720 两档窗口，保留原比例，截图为视口内容。PNG 位于本批次 `shots/`，覆盖菜单、取板、拖放、查包、整批和少量投板、补领与加工。合成失焦后，确认面板未关闭、原选择和数量保留、松手不扣板。实际窗口失焦会终止自动截图，切换应用的真实体验需另行手测。对照[首次实测](../../docs/devlogs/2026-W51.md#inventory-runtime)与[拖放修正后复测](../../docs/devlogs/2026-W51.md#inventory-manual)，与真人试玩分列。
+
+<a id="core-expansion"></a>
+
+## 第三批 C · 分批投板和扩建前后继续
+
+在仓库根目录按[启动与隔离规则](../../docs/process/agent-collaboration.md#godot-启动授权)执行。下列命令使用同一个全新批次名，每次启动各为一个进程。任一步失败就停止，保留本批日志和目录。
+
+```bash
+batch="expansion_$(date +%Y%m%d_%H%M%S)"
+logs="$PWD/tools/runtime-intake/check-runs/formal-first-run/$batch"
+(
+  set -e
+  mkdir -p "${logs%/*}"
+  mkdir "$logs"
+  for mode in write read handoff split prepare build continue; do
+    probe=core_expansion_scene_probe
+    case "$mode" in
+      write|read) probe=core_handoff_probe ;;
+    esac
+    "$GODOT" --headless --max-fps 60 --path game --log-file "$logs/$mode.log" \
+      --script "res://tests/$probe.gd" -- "$mode" "$batch" > "$logs/$mode.out" 2>&1
+    grep 'assertions, 0 failures' "$logs/$mode.out"
+    if grep -E 'SCRIPT ERROR|ERROR:|WARNING:' "$logs/$mode.out" "$logs/$mode.log"; then exit 1; fi
+  done
+)
+```
+
+- 起点是[交接探针](#core-handoff)预制的 `core_handoff/<批次>/unsaved/`，磁盘上为尚未开西口的 v6。随后[场景探针](core_expansion_scene_probe.gd)每次只复制上一份已核对的主档、摘要和现有备份到 `core_expansion/<批次>/<步骤>/`，拒绝覆盖。Boot 点击继续，在首个生产刻度前核对世界、序号、哈希、完整生产状态和人物。用合成键鼠、步行与自然生产时钟，不注入物料。
+- `handoff` 实收两份载体保存至序号 2。`split` 取 3 退 1 投 1，拖动下一块时保存至 3。`prepare` 继续投 1，补领并投入 2，等两包实收入库，再装炉、发电，放炉预览中保存至 4。`build` 取消预览后重新放炉、接带、交板并网，自动保存至 5，再点保存至 6。`continue` 确认双线增收且主档不变。停在北仓收板，不领研究板。
+- 对照须单独授权。将 B 真人并网档序号 5 的三文件物理复制到新 `core_expansion/<对照批次>/control/<世界标识>/`，前后比对三份 SHA-256。只向上述无窗口场景探针传入 `-- control "$control_batch" "$world_id" "$main_sha256"`，不传真人目录。仅观察已并网的默认北炉续产。
+- 获窗口授权后沿用上面的 `batch` 和 `logs`，执行 `"$GODOT" --windowed --max-fps 60 --path game --log-file "$logs/window.log" --script res://tests/core_expansion_scene_probe.gd -- window "$batch" > "$logs/window.out" 2>&1`。复测另取日志名。从 `handoff` 另复制到 `core_expansion_window/<随机批次>/`。先以 1920 × 1080 取退投，再以 1100 × 720 补料和扩建。原图在 `shots/`。等待首次前台，真实失焦即停。单窗口内重进只查画面与输入，模拟失焦不涵盖真人切回。详见[验证记录](../../docs/devlogs/2026-W52.md#core-expansion)。
 
 ## 三个进程的自然时钟回归
 

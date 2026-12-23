@@ -120,6 +120,7 @@ func run_line(m: Line) -> void:
 	m = roundtrip(m)
 	if m == null:
 		return
+	_check_ore_feed(m)
 	_check_empty_generator(m)
 	locate(m, -9, -6)
 	expect(not m.site_status(Line.DEFAULT_SITE).ok, "cannot build over actor")
@@ -179,6 +180,21 @@ func run_line(m: Line) -> void:
 		expect(stalled.material_balance().balanced, "no lost material")
 
 
+func _check_ore_feed(m: Line) -> void:
+	# A reversed belt can preserve every kit and piece of ore while
+	# preventing the new furnace from ever receiving a second delivery.
+	var cells := Line.ore_path()
+	cells.append_array(Line.north_branch())
+	for cell in cells:
+		var document := Codec.snapshot(m, ID, "north", 1)
+		for e in document.state.entities:
+			if Vector2i(e.x, e.z) == cell:
+				e.dir = (int(e.dir) + 2) % 4
+				break
+		var read := Codec.decode(document, ID)
+		expect(not read.ok and read.reason.contains("矿带"), "reject reversed ore feed %s" % cell)
+
+
 func _check_empty_generator(m: Line) -> void:
 	var copy := roundtrip(m)
 	if copy == null:
@@ -197,3 +213,40 @@ func _check_empty_generator(m: Line) -> void:
 	var snapshot := Codec.snapshot(copy, ID, "probe", 1)
 	snapshot.state.completed_by_recipe.erase("construction_assembly")
 	expect(not Codec.decode(snapshot, ID).ok, "reject incomplete production counters")
+	expect(copy.linked() and copy.seconds_left() == 0 and copy.shipped() == 0, "grid first, no north receipt")
+	expect(Journey.new(copy).stage == Journey.Stage.INPUT, "emergency link still needs the inlet")
+	locate(copy, -10, -8)
+	expect(copy.connect_furnace().ok, "connect the grid-powered furnace inlet")
+	var furnace := copy.second_furnace()
+	if furnace.is_empty():
+		return
+	for i in 120:
+		if furnace.output.has("metal_plate"):
+			break
+		copy.advance(0.25)
+	expect(furnace.output.get("metal_plate") == 1 and copy.shipped() == 0, "first north plate held at furnace")
+	expect(Journey.new(copy).stage == Journey.Stage.OUTPUT, "refining alone cannot finish")
+	var batch: int = furnace.output_batch
+	expect(copy.connect_furnace().ok, "connect the grid-powered furnace outlet")
+	for i in 40:
+		if copy.entity_at(Line.OUTLET).get("cargo") == "metal_plate":
+			break
+		copy.advance(0.25)
+	expect(batch > 0 and copy.entity_at(Line.OUTLET).get("batch") == batch, "same batch on final belt")
+	expect(copy.shipped() == 0 and Journey.new(copy).stage == Journey.Stage.SHIP, "grid and in-transit plate cannot finish")
+	copy = roundtrip(copy)
+	if copy == null:
+		return
+	expect(copy.linked() and Journey.new(copy).stage == Journey.Stage.SHIP, "continue waiting for north receipt")
+	for i in 40:
+		if copy.shipped() > 0:
+			break
+		copy.advance(copy.STEP)
+	expect(copy.shipped() == 1 and Journey.new(copy).stage == Journey.Stage.DONE, "first stored plate completes a linked line")
+	copy = roundtrip(copy)
+	if copy == null:
+		return
+	expect(copy.shipped() == 1 and Journey.new(copy).stage == Journey.Stage.DONE, "completion survives roundtrip")
+	copy.advance(20.0)
+	expect(copy.shipped() > 1 and copy.seconds_left() == 0 and copy.power_state().deficit_kw == 0, "core keeps supplying north")
+	expect(copy.supply_id == Line.SUPPLY and copy.bag.is_empty() and copy.material_balance().balanced, "stop before optional withdrawal")

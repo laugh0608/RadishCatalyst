@@ -89,7 +89,7 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 | 入口或操作 | 恢复模型与供给变化 |
 | --- | --- |
 | 原预置线、已接好回程的首程 v1 | 原预置线恢复为 `IntegratedModel`，扩建首程 v1 恢复为 `FirstRun`。各自保留原布局 |
-| 默认新游戏 v5 或旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。主线完成、北仓实存至少两块板且背包为空，近身[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
+| 默认新游戏 v5 或旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。v5 读档与交接均[逐格校验固定矿路](../../game/scripts/save/README.md#首程供给)，包括北线预留段。主线完成、北仓实存至少两块板且背包为空，近身[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
 | v3 化工线投产后 | [确认核心改装](../../game/scripts/core/first_passage.gd)才切到 v4。供给切换在下次保存成功后写盘 |
 | 单核心 v6 | 新建与继续都限隔离目录。起步记录仍只保存已采点和合成总数。沿用背包、构件、实体、电力和产量字段，按[机架与材料守恒](../features/factory-first-journey-core-start-v1.md#materials)核对装配、配电、落位和出矿状态。[建线与回库](../../game/scripts/save/core_line_state.gd)校验分段施工、入口、批次与库存。回库后仍为 v6 |
 | [同世界交接](../features/factory-first-journey-core-start-v1.md#save) | 先解码并校验 v6 快照，再去掉已结清的起步记录与维修标志，以原设备和库存构造 v5 候选。开启西口后通过 v5 整线校验才切换。序号到下次保存成功才递增，主档与备份可分别为 v5 和 v6 |
