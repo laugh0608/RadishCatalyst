@@ -13,7 +13,7 @@ maintenance: living
 | 玩家路径 | 牵头与协同 | 联合判定 |
 | --- | --- | --- |
 | 默认单核心 v6 第一、二批 | 生产物流牵头，能源负责复电与配电，交互和视觉保证能操作，存档负责恢复 | [修复](factory-first-journey-core-start-v1.md#repair)与[首矿](factory-first-journey-core-start-v1.md#first-ore)各有独立复核点 |
-| 第三批 A / B / C | A、C 由生产物流牵头，B 由世界与存档牵头 | [A 自产板回库](factory-first-journey-core-start-v1.md#batch-3a) → [B 确认送载体，同世界交接到 v5](factory-first-journey-core-start-v1.md#batch-3b) → [C 扩建与继续](factory-first-journey-core-start-v1.md#batch-3c) |
+| 第三批 A / B / C | A、C 由生产物流牵头，B 由世界与存档牵头 | [A 回板](factory-first-journey-core-start-v1.md#batch-3a)是分段复核点。首板在途时也可走 [B 送载体并交接到 v5](factory-first-journey-core-start-v1.md#batch-3b)。[C 扩建与继续](factory-first-journey-core-start-v1.md#batch-3c)按实收板材备料 |
 | 扩建 v5 与预置旧档 | 生产物流牵头，能源、交互、存档、视觉协同 | [五步主线](factory-first-journey-guidance-v1.md#玩家路径和完成依据)按第二炉、交板和并网事实完成。单核心交接后进入第 2 步，预置旧档保留原进度 |
 | 可选探索 | 科技成长与探索牵头，消耗与产出由生产物流结算，能源、交互、存档协同 | 领板与核心改装分两次确认，已完成的主线不回退 |
 
@@ -67,7 +67,7 @@ maintenance: living
 
 | 子专题与合同 | 依赖与判据 |
 | --- | --- |
-| [近身采集、合成与维修](factory-first-journey-core-start-v1.md#画面与操作) | 依据已开放批次验证距离、缺料、数量、取消、失焦及重复输入 |
+| [近身采集与维修](factory-first-journey-core-start-v1.md#画面与操作)、[随身合成和装配](factory-first-journey-core-start-v1.md#portable-review) | 背包和核心共用起步机架，配电与落位须到场。核对距离、数量、缺料、取消、失焦与重复输入 |
 | [设备面板与背包](factory-first-journey-guidance-v1.md#inventory-transfer) | 生产模型决定实际可取、可退和可投数量。分次投料与失焦恢复分别核对[自动输入和真人路径](../../game/tests/README.md#inventory) |
 | [引导、施工与端口反馈](factory-first-journey-guidance-v1.md#full-review-followup) | 目标按[生产事实](../architecture/formal-game-runtime-v1.md#facts)派生。玩家可看懂下一步与失败原因，不按按钮次数判完成 |
 

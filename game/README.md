@@ -23,7 +23,7 @@ godot --path game
 - `scenes/world/`：灰盒首程世界。
 - `scripts/core/` 负责 20 Hz 模拟、首程供给、主动扩建、样本工艺与外矿道。
 - `scripts/save/`：正式 schema v1 与原子存档事务。
-- `scripts/world/` 负责灰盒产线、相机、视线、交互、[设备面板与背包](scripts/world/slice_inventory.gd)、HUD、五步主线和两段可选引导。
+- `scripts/world/` 负责灰盒产线、相机、视线、交互和 HUD。[SliceWorld](scripts/world/slice_world.gd) 在 v6 使用[随身装配与核心面板](scripts/world/core_start_inventory.gd)和[开局施工预览](scripts/world/core_start_placement.gd)。同世界交接后重新绑定[设备面板与背包](scripts/world/slice_inventory.gd)、扩建施工和后续引导。
 - `scripts/view/`、`scripts/ui/`：后续正式视图与 UI（占位）。
 - `data/factory/` 存放工厂规则、物品、配方、建筑、研究与供给数据。首程目标从生产事实派生。
 - `assets/` 存放游戏资产。`assets/ui/inventory/` 存放首程物品图标，旧 3D 原型只作占位。

@@ -14,11 +14,13 @@ maintenance: living
 
 ## 当前交接
 
-[默认新档真人试玩](../devlogs/2026-W52-verification.md#default-opening-manual)已在 `46074767` 走到并网，前台 205.600 秒。玩家确认随身装配解决折返，主动等齐板材，取 1 再取 3，一次投 4。主档序号 4 与备份序号 3 均已并网，未领研究板。与[改动前试玩](../devlogs/2026-W52.md#core-full-manual)分列。
+**优先处理[退出评审](../devlogs/2026-W52-verification.md#m1-step2-review)中的阶段决定。** `46074767` 的[默认 v6 真人验收](../devlogs/2026-W52-verification.md#default-opening-manual)已提交为 `73bc265e`。熟悉玩家独立并网保存，前台 205.600 秒，确认装配折返已解决，等板是主动选择。[自动回归](../devlogs/2026-W52-verification.md#default-opening)完成分批取退投、放炉前与并网后跨进程继续。[共享内核复验](../devlogs/2026-W52-verification.md#共享内核复验)两工程 268 点一致。
 
-[默认开局切换与回归](../devlogs/2026-W52-verification.md#default-opening)承接 `f274de14` 的入口评审。普通「新游戏」创建单核心 v6，确认送载体后原世界接到 v5。「继续」按原供给恢复。自动验证与真人试玩仍只用隔离存档。
+建议接受熟悉玩家用时偏差，保留新玩家 10–15 分钟体验待验。当前仍是 M1 与 Step 2，等待萝卜SAMA 确认。盲测和分发冻结，保留 `client/` 原位。若确认退出，按[接下来的事项](current.md#next-actions)先只读梳理 Step 3 归档范围、检查入口和回退办法，再单独评审 M2 的产线瓶颈与调整收益。
 
-自动新档已走通交接、分批取退投、放炉前与并网后跨进程继续。本轮真人档未重开。下一步按[评审清单](milestone-review-checklist.md)核对 M1 与 Step 2，重点解释熟悉玩家用时与体验目标的差距。局部疑点可从[分流处](../devlogs/2026-W52-verification.md#portable-samples)或[自动路线序号 4–8 的存档](../devlogs/2026-W52-verification.md#default-opening)另建副本短测。入口选择与阶段退出分别确认。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+无需同一玩家重跑。若需查退板、分次投料或拖动中切回，另获授权后从[自动序号 4 或 5](../devlogs/2026-W52-verification.md#default-opening)建副本短测。
+
+[两日提交回顾](../devlogs/2026-W52-verification.md#review-1223) · [图上定位](../architecture/architecture-map.html#step2) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

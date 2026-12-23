@@ -6,8 +6,9 @@ maintenance: living
 
 ## 正式首程
 
-- [预置线的铁矿、金属板、构件包与扩建](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)
-- [单核心起步材料、维修及设备机架](../features/factory-first-journey-core-start-v1.md#materials)
+- [单核心起步材料、维修及设备机架](../features/factory-first-journey-core-start-v1.md#materials) · [随身装配与现场施工](../features/factory-first-journey-core-start-v1.md#portable-review)
+- [自建矿带和主炉，铁矿加工成金属板](../features/factory-first-journey-core-start-v1.md#batch-3a) · [送载体与交接](../features/factory-first-journey-core-start-v1.md#batch-3b)
+- [自建线与预置 v5 旧档共用的扩建流程](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)。4 块自产板与 2 份载体制成 2 个构件包，实收后装配第二台精炼炉。
 - [并网后的可选样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺) · [催化剂、开路与富晶回报](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道)
 - [工厂规则](../../game/data/factory/) · [库存、生产与存档判据](../architecture/formal-game-runtime-v1.md#facts)
 

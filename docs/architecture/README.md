@@ -4,7 +4,8 @@
 
 ## 项目架构与进度图
 
-- [本地离线图](architecture-map.html) · [第一里程碑](architecture-map.html#step2) · [首矿](architecture-map.html#first-ore) · [自产板回库](architecture-map.html#starter-line) · [图的维护与校验](../STANDARDS.md#derived-views)
+- [本地离线图](architecture-map.html) · [第一里程碑](architecture-map.html#step2) · [图的维护与校验](../STANDARDS.md#derived-views)
+- [首矿](architecture-map.html#first-ore) · [自产板回库](architecture-map.html#starter-line) · [同世界交接](architecture-map.html#handoff) · [扩建前后续档](architecture-map.html#main-resume) · [内核对照](architecture-map.html#parity)
 - [产品路线图](../planning/roadmap.md) · [能力地图](../features/capability-map.md) · [当前阶段](../planning/current.md#progress)
 
 ## 正式项目 `game/`

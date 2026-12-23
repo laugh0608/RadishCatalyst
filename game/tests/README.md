@@ -90,7 +90,7 @@ core_batch="manual_$(date +%Y%m%d_%H%M%S)"
 
 - 第三批 A 从空背包开始，观察备炉选择、分流和北线预留、回程选路与实际入库能否看懂。仓库已收自产板、组装机就位且尚未送载体时按 F5 保存。
 - 第三批 B 观察玩家能否判断载体从哪里送到哪里，取消后是否明白如何继续，以及开启西口、组装机实收、手动取板三者的区别。组装机实收 2 份载体且任务进入第 2 步后按 F5 保存，**停在取板前**。真人反馈和存档事实分别记录。
-- 第三批 C 若只核对拖放和真实切回，可从[自动复核](#core-expansion)的 `handoff` 或 `split` 另建独立试玩副本。仅复制该世界主档、备份和摘要，核对哈希，在新批次点继续。注明自动样本起点，单列人工操作。
+- 第三批 C 若只核对拖放和真实切回，可从[默认新档自动路线](#core-expansion)取 `core_handoff_scene/<scene_id>/` 序号 4（未取板）或 `default_expansion/<scene_id>/split/` 序号 5（部分投料）。另有五进程对照的 `core_expansion/<批次>/handoff/` 和 `split/`，序号分别为 2、3。获授权后仅复制目标世界的主档、备份和摘要到独立试玩批次，核对哈希，点「继续」。注明自动样本起点，单列人工操作。
 
 <a id="inventory"></a>
 
@@ -245,12 +245,12 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 ### 如何读首玩计时
 
-隔离试玩和自然路线共用 [slice_review_clock.gd](slice_review_clock.gd)。原预置线不计时。用 `manual` 和 `synthetic` 区分人工试玩与无窗口模拟。每次启动使用独立日志。计时器只打印阶段与状态，不记录按键或鼠标轨迹，不写入存档。
+隔离试玩和自然路线共用 [slice_review_clock.gd](slice_review_clock.gd)。仅旧整合供给 `factory_integrated_starter_v1` 跳过计时。首程 v1–v6 均计时，包括预置 v5。单核心交接时计时不中断。用 `manual` 和 `synthetic` 区分人工试玩与无窗口模拟。每次启动使用独立日志。计时器只打印阶段与状态，不记录按键或鼠标轨迹，不写入存档。
 
 - **单核心 v6** 记录 `stage`、已采点数 `sites`、累计合成数 `crafted`、维修状态 `repaired`、可用电力 `kw`、面板状态 `inventory_open` 和存档序号 `sequence`。`ONLINE` 表示已修好且可合成或装配。另记装配 `assembled`、配电 `grid`、预览 `preview`、落位 `installed` 与出口实矿 `ore`。以 `FIRST_ORE` 和 `ore > 0` 确认首矿，保存另查序号变化和主档。日志无法区分拖入、点按钮或按键安装。
 - **第三批 A** 另查累计产矿 `mined`、装配 `furnace_frame` / `press_frame`、分流 `fork`、主炉 `primary`、组装机 `press` 和回程接通 `returned`。`refined` 只表示主炉完工，`received` 才是核心实收。`ready` 与 `LINE_READY` 要求已收板且交接设施齐备。另核对 F5 后的序号和主档。
 - **第三批 B** 对照 `supply_id`、西口 `feed_open` 和核心 `carrier_stock`。交接后另看 `carrier_transit`、组装机 `carrier_input`、`bag_plates` 和 `fed`。确认、实收、保存是三个事件，最终以主档和序号为准。
 - **扩建 v1–v5** 另记建造预览、库存、供电、完成面板与后续阶段。`bag_plates`、`fed` 分别表示随身板材数和已投进组装机的板数。下文中物流、加工和可选玩法的分项仅适用于扩建路径。
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
-- `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后在取板阶段静止且核心实存不足剩余需求时，按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
+- `totals_ms` 各项互斥。有实际位移计入 `walk`。只有 `RETURN` 阶段的静止时间计入 `routing`，包含观察或读提示的时间。v6 在首矿、分流施工、安装主炉和铺干线时的静止计入 `other`。接好后在取板阶段静止且核心实存不足剩余需求时，按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。
 - 用首次进入 `DONE` 的时间计算到并网交付的耗时。可选工艺进度单列在 `chemistry`，`RUNNING` 表示催化剂曾真实入仓。`catalyst` 是原线累计交付数，领料后与专仓实存分开核对。`passage` 单列改装至取回报阶段，`doses`、`rich_crystal` 和 `bag_catalyst` 为随身量。用 `passage = COMPLETE` 与 `bag_catalyst = 3` 确认回报到账，`COLLECT` 仍是待取。静止可能在读说明、观察或尝试操作，是否迷路、空等或理解并网以玩家反馈为准。窗口中断或读回早期存档时保留分段，不能将重跑或后台时间直接相加算作一次首玩。

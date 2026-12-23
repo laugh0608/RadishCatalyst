@@ -4,7 +4,8 @@
 
 - [能力与子专题地图](capability-map.md) · [路线图](../planning/roadmap.md) · [执行顺位](../planning/current.md#next-actions)
 - [五步首程](factory-first-journey-guidance-v1.md#正式项目灰盒首程) · [背包与设备](factory-first-journey-guidance-v1.md#inventory-transfer)
-- [单核心开局](factory-first-journey-core-start-v1.md#batches) · [首矿](factory-first-journey-core-start-v1.md#first-ore) · [自产板回库](factory-first-journey-core-start-v1.md#batch-3a) · [第三批分段](factory-first-journey-core-start-v1.md#third-batch)
+- [单核心开局](factory-first-journey-core-start-v1.md#batches) · [首矿](factory-first-journey-core-start-v1.md#first-ore) · [自产板回库](factory-first-journey-core-start-v1.md#batch-3a) · [随身装配](factory-first-journey-core-start-v1.md#portable-review)
+- [第三批分段](factory-first-journey-core-start-v1.md#third-batch) · [首次送载体](factory-first-journey-core-start-v1.md#batch-3b) · [扩建与继续](factory-first-journey-core-start-v1.md#batch-3c)
 - [样本工艺](factory-first-journey-guidance-v1.md#并网后的可选样本工艺) · [外矿道](factory-first-journey-guidance-v1.md#用催化剂打通外矿道)
 - [运行时与存档](../architecture/formal-game-runtime-v1.md) · [启动授权](../process/agent-collaboration.md#godot-启动授权) · [正式验证](../../game/tests/README.md)
 

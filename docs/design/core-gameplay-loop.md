@@ -10,12 +10,13 @@ maintenance: living
 
 | 环节 | 当前可观察的结果 | 设计依据 |
 | --- | --- | --- |
-| 让生产运转 | 从预置设施启矿，接通回程，把自产板材送去组装 | [默认首程](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据) |
+| 启动第一台机器 | 采集材料、合成密封件、修复核心，随身装配采集器，到场配电、安装并启矿 | [默认单核心开局](../features/factory-first-journey-core-start-v1.md#first-ore) |
+| 接通第一条产线 | 铺矿带、安装主炉和干线，接好回程与组装机。在核心确认送载体，按实收量取板投料 | [同世界交接](../features/factory-first-journey-core-start-v1.md#batch-3b) |
 | 用产出扩建 | 收到构件包，装配第二台炉，供电、接带并确认交付 | [扩建完成事实](../architecture/formal-game-runtime-v1.md#facts) |
 | 让产出支持探索 | 玩家自主选择是否研究、建设催化剂线和开通外矿道 | [样本工艺](../features/factory-first-journey-guidance-v1.md#并网后的可选样本工艺) |
 | 带回收益 | 富晶经过加工，玩家实际取到催化剂 | [外矿道回报](../features/factory-first-journey-guidance-v1.md#用催化剂打通外矿道) |
 
-[单核心开局](../features/factory-first-journey-core-start-v1.md#batches)单独验证起步设备怎样由玩家取得。只把已开放的操作计入对应版本，首矿和整线的顺序见[当前计划](../planning/current.md#next-actions)。
+默认新档在 v6 自建产线，确认送载体后在原世界接入 [v5 第 2 步备料](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)。原有预置 v5 档通过「继续」恢复，保留先送载体再启矿的顺序。
 
 [M1](../planning/roadmap.md#m1)验证五步主线、可读性与续档，后两项可选操作另记。[M2](../planning/roadmap.md#m2)拟观察玩家在没有明确任务要求时，会不会为一个目标主动修改产线，并解释调整前后的差异。有关持续生产价值的判断见[从发现到掌握](discovery-and-industrial-reproduction.md#待验证的成功与失败信号)。
 
