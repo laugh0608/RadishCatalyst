@@ -2,6 +2,7 @@ extends RefCounted
 
 const IntegratedModel := preload("res://scripts/core/integrated_model.gd")
 const FirstRun := preload("res://scripts/core/first_run_model.gd")
+const CoreLine := preload("res://scripts/save/core_line_state.gd")
 const CoreStart := preload("res://scripts/core/core_start_model.gd")
 const Items := preload("res://scripts/core/items.gd")
 const Integrated := preload("res://data/factory/integrated_rules.gd")
@@ -246,8 +247,15 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 	model.rebuild_indexes()
 	model._refresh_automatic_power()
 	# Automatic reconnect must not silently repair incomplete v6 saves.
-	if model is CoreStart and model.power_links != _normalized_links(state.power_links):
-		return failure("起步配电线路与实际节点不符。")
+	if model is CoreStart:
+		if model.power_links != _normalized_links(state.power_links):
+			return failure("起步配电线路与实际节点不符。")
+		for source in entities:
+			if source.has("power_node_id") and source.power_node_id != model.by_id(int(source.id)).power_node_id:
+				return failure("起步设备接电节点不符。")
+		var line := CoreLine.validate(model)
+		if not line.ok:
+			return line
 	if model.blocked_for_actor(model.actor.x, model.actor.z):
 		return failure("人物位于阻挡中。")
 	if model is FirstRun:
@@ -268,69 +276,45 @@ static func _load_start(model: CoreStart, state: Dictionary, core: Dictionary) -
 			return false
 		model.collected.append(site)
 	model.crafted = int(start.crafted)
-	if state.next_batch != 1 or not state.automatic_power or state.first_expansion_placed:
+	if not state.automatic_power or state.first_expansion_placed or state.delivered or state.delivered_batch:
 		return false
-	if state.completed or state.delivered or state.delivered_batch or not state.batch_recipes.is_empty():
+	if _normalized_items(state.assembly_counts) != model.assembly_counts:
 		return false
-	if _normalized_items(state.assembly_counts) != model.assembly_counts or _normalized_items(state.completed_by_recipe) != model.completed_by_recipe:
+	var completed := model.completed_by_recipe.duplicate()
+	completed.direct_refining = int(state.completed)
+	var extracted := model.extracted_by_item.duplicate()
+	extracted.iron_ore = int(state.generated)
+	if _normalized_items(state.completed_by_recipe) != completed or _normalized_items(state.extracted_by_item) != extracted:
 		return false
-	if not _start_layout(model, state, core.repaired):
-		return false
-	if core.level != 1 or core.dir != 0 or not core.input_cursors.is_empty() or not core.output_cursors.is_empty():
+	if core.level != 1 or core.dir != 0 or not core.output_cursors.is_empty():
 		return false
 	for port in core.outputs.values():
 		if port.enabled or not port.item.is_empty() or port.cooldown_ticks != 0:
 			return false
-	return state.research == ([Progression.BASE, Progression.ASSEMBLY] if core.repaired else [Progression.BASE])
-
-
-static func _start_layout(model: CoreStart, state: Dictionary, repaired: bool) -> bool:
-	var count: int = state.entities.size()
-	var grid_count := 1 + CoreStart.JUNCTIONS.size()
-	if count not in [1, grid_count, grid_count + 1] or state.next_id != count + 1:
+	if state.research != ([Progression.BASE, Progression.ASSEMBLY] if core.repaired else [Progression.BASE]):
 		return false
-	var installed := count > grid_count
-	var expected := model.kits.duplicate()
-	var packed_kit: bool = state.kits.get("collector") == expected.collector + 1
-	if (count > 1 or packed_kit) and not repaired:
+	# Check fields before normalization or automatic reconnection can
+	# replace a forged value. The post-load check uses the rebuilt indexes.
+	if state.next_id != state.entities.size() + 1 or state.kits.size() != model.kits.size():
 		return false
-	if packed_kit and not installed:
-		expected.collector += 1
-	if count > 1:
-		if not installed and not packed_kit:
+	for e in state.entities:
+		match e.type:
+			"collector", "refinery", "assembler":
+				if not e.get("enabled") is bool or not _integer(e.get("power_node_id"), 1, int(state.next_id) - 1):
+					return false
+				if not _number(e.get("progress"), 0) or (e.type != "collector" and not _integer(e.get("output_cursor"), 0, 1)):
+					return false
+			"belt":
+				if not _integer(e.get("cursor"), 0, int(state.next_id) - 1):
+					return false
+			"splitter":
+				if not _integer(e.get("output_cursor"), 0, 2):
+					return false
+			"base_core", "power_junction", "cell_generator", "storage": pass
+			_: return false
+		if e.has("power_node_id") and e.type not in ["collector", "refinery", "assembler"]:
 			return false
-		expected.power_junction -= CoreStart.JUNCTIONS.size()
-		for i in CoreStart.JUNCTIONS.size():
-			var node: Dictionary = state.entities[i + 1]
-			var cell: Vector2i = CoreStart.JUNCTIONS[i]
-			if node.size() != 5 or node.type != "power_junction" or node.dir != 0 or node.x != cell.x or node.z != cell.y:
-				return false
-	if _normalized_items(state.kits) != expected:
-		return false
-	var extracted := model.extracted_by_item.duplicate()
-	extracted.iron_ore = int(state.generated)
-	if _normalized_items(state.extracted_by_item) != extracted:
-		return false
-	if not installed:
-		return state.generated == 0
-	var unit: Dictionary = state.entities.back()
-	if unit.type != "collector" or unit.size() != 10 or unit.x != CoreStart.MINE.x or unit.z != CoreStart.MINE.y or unit.dir != 0:
-		return false
-	if unit.mineral != "iron_ore" or not unit.get("enabled") is bool or unit.get("power_node_id") != state.entities[1].id:
-		return false
-	var ore := int(state.generated)
-	if ore > model.COLLECTOR_CAPACITY or _normalized_items(unit.buffer) != ({"iron_ore": ore} if ore else {}):
-		return false
-	var cycle := model.collector_cycle(unit)
-	if not _number(unit.get("progress"), 0, cycle) or unit.progress >= cycle or (ore == model.COLLECTOR_CAPACITY and unit.progress != 0):
-		return false
-	# In this grid each running tick has full power. No fractional work can
-	# appear before the simulated clock, even if the device was later stopped.
-	var ticks: float = unit.progress / model.STEP
-	var cycle_ticks := roundi(cycle / model.STEP)
-	if roundi(ticks) >= cycle_ticks or absf(ticks - roundf(ticks)) > 1e-8:
-		return false
-	return ore * cycle_ticks + roundi(ticks) <= state.statistics_ticks
+	return true
 
 
 static func _valid_id(value: Variant) -> bool:

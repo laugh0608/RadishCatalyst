@@ -25,7 +25,7 @@ static func build(core_start := false) -> Dictionary:
 	if not refinery.ok:
 		return _failure("refinery", [-24, 4], refinery)
 	var input_path := model.place_path(
-		FirstRun.belt_cells([Vector2i(-26, -11), Vector2i(-26, 4), Vector2i(-25, 4)]),
+		FirstRun.ore_path(),
 		model.DIRS.find(Vector2i.RIGHT)
 	)
 	if not input_path.ok:
@@ -45,9 +45,9 @@ static func build(core_start := false) -> Dictionary:
 	# Core west output -> assembler -> west input. The north fork stops at
 	# the edge of the building lane until the player connects both ends.
 	var service_belts := [
-		FirstRun.belt_cells([Vector2i(-12, 23), Vector2i(-16, 23), Vector2i(-16, 24)]),
+		FirstRun.carrier_path(),
 		FirstRun.belt_cells([FirstRun.PACK_BELT]),
-		FirstRun.belt_cells([Vector2i(-25, -7), Vector2i(-15, -7)]),
+		FirstRun.north_branch(),
 	]
 	for path: Array[Vector2i] in service_belts:
 		var destination: Vector2i = path.back() + Vector2i.RIGHT

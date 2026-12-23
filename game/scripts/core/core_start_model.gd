@@ -97,7 +97,9 @@ func repair() -> Dictionary:
 
 
 func _sealed_stock() -> Dictionary:
-	return {Energy.CELL: CELL_COUNT} if core.repaired else starting_items.duplicate()
+	if not core.repaired:
+		return starting_items.duplicate()
+	return {Energy.CELL: CELL_COUNT} if entity_at(GENERATOR).is_empty() else {}
 
 
 func _research_stock(_id: String) -> Dictionary:
@@ -114,24 +116,52 @@ func collector_assembled() -> bool:
 	return kits.collector > RESERVED_COLLECTORS or entity_at(MINE).get("type") == "collector"
 
 
-func assembly_offer() -> Dictionary:
+func frame_assembled(type: String) -> bool:
+	match type:
+		"collector": return collector_assembled()
+		"refinery": return kits.refinery > 0 or entity_at(PRIMARY).get("type") == type
+		"assembler": return kits.assembler > 0 or entity_at(PRESS).get("type") == type
+	return false
+
+
+func next_frame() -> String:
+	if not core.repaired:
+		return ""
+	if not collector_assembled():
+		return "collector"
+	if not frame_assembled("refinery"):
+		return "refinery"
+	if not entity_at(PRIMARY).is_empty() and not frame_assembled("assembler"):
+		return "assembler"
+	return ""
+
+
+func frame_offer(type: String) -> Dictionary:
 	if not core.repaired or not near_entity(core):
 		return failure("请靠近修复后的基地核心")
-	if collector_assembled():
-		return failure("采集器机架已用完")
+	if type not in Start.FRAMES or type != next_frame():
+		return failure("机架已用完或前置设备尚未建好")
 	if not bag.has(Start.SEAL):
 		return failure("还需 1 个密封件，可在背包中合成")
 	return success()
 
 
-func assemble_collector() -> Dictionary:
-	var offer := assembly_offer()
+func assemble_frame(type: String) -> Dictionary:
+	var offer := frame_offer(type)
 	if not offer.ok:
 		return offer
 	Items.add(bag, Start.SEAL, -1)
-	kits.collector += 1
+	kits[type] += 1
 	revision += 1
 	return success()
+
+
+func assembly_offer() -> Dictionary:
+	return frame_offer("collector")
+
+
+func assemble_collector() -> Dictionary:
+	return assemble_frame("collector")
 
 
 func grid_installed() -> bool:
@@ -208,8 +238,140 @@ func outlet_ore() -> int:
 	return entity_at(MINE).get("buffer", {}).get("iron_ore", 0)
 
 
+## Orders are derived from the actual footprints and frame inventory.
+## The return and the press can be built in either order.
+func build_group() -> String:
+	if generated == 0:
+		return ""
+	if entity_at(FORK).is_empty():
+		return "ore_line"
+	if entity_at(PRIMARY).is_empty():
+		return "refinery" if kits.refinery > 0 else ""
+	if entity_at(RETURN_HEAD).is_empty():
+		return "trunk"
+	return "assembler" if kits.assembler > 0 else ""
+
+
+func group_site(group: String) -> Dictionary:
+	match group:
+		"ore_line": return {"type": "splitter", "x": FORK.x, "z": FORK.y}
+		"refinery", "trunk": return {"type": "refinery", "x": PRIMARY.x, "z": PRIMARY.y}
+		"assembler": return {"type": "assembler", "x": PRESS.x, "z": PRESS.y}
+	return {}
+
+
+## Preview, installation and restoration share the same directed paths.
+## The splitter owns its cell from the outset and never replaces live cargo.
+func group_plan(group: String) -> Array[Dictionary]:
+	var plan: Array[Dictionary] = []
+	match group:
+		"ore_line":
+			_append_route(plan, ore_path(), PRIMARY)
+			_append_route(plan, north_branch(), INLET)
+			plan.append({"type": "storage", "cell": TERMINAL, "dir": 0})
+			plan.append({"type": Energy.GENERATOR, "cell": GENERATOR, "dir": 0})
+		"refinery":
+			plan.append({"type": group, "cell": PRIMARY, "dir": 0})
+		"trunk":
+			_append_route(plan, main_output(), RETURN_START)
+		"assembler":
+			plan.append({"type": group, "cell": PRESS, "dir": 0})
+			_append_route(plan, carrier_path(), PRESS)
+			_append_route(plan, [PACK_BELT], PACK_BELT + Vector2i.RIGHT)
+	return plan
+
+
+func _append_route(plan: Array[Dictionary], path: Array[Vector2i], destination: Vector2i) -> void:
+	var dirs := path_directions(path, 0, destination)
+	for i in path.size():
+		plan.append({"type": "splitter" if path[i] == FORK else "belt", "cell": path[i], "dir": dirs[i]})
+
+
+func group_offer(group: String) -> Dictionary:
+	if group.is_empty() or group != build_group():
+		return failure("施工条件已变化，请重新查看目标")
+	if not near_entity(group_site(group)):
+		return failure("请靠近施工位置")
+	var plan := group_plan(group)
+	var remaining := kits.duplicate()
+	for spec in plan:
+		var valid := placement(spec.type, spec.cell, actor)
+		if not valid.ok:
+			return valid.merged({"conflict": spec.cell})
+		if not entity_at(spec.cell).is_empty() or spec.dir < 0 or spec.dir >= DIRS.size():
+			return failure("线路被占用或方向错误").merged({"conflict": spec.cell})
+		remaining[spec.type] -= 1
+		if remaining[spec.type] < 0:
+			return failure("本段构件不足")
+	return success({"plan": plan})
+
+
+func install_group(group: String) -> Dictionary:
+	var valid := group_offer(group)
+	if not valid.ok:
+		return valid
+	# Fixed groups are disjoint. No tick, input or stock transfer can
+	# intervene between the complete preflight and this synchronous commit.
+	for spec in valid.plan:
+		if spec.type == "belt":
+			_place_entity(spec.type, spec.cell, spec.dir)
+		else:
+			var placed := super.place(spec.type, spec.cell, spec.dir, actor)
+			if not placed.ok:
+				return placed
+			if spec.type == Energy.GENERATOR:
+				placed.entity.fuel[Energy.CELL] = CELL_COUNT
+	return success()
+
+
+func has_manual_return() -> bool:
+	return true
+
+
+func _can_route() -> bool:
+	return not entity_at(RETURN_HEAD).is_empty() and entity_at(MINE).get("enabled", false)
+
+
+func connect_return(corner: Vector2i) -> Dictionary:
+	var status := return_status(corner)
+	if not status.ok:
+		return status
+	var dirs := path_directions(status.path, 0, status.destination)
+	for i in status.path.size():
+		_place_entity("belt", status.path[i], dirs[i])
+	return success()
+
+
+func line_complete() -> bool:
+	return core.items.get("metal_plate", 0) > 0 and not entity_at(PRESS).is_empty() and connected_corner() != Vector2i.ZERO
+
+
 func device_unlocked(type: String) -> bool:
-	return core.repaired and type in ["collector", "power_junction"]
+	return core.repaired and type in ["collector", "power_junction", "refinery", "assembler",
+		"belt", "splitter", "storage", Energy.GENERATOR]
+
+
+func place_path(_path: Array[Vector2i], _dir := 0, _destination: Variant = null, _reuse_start := false) -> Dictionary:
+	return failure("请在指定工位施工")
+
+
+func rotate(_id: int) -> Dictionary:
+	return failure("起步产线的方向固定")
+
+
+func set_device_enabled(id: int, enabled: bool) -> Dictionary:
+	match by_id(id).get("type"):
+		Energy.GENERATOR: return failure("北线电芯留给扩建使用")
+		"refinery", "assembler": return failure("起步加工设备按供电和来料自动运行")
+	return super.set_device_enabled(id, enabled)
+
+
+func change_recipe(_id: int, _recipe_id: String) -> Dictionary:
+	return failure("起步设备使用固定配方")
+
+
+func cancel_batch(_id: int) -> Dictionary:
+	return failure("起步设备不可取消加工")
 
 
 func place(_type: String, _cell: Vector2i, _dir := -1, _player: Variant = null) -> Dictionary:
@@ -236,7 +398,9 @@ func material_balance() -> Dictionary:
 		Items.add(balance.expected, drop.item, drop.amount)
 	for item in Start.COST:
 		balance.expected[item] = balance.expected.get(item, 0) - crafted * Start.COST[item]
-	balance.expected[Start.SEAL] = crafted - int(core.repaired) - int(collector_assembled())
+	balance.expected[Start.SEAL] = crafted - int(core.repaired)
+	for type in Start.FRAMES:
+		balance.expected[Start.SEAL] -= int(frame_assembled(type))
 	balance.balanced = true
 	for item in balance.expected.keys() + balance.held.keys():
 		if balance.held.get(item, 0) != balance.expected.get(item, 0):
@@ -247,6 +411,8 @@ func material_balance() -> Dictionary:
 
 func check_restored_line() -> Dictionary:
 	var stock := {"porous_carrier": PACKS} if core.repaired else {}
+	if core.items.get("metal_plate", 0) > 0:
+		stock.metal_plate = core.items.metal_plate
 	if core.items != stock or researched.has(Progression.ASSEMBLY) != core.repaired:
 		return failure("核心维修与研究支出、载体库存不符")
 	for item in bag:

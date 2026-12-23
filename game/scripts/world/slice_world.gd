@@ -110,12 +110,10 @@ func _process(delta: float) -> void:
 	_update_quest()
 	var preview := PackedVector3Array()
 	if placement != null and placement.active:
-		if (placement.chemistry != null or placement is StartPlacement) and not journey.in_range():
+		if (placement.chemistry != null or placement is StartPlacement or placement.routing) and not journey.in_range():
+			var routing := placement.routing
 			placement.cancel()
-			_toast("已离开操作范围，取消预览。")
-		elif placement.routing and not journey.in_range():
-			placement.cancel()
-			_toast("已离开带尾，取消接带。")
+			_toast("已离开带尾，取消接带。" if routing else "已离开操作范围，取消预览。")
 		else:
 			placement.refresh()
 			preview = placement.focus_points()
@@ -182,9 +180,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					toast_label.visible = false
 			KEY_B:
 				if journey is StartJourney:
-					if journey.stage in [Stage.GRID, Stage.INSTALL] and journey.in_range():
+					if journey.can_build():
 						toast_label.hide()
-						placement.begin()
+						placement.begin(journey.stage == Stage.RETURN)
 					else:
 						_toast(journey.objective())
 				elif journey.expanded and journey.chemistry.can_preview():
@@ -695,16 +693,20 @@ func _update_camera(delta: float, snap: bool) -> void:
 	var viewing_devices := _inventory_open() and inventory.device_id != 0
 	var distance := maxf(22.0, camera_distance) if viewing_devices else camera_distance
 	var overview := _grid_overview()
+	var frame: AABB = placement.construction_frame() if placement is StartPlacement else AABB()
 	if overview:
 		distance = 76.0
+	elif frame.has_surface():
+		distance = maxf(distance, maxf(frame.size.x * 1.35, frame.size.z * 2.0) + 6.0)
 	var horizontal := cos(deg_to_rad(50.0)) * distance
 	var vertical := sin(deg_to_rad(50.0)) * distance
 	var desired := player.position + Vector3(0.0, vertical, horizontal)
-	# Translate both ends of the existing C2 camera arm together. Even the
-	# closest zoom must include the open end, all five rows and the inlets.
+	# Move both ends of the camera arm to keep the whole route in view.
 	var pan := Vector3.ZERO
 	if overview:
 		pan = Vector3(-17, 0, 10) - player.position
+	elif frame.has_surface():
+		pan = frame.get_center() - player.position
 	elif placement != null and placement.routing:
 		pan = placement.route.camera_focus() - player.position
 	elif journey is StartJourney and not _inventory_open():
@@ -738,7 +740,7 @@ func _update_marker() -> void:
 		var label: Label3D = inventory_labels[id]
 		label.modulate = Color("8be9d4") if id == active_id else Color(0.9, 0.95, 1.0)
 		label.outline_modulate = Color("07504a") if id == active_id else Color.BLACK
-		if journey is StartJourney and model.core.repaired:
+		if journey is StartJourney and id == model.core.id and model.core.repaired:
 			label.modulate = Color("f0fffc")
 			label.outline_modulate = Color("123139")
 			label.text = "基地核心" if _grid_overview() else _device_label(model.core)
@@ -833,8 +835,7 @@ func _update_hud(delta: float) -> void:
 		if not target_label.text.contains("\n"):
 			target_label.text += "\nEsc  关闭面板    ·    F5  保存进度"
 	elif building and placement is StartPlacement:
-		var title := "核心 → 西北铁矿    ·    整段配电" if placement.overview else "西北铁矿    ·    采集器机位"
-		target_label.text = title + "\n" + placement.hint()
+		target_label.text = placement.title() + "\n" + placement.hint()
 		prompt_label.text = placement.click_hint() + "    ·    右键 / Esc 取消"
 	elif building and placement.chemistry != null:
 		target_label.text = placement.chemistry.preview_title() + "\n" + placement.hint()
@@ -971,6 +972,8 @@ func _interact() -> void:
 
 func _save() -> bool:
 	var result: Dictionary = store.save(model)
+	if result.ok and journey is StartJourney and journey.stage == Stage.LINE_READY:
+		journey.receipt_saved = true
 	var message: String = result.get("warning", "")
 	if not result.ok:
 		message = "保存失败：" + result.reason

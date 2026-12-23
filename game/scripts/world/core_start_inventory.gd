@@ -1,14 +1,16 @@
 extends "res://scripts/world/slice_inventory.gd"
 
-## The core keeps its repair receipt until the player explicitly opens
-## assembly. Repeating a repair gesture must never spend another seal.
+## Pin the quoted frame until the player explicitly changes pages. Repeated
+## confirmation must never spend another seal on the next machine.
 const Opening := preload("res://scripts/core/core_start_model.gd")
+const FRAME_NAMES := {"collector": "采集器", "refinery": "主炉", "assembler": "组装机"}
 var opening: Opening
 var _repair_page_open := false
+var _quoted_frame := ""
 var _join := Label.new()
 var _arrow := Label.new()
 var _frame := Label.new()
-var _collector := Label.new()
+var _machine := Label.new()
 
 
 func _init(goals: Journey, font: Font) -> void:
@@ -18,8 +20,8 @@ func _init(goals: Journey, font: Font) -> void:
 	_label(device, _join, 24, SOFT, "＋")
 	_label(device, _arrow, 26, SOFT, "→")
 	_label(sources[0], _frame, 22, INK)
-	_label(sources[2], _collector, 22, TEAL)
-	for status in [_frame, _collector]:
+	_label(sources[2], _machine, 22, TEAL)
+	for status in [_frame, _machine]:
 		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_rect(status, 0, 0, 96, 96)
 	cancel.text = "收起"
@@ -40,6 +42,7 @@ func open(id := 0) -> void:
 		return
 	device_id = id
 	_repair_page_open = _core() and not opening.core.repaired
+	_quoted_frame = opening.next_frame() if _core() and opening.core.repaired else ""
 	_reset()
 	quantity = 1
 	_viewport_size = get_window().size
@@ -55,7 +58,9 @@ func _switch() -> void:
 
 
 func _to_assembly() -> bool:
-	return _repair_page_open and opening.core.repaired and opening.bag.has(Start.SEAL)
+	if not opening.core.repaired or not opening.bag.has(Start.SEAL):
+		return false
+	return _repair_page_open or (_quoted_frame == "collector" and opening.collector_assembled())
 
 
 func _clear() -> void:
@@ -74,16 +79,18 @@ func refresh() -> void:
 	elif not opening.core.repaired:
 		switch_button.text = "Tab  维修"
 	else:
-		switch_button.text = "Tab  核心" if opening.collector_assembled() else "Tab  装配"
-	_join.visible = not _repair_page_open
-	_arrow.visible = not _repair_page_open
-	_frame.visible = _core() and not _repair_page_open
-	_collector.visible = _frame.visible
+		switch_button.text = "Tab  核心" if opening.next_frame().is_empty() else "Tab  装配"
+	_join.visible = not _core() or not _quoted_frame.is_empty()
+	_arrow.visible = _join.visible
+	_frame.visible = not _quoted_frame.is_empty()
+	_machine.visible = _core() and not _repair_page_open
 	_bag_stock(false)
 	if _repair_page_open:
 		_repair_page()
-	elif _core():
+	elif not _quoted_frame.is_empty():
 		_assembly_page()
+	elif _core():
+		_stock_page()
 	else:
 		_craft_page()
 	if not _message.is_empty():
@@ -113,14 +120,15 @@ func _craft_page() -> void:
 			var deficit: int = Start.COST[item] - opening.bag.get(item, 0)
 			if deficit > 0:
 				missing.append("%s ×%d" % [Start.NAMES[item], deficit])
-		detail.text = "还缺 " + "、".join(missing)
+		detail.text = "再做 1 个还缺 " + "、".join(missing)
 		guidance.text = "靠近残骸或树脂，按 F 采集"
 		if opening.crafted == Start.FRAMES.size() + 1:
 			detail.text = "起步材料已全部制成密封件"
-		if opening.collector_assembled():
-			guidance.text = "采集器已装配，剩余材料可保留"
+		var next := opening.next_frame()
+		if opening.core.repaired and next.is_empty():
+			guidance.text = "起步设备已全部装配" if opening.frame_assembled("assembler") else "安装主炉后，回核心装配组装机"
 		elif opening.bag.has(Start.SEAL):
-			var action := "装配采集器" if opening.core.repaired else "维修"
+			var action := "装配" + str(FRAME_NAMES[next]) if opening.core.repaired else "维修"
 			guidance.text = ("按 Tab " if switch_button.visible else "靠近核心按 F ") + action
 	var switch_hint := switch_button.text + "    " if switch_button.visible else ""
 	_keys.text = ("← →  数量    Enter  合成    " if limit else "") + switch_hint + "Esc  收起"
@@ -128,17 +136,25 @@ func _craft_page() -> void:
 
 func panel_objective() -> String:
 	if opening.core.repaired:
-		if opening.collector_assembled():
-			if not opening.entity_at(Line.MINE).is_empty():
-				return "采集器已安装    ·    收起面板查看西北铁矿"
-			return "采集器已装配    ·    " + ("前往西北铁矿" if opening.grid_installed() else "收起面板，在核心旁按 B 配电")
+		if _core() and not _quoted_frame.is_empty() and opening.frame_assembled(_quoted_frame):
+			return "%s已装配    ·    收起面板继续施工" % FRAME_NAMES[_quoted_frame]
+		var next := opening.next_frame()
+		if next.is_empty():
+			if _core():
+				return "核心仓库    ·    仅查看库存"
+			if opening.frame_assembled("assembler"):
+				return "起步设备已全部装配    ·    查看随身物品"
+			return "组装机需 1 个密封件    ·    安装主炉后回核心装配"
+		var machine: String = FRAME_NAMES[next]
+		if next == "refinery" and not opening.grid_installed() and _core():
+			return "可先装配主炉    ·    或收起面板按 B 配电"
 		if opening.bag.has(Start.SEAL):
 			if _core() and not _repair_page_open:
-				return "核心装配    ·    确认制作第一台采集器"
-			return "密封件已备好    ·    " + ("按 Tab 转到装配" if switch_button.visible else "回到核心旁按 F 装配")
+				return "核心装配    ·    确认装配" + machine
+			return "密封件已备好    ·    " + ("按 Tab 装配" if switch_button.visible else "回到核心旁按 F 装配") + machine
 		if opening.craft_limit():
-			return "装配采集器还需 1 个密封件    ·    " + ("按 Tab 随身合成" if _core() else "确认合成")
-		return "装配采集器还需 1 个密封件    ·    收起面板，采集缺少的材料"
+			return "装配%s还需 1 个密封件    ·    " % machine + ("按 Tab 随身合成" if _core() else "确认合成")
+		return "装配%s还需 1 个密封件    ·    收起面板采集原料" % machine
 	if opening.bag.has(Start.SEAL):
 		if _core():
 			return "安装密封件    ·    拖到维修位或点击安装"
@@ -189,39 +205,81 @@ func _core_action(available: bool, action: String) -> void:
 	_keys.text = ("Enter  " + action + "    " if available else "") + switch_button.text + "    Esc  收起"
 
 
+func _stock_text() -> String:
+	return "核心仓库  ·  金属板 ×%d  ·  多孔载体 ×%d" % [
+		opening.core.items.get(PLATE, 0), opening.core.items.get("porous_carrier", 0)]
+
+
+func _pending_frames() -> String:
+	var pending := PackedStringArray()
+	if opening.collector_assembled() and opening.entity_at(Line.MINE).is_empty():
+		pending.append("采集器 ×1")
+	for type in ["refinery", "assembler"]:
+		if opening.kits[type] > 0:
+			pending.append("%s ×1" % FRAME_NAMES[type])
+	return "构件栏  ·  待放置  " + ("、".join(pending) if not pending.is_empty() else "无")
+
+
+func _stock_page() -> void:
+	var has_press := opening.frame_assembled("assembler")
+	var installed := not opening.entity_at(Line.PRESS).is_empty()
+	device_name.text = "核心仓库"
+	summary.text = "仅查看库存    ·    暂不取板或送出载体"
+	_show_tile(sources[0], PLATE, opening.core.items.get(PLATE, 0), false)
+	_show_tile(sources[1], "porous_carrier", opening.core.items.get("porous_carrier", 0), false)
+	_show_tile(sources[2], "", 0, false, "组装机" if has_press else "主炉")
+	_machine.text = "已安装" if installed else "待放置"
+	process_state.text = _stock_text()
+	delivery.text = _pending_frames() if not installed else "基础供电  %.0f kW" % opening.power_state().available_kw
+	_core_action(false, "")
+	route.text = "自产板回库"
+	detail.text = "入库后计入库存，带上与炉内的板材单独计算"
+	guidance.text = "收起面板，查看当前施工目标" if not installed else "收起面板，查看回程进度"
+
+
 func _assembly_page() -> void:
-	var offer := opening.assembly_offer()
-	var assembled := opening.collector_assembled()
-	var placed := not opening.entity_at(Line.MINE).is_empty()
+	var machine: String = FRAME_NAMES[_quoted_frame]
+	var offer := opening.frame_offer(_quoted_frame)
+	var assembled := opening.frame_assembled(_quoted_frame)
 	var seals: int = opening.bag.get(Start.SEAL, 0)
 	device_name.text = "核心装配"
-	summary.text = "机架 ×1  +  密封件 ×1  →  采集器 ×1"
+	summary.text = "机架 ×1  +  密封件 ×1  →  %s ×1" % machine
 	# Frame and machine are states of one allocation, never transferable stacks.
 	_show_tile(sources[0], "", 0, false, "专用机架")
 	_frame.text = "已用" if assembled else "封存"
 	_show_tile(sources[1], Start.SEAL, seals, false, "背包密封件")
-	_show_tile(sources[2], "", 0, false, "采集器")
-	_collector.text = "已安装" if placed else ("待放置" if assembled else "待装配")
-	process_state.text = "供电 %.0f kW    ·    核心仓库  多孔载体 ×%d" % [
-		opening.power_state().available_kw, opening.core.items.get("porous_carrier", 0)]
-	delivery.text = "构件栏    ·    待放置采集器 ×%d" % int(assembled and not placed)
-	_core_action(offer.ok, "装配采集器")
+	_show_tile(sources[2], "", 0, false, machine)
+	_machine.text = "待放置" if assembled else "待装配"
+	process_state.text = _stock_text()
+	delivery.text = _pending_frames()
+	_core_action(offer.ok, "装配" + machine)
 	if assembled:
-		route.text = "采集器已安装在西北铁矿" if placed else "采集器 ×1 已放入构件栏"
+		route.text = "%s ×1 已放入构件栏" % machine
 		detail.text = "装配已用机架 ×1、密封件 ×1    ·    密封件余量 %d" % seals
-		if placed:
-			guidance.text = "到西北铁矿查看采集器出口"
-		elif opening.grid_installed():
-			guidance.text = "前往西北铁矿，在矿床旁按 B 安装"
-		else:
-			guidance.text = "收起面板，在核心旁按 B 预览配电线路"
+		guidance.text = _assembly_hint()
 	else:
-		route.text = "装配采集器    ·    成品进入构件栏"
+		route.text = "装配%s    ·    成品进入构件栏" % machine
 		if offer.ok:
 			detail.text = "机架 1 → 0    密封件 %d → %d    待放置 0 → 1" % [seals, seals - 1]
 		else:
 			detail.text = offer.reason
 			guidance.text = "按 Tab 合成密封件" if opening.craft_limit() else "采齐残片和树脂，再按 I 合成"
+
+
+func _assembly_hint() -> String:
+	if _quoted_frame == "collector":
+		if _to_assembly():
+			return "Tab 再装配主炉，或 Esc 收起后按 B 配电"
+		if opening.craft_limit():
+			return "Tab 合成密封件备主炉，或 Esc 收起后按 B 配电"
+		return "收起后按 B 配电，稍后回核心装配主炉"
+	if _quoted_frame == "assembler":
+		return "前往核心西侧机位，按 B 安装组装机"
+	if not opening.grid_installed():
+		return "收起面板，按 B 配电，再到西北铁矿安装采集器"
+	if opening.entity_at(Line.MINE).is_empty():
+		return "前往西北铁矿，安装采集器后再建主炉"
+	return "收起面板，沿矿带施工路线安装主炉"
 
 
 func _adjust(step: int) -> void:
@@ -246,7 +304,7 @@ func _commit() -> void:
 	if _repair_page_open:
 		result = opening.repair()
 	elif _core():
-		result = opening.assemble_collector()
+		result = opening.assemble_frame(_quoted_frame)
 	else:
 		result = opening.craft_seals(quantity)
 	_reset()

@@ -66,7 +66,9 @@ func _process(_delta: float) -> void:
 	var phase: Phase = world.journey.chemistry.passage.phase
 	var event: Array
 	if model is Opening:
-		event = [stage, model.collected.size(), model.crafted, boot.store.sequence, world._inventory_open(), world.placement.active]
+		event = [stage, model.collected.size(), model.crafted, boot.store.sequence, world._inventory_open(), world.placement.active,
+			model.frame_assembled("refinery"), model.frame_assembled("assembler"), model.completed > 0,
+			plates > 0, not model.entity_at(Line.PRESS).is_empty(), model.connected_corner() != Vector2i.ZERO]
 	else:
 		event = [stage, step, phase, model.bag.get("crust_solvent", 0), boot.store.sequence, world.placement.active, world.completion_panel.visible,
 			mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked(),
@@ -109,7 +111,11 @@ func _report(event: String) -> void:
 			"model_s": snappedf(model.time, 0.05), "sequence": boot.store.sequence,
 			"sites": model.collected.size(), "crafted": model.crafted, "repaired": model.core.repaired,
 			"assembled": model.collector_assembled(), "grid": model.grid_installed(), "preview": world.placement.active,
-			"installed": not model.entity_at(Line.MINE).is_empty(), "ore": model.outlet_ore(),
+			"installed": not model.entity_at(Line.MINE).is_empty(), "ore": model.outlet_ore(), "mined": model.generated,
+			"furnace_frame": model.frame_assembled("refinery"), "press_frame": model.frame_assembled("assembler"),
+			"fork": not model.entity_at(Line.FORK).is_empty(), "primary": not model.entity_at(Line.PRIMARY).is_empty(),
+			"press": not model.entity_at(Line.PRESS).is_empty(), "returned": model.connected_corner() != Vector2i.ZERO,
+			"refined": model.completed, "received": model.core.items.get("metal_plate", 0), "ready": model.line_complete(),
 			"inventory_open": world._inventory_open(), "kw": model.power_state().available_kw
 		}))
 		return

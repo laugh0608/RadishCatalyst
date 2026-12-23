@@ -253,6 +253,18 @@ static func belt_cells(points: Array[Vector2i]) -> Array[Vector2i]:
 	return cells
 
 
+static func ore_path() -> Array[Vector2i]:
+	return belt_cells([Vector2i(-26, -11), Vector2i(-26, 4), Vector2i(-25, 4)])
+
+
+static func north_branch() -> Array[Vector2i]:
+	return belt_cells([FORK + Vector2i.RIGHT, INLET + Vector2i.LEFT])
+
+
+static func carrier_path() -> Array[Vector2i]:
+	return belt_cells([Vector2i(-12, 23), Vector2i(-16, 23), Vector2i(-16, 24)])
+
+
 static func main_output() -> Array[Vector2i]:
 	return belt_cells([Vector2i(-22, 4), Vector2i(-11, 4), Vector2i(-11, 10), Vector2i(-7, 10), RETURN_HEAD])
 
@@ -292,10 +304,14 @@ func has_manual_return() -> bool:
 	return supply_id in [FIXED_SUPPLY, SUPPLY]
 
 
+func _can_route() -> bool:
+	return started() and entity_at(MINE).enabled
+
+
 func return_status(corner: Vector2i) -> Dictionary:
 	if not has_manual_return() or connected_corner() != Vector2i.ZERO:
 		return failure("主炉回程已接通")
-	if not started() or not entity_at(MINE).enabled:
+	if not _can_route():
 		return failure("请先启动西北铁矿采集器")
 	if not _belt_faces(RETURN_HEAD, Vector2i.DOWN):
 		return failure("主炉出料带末端方向不符")

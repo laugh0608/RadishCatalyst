@@ -159,6 +159,9 @@ func _resume(checkpoint: String, read_only := false) -> void:
 	expect(result.ok and result.source == "main" and result.model is Opening, "read " + checkpoint)
 	if not result.ok:
 		return
+	if store.sequence != 1:
+		expect(false, "Expected original sequence 1 for %s. Use a fresh write batch or a copy of its first save." % checkpoint)
+		return
 	var m: Opening = result.model
 	if checkpoint in ORE_CASES:
 		_resume_ore(m, checkpoint)

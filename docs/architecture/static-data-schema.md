@@ -14,7 +14,7 @@ maintenance: living
 | --- | --- |
 | 核心、端口、供给与装配 | [核心定义](../../game/data/factory/integrated_rules.gd)、[配方和构件](../../game/data/factory/expansion_rules.gd)、[研究节点](../../game/data/factory/integrated_progression.gd) |
 | 首程的产线与设备 | [扩建规则](../../game/scripts/core/first_run_model.gd)与[灰盒主线](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程) |
-| 单核心维修、配电与首矿 | [材料与点位](../../game/data/factory/core_start_rules.gd)、[机架与设备校验](../../game/scripts/core/core_start_model.gd)、[开局专题](../features/factory-first-journey-core-start-v1.md#first-ore) |
+| 单核心维修、配电、首矿与回板 | [材料与点位](../../game/data/factory/core_start_rules.gd)、[机架与施工段](../../game/scripts/core/core_start_model.gd)、[在制与回库校验](../../game/scripts/save/core_line_state.gd)、[开局专题](../features/factory-first-journey-core-start-v1.md#batch-3a) |
 | 目标、存档与恢复 | [生产事实](formal-game-runtime-v1.md#facts)、[读回契约](formal-game-runtime-v1.md#save-contract) |
 
 例如 `seal` 的合成成本来自 `core_start_rules.gd`，合成总数、已采点和背包实物随世界保存。维修与采集器装配各用一个密封件。装配进度从构件和实体恢复，界面选择和施工预览不写入世界。调整规则时核对稳定 ID、旧供给读回和物料守恒，再按[探针说明](../../game/tests/README.md)选择验证范围。

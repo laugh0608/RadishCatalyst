@@ -4,7 +4,7 @@ extends RefCounted
 ## or model-wide batch count can stand in for a shipment on the new line.
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Chemistry := preload("res://scripts/world/slice_catalyst_journey.gd")
-enum Stage { FEED, MINE, RETURN, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE, GATHER, CRAFT, REPAIR, ONLINE, GRID, INSTALL, EXTRACT, FIRST_ORE }
+enum Stage { FEED, MINE, RETURN, PLATES, CARRY, PROCESS, ASSEMBLE, START, BUILD, INPUT, OUTPUT, SHIP, LINK, DONE, GATHER, CRAFT, REPAIR, ONLINE, GRID, INSTALL, EXTRACT, FIRST_ORE, FURNACE_FRAME, PRIMARY, TRUNK, PRESS_FRAME, PRESS_SITE, WAIT_PLATE, LINE_READY }
 
 var model: RefCounted
 var expanded: bool

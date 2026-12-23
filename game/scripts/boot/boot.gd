@@ -43,7 +43,7 @@ func _build_menu() -> void:
 	_style_label(title, 52)
 	box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "单核心开局 · 第一份铁矿" if core_start else "正式项目 · 灰盒首程"
+	subtitle.text = "单核心开局 · 自产板回库" if core_start else "正式项目 · 灰盒首程"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_style_label(subtitle, 22)
 	subtitle.add_theme_color_override("font_color", Color(0.65, 0.72, 0.8))
