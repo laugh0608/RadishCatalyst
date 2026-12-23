@@ -4,7 +4,7 @@
 
 ## 正式项目
 
-- [2026-W52](2026-W52.md) · [分批投板与扩建续档](2026-W52.md#core-expansion) · [真人交接与并网](2026-W52.md#core-handoff-manual) · [交接自动验证](2026-W52.md#core-handoff) · [真人回板与保存](2026-W52.md#core-line-manual) · [回板自动验证与窗口复核](2026-W52.md#core-line-a) · [首矿真人试玩](2026-W52.md#core-ore-manual) · [首矿窗口复核](2026-W52.md#core-ore-window) · [第二批首矿验证](2026-W52.md#core-first-ore) · [五批复核与首矿交接](2026-W52.md#final-review) · [前三批整改](2026-W52.md#docs-review) · [归档与自动化治理](2026-W52.md#archive-governance) · [保留的试玩批次](2026-W52.md#review-worlds)
+- [2026-W52](2026-W52.md) · [单核心整段真人试玩](2026-W52.md#core-full-manual) · [分批投板与扩建续档](2026-W52.md#core-expansion) · [真人交接与并网](2026-W52.md#core-handoff-manual) · [交接自动验证](2026-W52.md#core-handoff) · [真人回板与保存](2026-W52.md#core-line-manual) · [回板自动验证与窗口复核](2026-W52.md#core-line-a) · [首矿真人试玩](2026-W52.md#core-ore-manual) · [首矿窗口复核](2026-W52.md#core-ore-window) · [第二批首矿验证](2026-W52.md#core-first-ore) · [五批复核与首矿交接](2026-W52.md#final-review) · [前三批整改](2026-W52.md#docs-review) · [归档与自动化治理](2026-W52.md#archive-governance) · [保留的试玩批次](2026-W52.md#review-worlds)
 - [2026-W51](2026-W51.md) · [提交回顾](2026-W51.md#daily-review-1217) · [单核心真人试玩](2026-W51.md#core-repair-manual) · [修复验证](2026-W51.md#core-repair) · [开局设计](2026-W51.md#core-start-design)
 - [面板反馈](2026-W51.md#inventory-manual) · [面板验证](2026-W51.md#inventory-runtime) · [端口短试玩](2026-W51.md#ports-manual) · [遮挡与端口](2026-W51.md#port-review) · [整段试玩](2026-W51.md#full-review) · [外矿道试玩](2026-W51.md#passage-review)
 - [2026-W50](2026-W50.md) · [内核对照与续档](2026-W50.md#daily-review-1212) · [2026-W49](2026-W49.md)
