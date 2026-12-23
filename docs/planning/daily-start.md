@@ -14,11 +14,11 @@ maintenance: living
 
 ## 当前交接
 
-[单核心整段真人试玩](../devlogs/2026-W52.md#core-full-manual)已在 `f1ae9a84` 从新档走到并网。前台 202.766 秒，按键分两次取板后一次投齐，切回顺手。主档序号 4 已进入 v3，首批催化剂在制。备份序号 3 保留 v5 并网结果。
+[默认新档真人试玩](../devlogs/2026-W52-verification.md#default-opening-manual)已在 `46074767` 走到并网，前台 205.600 秒。玩家确认随身装配解决折返，主动等齐板材，取 1 再取 3，一次投 4。主档序号 4 与备份序号 3 均已并网，未领研究板。与[改动前试玩](../devlogs/2026-W52.md#core-full-manual)分列。
 
 [默认开局切换与回归](../devlogs/2026-W52-verification.md#default-opening)承接 `f274de14` 的入口评审。普通「新游戏」创建单核心 v6，确认送载体后原世界接到 v5。「继续」按原供给恢复。自动验证与真人试玩仍只用隔离存档。
 
-同一默认新档已自动走通交接、分批取退投、放炉前与并网后跨进程继续。下一步经授权集中一次隔离新档真人试玩，观察[随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)、接带、并网和自然节奏。局部疑点可从[分流处](../devlogs/2026-W52-verification.md#portable-samples)或[本轮序号 4–8 的存档](../devlogs/2026-W52-verification.md#default-opening)另建副本短测。入口选择与阶段退出分别确认。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+自动新档已走通交接、分批取退投、放炉前与并网后跨进程继续。本轮真人档未重开。下一步按[评审清单](milestone-review-checklist.md)核对 M1 与 Step 2，重点解释熟悉玩家用时与体验目标的差距。局部疑点可从[分流处](../devlogs/2026-W52-verification.md#portable-samples)或[自动路线序号 4–8 的存档](../devlogs/2026-W52-verification.md#default-opening)另建副本短测。入口选择与阶段退出分别确认。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 
