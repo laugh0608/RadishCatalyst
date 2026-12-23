@@ -16,9 +16,9 @@ maintenance: living
 
 [单核心整段真人试玩](../devlogs/2026-W52.md#core-full-manual)已在 `f1ae9a84` 从新档走到并网。前台 202.766 秒，按键分两次取板后一次投齐，切回顺手。主档序号 4 已进入 v3，首批催化剂在制。备份序号 3 保留 v5 并网结果。
 
-`00e01372` 记录了这次试玩与装配折返反馈。随后[起步设备随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)已通过自动步行、宽窄窗口与续档验证。下一步评审默认入口，决定前保持 v5。若只需验证提示和操作手感，经授权从[分流处样本](../devlogs/2026-W52-verification.md#portable-samples)另建副本，原地装配并到机位安装主炉即可。
+[默认入口评审](../devlogs/2026-W52-verification.md#default-opening-review)建议普通新游戏采用 v6。待确认，当前默认仍为 v5。若确认，先让 Boot 同时支持正式 v6 的新建和继续，回归混合目录、旧档和备份恢复。自动验证与真人试玩仍只用隔离存档。
 
-复用[第三批 C 的分批取退投与跨进程验证](../devlogs/2026-W52.md#core-expansion)。若需补测真人退板、分次投料或拖动中切回，另获授权后从 `handoff` 序号 2 或 `split` 序号 3 建独立副本，避免重跑全线。入口选择与阶段退出另评。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+[随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)已通过自动验证。候选复核先自动跑交接、[分批取退投与跨进程续产](../devlogs/2026-W52.md#core-expansion)，再集中一次新档真人主线观察随身装配、接带与并网。局部疑点可从[分流处或取投样本](../devlogs/2026-W52-verification.md#portable-samples)另建副本短测。入口选择与阶段退出分别确认。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

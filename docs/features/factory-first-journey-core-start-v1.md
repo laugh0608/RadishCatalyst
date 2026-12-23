@@ -110,7 +110,7 @@ statusNote: 隔离新档已从空背包真人走到并网。随后接入起步�
 - [首程初始化](../../game/scripts/world/slice_setup.gd)按新供给只建核心。[单核心模型](../../game/scripts/core/core_start_model.gd)处理采集、合成、维修、机架装配、配电与设备落位。手工采集和起步装配不记入工业产量，启动后的铁矿由同一生产内核按实际供电采出。
 - [电网容量](../../game/scripts/core/power_grid.gd)和[核心反馈](../../game/scripts/core/integrated_model.gd)共用核心容量判定，修复后立即刷新实际电网。旧供给保持原容量。
 - [场景](../../game/scripts/world/slice_world.gd)、[背包](../../game/scripts/world/core_start_inventory.gd)、[旅程](../../game/scripts/world/core_start_journey.gd)与[试玩计时](../../game/tests/slice_review_clock.gd)都能在只有核心时工作。修好后按背包、构件、电网与采集器实际状态更新目标，首矿须看出口实物。接带后另看累计矿量、主炉产量和仓库实收。
-- [存档编解码](../../game/scripts/save/formal_codec.gd)只为新供给要求起步字段。缺字段、未知点位、账实不符、配电不完整、设备移位或无设备却有产矿记录等情况均拒绝载入。[产线校验](../../game/scripts/save/core_line_state.gd)按固定段、可选回程、批次与库存核对中间状态。新供给由隔离验证入口显式选择，沿用正式 Boot 和保存流程。默认入口切换留到第三批整段验证后评审。
+- [存档编解码](../../game/scripts/save/formal_codec.gd)只为新供给要求起步字段。缺字段、未知点位、账实不符、配电不完整、设备移位或无设备却有产矿记录等情况均拒绝载入。[产线校验](../../game/scripts/save/core_line_state.gd)按固定段、可选回程、批次与库存核对中间状态。新供给由隔离验证入口显式选择，沿用正式 Boot 和保存流程。[整段试玩后的入口评审](../devlogs/2026-W52-verification.md#default-opening-review)建议采用 v6，尚未切换。
 
 <a id="batches"></a>
 
