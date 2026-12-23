@@ -6,7 +6,7 @@ statusNote: 默认 v5 仍待整段体验复核，单核心开局独立分批验�
 
 # Factory First Journey Guidance V1
 
-更新时间：2026-12-22
+更新时间：2026-12-23
 
 [生产物流](capability-map.md#production)牵头本阶段包。主线与可选操作各按本页对应章节验收，开局切换另见[单核心合同](factory-first-journey-core-start-v1.md#third-batch)。阶段结论归[当前计划](../planning/current.md#第一里程碑)。
 
@@ -138,7 +138,7 @@ statusNote: 默认 v5 仍待整段体验复核，单核心开局独立分批验�
 
 ### 单核心开局
 
-隔离 v6 的[第一批](factory-first-journey-core-start-v1.md#repair)已有[真人采集、合成、维修及保存记录](../devlogs/2026-W51.md#core-repair-manual)。[第二批](factory-first-journey-core-start-v1.md#first-ore)接入采集器装配、配电与矿床安装。玩家近身启动后，以出口实有铁矿判定首矿，见[自动验证](../devlogs/2026-W52.md#core-first-ore)与[真人首矿存档](../devlogs/2026-W52.md#core-ore-manual)。[第三批 A](factory-first-journey-core-start-v1.md#batch-3a)已接通主炉、回程与组装机，见[自动验证和窗口记录](../devlogs/2026-W52.md#core-line-a)。仍待真人回板复核。[送载体并接回分批备料](factory-first-journey-core-start-v1.md#batch-3b)尚未开放。默认 v5 沿用先送载体再启矿的顺序。
+隔离 v6 的[第一批](factory-first-journey-core-start-v1.md#repair)已有[真人采集、合成、维修及保存记录](../devlogs/2026-W51.md#core-repair-manual)。[第二批](factory-first-journey-core-start-v1.md#first-ore)接入采集器装配、配电与矿床安装。玩家近身启动后，以出口实有铁矿判定首矿，见[自动验证](../devlogs/2026-W52.md#core-first-ore)与[真人首矿存档](../devlogs/2026-W52.md#core-ore-manual)。[第三批 A](factory-first-journey-core-start-v1.md#batch-3a)已接通主炉、回程与组装机，见[自动验证和窗口记录](../devlogs/2026-W52.md#core-line-a)与[真人回板并保存](../devlogs/2026-W52.md#core-line-manual)。[送载体并接回分批备料](factory-first-journey-core-start-v1.md#batch-3b)尚未开放。默认 v5 沿用先送载体再启矿的顺序。
 
 ## 旧 Demo 首程基线
 

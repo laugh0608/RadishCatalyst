@@ -4,7 +4,7 @@ maintenance: living
 
 # Daily Start
 
-更新时间：2026-12-22
+更新时间：2026-12-23
 
 ## 启动读取
 
@@ -14,7 +14,7 @@ maintenance: living
 
 ## 当前交接
 
-第二批[真人首矿并保存](../devlogs/2026-W52.md#core-ore-manual)已收口。[第三批 A](../features/factory-first-journey-core-start-v1.md#batch-3a)已完成[自动回板、存读和宽窄窗口复核](../devlogs/2026-W52.md#core-line-a)。下一步获授权后从隔离新档真人走到核心实收自产板、组装机已就位，按 F5 保存即停。尚未送载体，供给仍为 v6，默认 v5 不变。[图上定位](../architecture/architecture-map.html#starter-line) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+[第三批 A 真人回板并保存](../devlogs/2026-W52.md#core-line-manual)已收口。隔离 v6 核心实收 5 块板，组装机就位，2 份载体尚未送出。原档未重开。下一步按[第三批 B](../features/factory-first-journey-core-start-v1.md#batch-3b)实现并验证首次送载体时的同世界交接与失败恢复，停在 v5 接手、尚未取板。默认新游戏保持 v5。[图上定位](../architecture/architecture-map.html#handoff) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

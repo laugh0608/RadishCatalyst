@@ -1,12 +1,12 @@
 ---
 maintenance: living
 status: partial
-statusNote: M1 灰盒首程进行中。隔离 v6 第三批 A 已自动验证至自产板回库，待真人复核。默认候选的整段体验与继续另验。
+statusNote: M1 灰盒首程进行中。隔离 v6 第三批 A 已真人回板并保存，下一步为第三批 B 同世界交接。默认候选的整段体验与继续另验。
 ---
 
 # Current Plan
 
-更新时间：2026-12-22
+更新时间：2026-12-23
 
 ## 当前阶段
 
@@ -31,7 +31,7 @@ flowchart TB
     Default --> Follow["自动回归已有证据<br/>整段真人复核待补"]
     Current --> Core["隔离 v6<br/>首批修复并保存"]
     Core --> Mine["第二批已收口<br/>真人首矿并保存"]
-    Mine --> Line["第三批 A · 自产板回库<br/>自动验证通过，待真人复核"]
+    Mine --> Line["第三批 A · 自产板回库<br/>真人装机、收板并保存"]
     Line --> Handoff["第三批 B、C 计划<br/>同世界交接与扩建"]
     Handoff --> Choice["另评是否更换默认入口"]
     Choice -.-> Candidate["按选定的默认候选验收"]
@@ -40,15 +40,15 @@ flowchart TB
     Review -->|通过并确认迁移| Archive["Step 3 旧线归档"]
 ```
 
-[架构与进度图](../architecture/architecture-map.html#step2) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [自产板回库记录](../devlogs/2026-W52.md#core-line-a)
+[架构与进度图](../architecture/architecture-map.html#step2) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [真人回板记录](../devlogs/2026-W52.md#core-line-manual)
 
 <a id="next-actions"></a>
 
 ### 接下来的事项
 
-1. **[单核心第二批](../features/factory-first-journey-core-start-v1.md#first-ore)按首矿并保存收口。** [自动验证](../devlogs/2026-W52.md#core-first-ore)覆盖两条装配路径和三处新增跨进程存读点，[窗口原图](../devlogs/2026-W52.md#core-ore-window)覆盖宽窄两档。[真人新档](../devlogs/2026-W52.md#core-ore-manual)已走通，玩家确认供电范围、出口朝向和积料原因清楚。该档仅只读核对，尚未重新载入。
-2. **下一步复核[第三批 A · 自产板回库](../features/factory-first-journey-core-start-v1.md#batch-3a)的真人路径。** [自动验证与窗口复核](../devlogs/2026-W52.md#core-line-a)覆盖积矿后补装主炉、出发前备炉、15 种回程和五处跨进程存读。获当次授权后用[隔离新档](../../game/tests/README.md#单核心真人试玩)，观察分流预留、回程选路与实收反馈。核心已收板且组装机就位时按 F5 保存，停在送载体前。旧进度如需局部复核，另用获准副本。
-3. [第三批 B、C](../features/factory-first-journey-core-start-v1.md#third-batch)另验同世界交接和扩建。经过[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)时，观察拖放、切回应用、分次投料、构件包回库和北线接带。自动失焦检查不覆盖实际应用切换。完整验证后再评审默认入口，未授权提前施工、切换默认或迁移旧工程。
+1. **[第三批 A · 自产板回库](../features/factory-first-journey-core-start-v1.md#batch-3a)已按约定终点验收。** [自动验证与窗口复核](../devlogs/2026-W52.md#core-line-a)覆盖两种备炉顺序、15 种回程和五处跨进程存读。[真人新档](../devlogs/2026-W52.md#core-line-manual)出矿后折返备炉，组装机就位、核心实收后按 F5 保存。玩家确认折返、分流预留、回程选路和实收反馈都清楚。原档只读，未重开。
+2. **下一步为[第三批 B · 首次成功送载体](../features/factory-first-journey-core-start-v1.md#batch-3b)。** 由世界与存档牵头，先核对 v6 起步账与送出后的 v5 候选。成功时同一世界保留设备、时钟、在制、在途和库存，失败时不扣料、不切换。交接前后分别验证保存与恢复，停在 v5 接手、尚未取板。默认新游戏保持 v5。
+3. [第三批 C](../features/factory-first-journey-core-start-v1.md#batch-3c)另验扩建、并网与继续。经过[设备面板与背包](../features/factory-first-journey-guidance-v1.md#inventory-transfer)时，观察拖放、切回应用、分次投料、构件包回库和北线接带。自动失焦检查不覆盖实际应用切换。完整验证后再评审默认入口，未授权提前施工、切换默认或迁移旧工程。
 
 ### 美术与内容
 
@@ -65,7 +65,7 @@ flowchart TB
 | 独立 UI、目标与存档 | [正式运行时与事实](../architecture/formal-game-runtime-v1.md#facts)、[v5 面板](../devlogs/2026-W51.md#inventory-manual)有分项证据 | 正式 Boot 下独立建档、按真实生产派生目标，能清楚完成取退、投料、扩建和交付 |
 | 主线保存与继续 | 放炉前有[自动复核](../devlogs/2026-W50.md#放炉前自动复核与产量对照)，并网后有[早期人工继续](../devlogs/2026-W50.md#并网后人工继续)，v5 有[备料恢复](../devlogs/2026-W51.md#inventory-runtime) | 同一候选扩建前与完成后分别退出、跨进程继续，核对库存、在途、功率、目标与后续生产 |
 | 10–15 分钟首程体验 | [v2 起步的熟悉玩家](../devlogs/2026-W51.md#full-review)约 2 分 50 秒并网，5 分 52 秒领可选回报，期间有后台生产 | 先在获准的隔离新档记录至首次 `DONE` 的前台时间、模拟时间与卡点，继续另验。熟悉玩家用时不代替新玩家证据，盲测须先解冻 |
-| v6 专项与入口选择 | 第一批[真人保存](../devlogs/2026-W51.md#core-repair-manual)与[自动续档](../devlogs/2026-W51.md#core-repair)，第二批[真人出矿并保存](../devlogs/2026-W52.md#core-ore-manual)与[自动续档](../devlogs/2026-W52.md#core-first-ore)，第三批 A [自动回板与存读](../devlogs/2026-W52.md#core-line-a) | 待真人回板、同世界交接与扩建复核。若采用新开局，按新默认重验主线。若保留 v5，单列 v6 未验范围 |
+| v6 专项与入口选择 | 第一批[真人保存](../devlogs/2026-W51.md#core-repair-manual)与[自动续档](../devlogs/2026-W51.md#core-repair)，第二批[真人出矿并保存](../devlogs/2026-W52.md#core-ore-manual)与[自动续档](../devlogs/2026-W52.md#core-first-ore)，第三批 A [真人回板并保存](../devlogs/2026-W52.md#core-line-manual)与[自动存读](../devlogs/2026-W52.md#core-line-a) | 待同世界交接与扩建复核。若采用新开局，按新默认重验主线。若保留 v5，单列 v6 未验范围 |
 
 **默认入口选择和阶段退出分别记录。** 主线以第二炉落地、北仓收过板且已并网为完成事实。可选工艺和外矿道另记，不能补足主线时长。评审通过前保留 `client/` 原位。
 
