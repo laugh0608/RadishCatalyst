@@ -53,9 +53,10 @@ line_batch="line_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_line_scene_probe.gd
 ```
 
-- [模型探针](core_line_probe.gd)在 `core_line/<批次>/` 保存积矿、主炉在制、首板在途、已收板未装组装机、送载体前五个世界。跨进程续跑，另查断电恢复、15 种回程、重复施工、带向、实收和伪造存档。损坏注入限内存副本。
-- [Boot 探针](core_line_scene_probe.gd)在 `core_line_scene/<随机批次>/` 分别验证回核心补装主炉和提前备炉，用定点、合成键鼠和模拟快进，检查取消、挡位、失焦、选路、F5 与继续。板材来自实际生产。未测真人步行或节奏。
-- 获窗口授权后可改用 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_line_scene_probe.gd`。同一窗口先跑 1920 × 1080，再跑 1100 × 720，每档独立批次，15 张原图放在各自的 `shots/`。两条路线各有一张专属装配页。详见[本次复核](../../docs/devlogs/2026-W52.md#core-line-a)。
+- [模型探针](core_line_probe.gd)在 `core_line/<批次>/` 保存积矿、主炉在制、首板在途、已收板未装组装机、送载体前、主炉待放和组装机待放七个世界。跨进程续跑，另查断电恢复、15 种回程、重复施工、带向、实收和伪造存档。损坏注入限内存副本。旧五档的独立副本用 `read_legacy` 代替 `read`，只在内存补装并继续。
+- [Boot 探针](core_line_scene_probe.gd)在 `core_line_scene/<随机批次>/` 分别验证分流处随身装配主炉和核心旁提前备炉。用定点、合成键鼠和模拟快进检查缺料、取消、重复确认、挡位、失焦、选路、F5 与继续。板材来自实际生产。
+- 无窗口另在 `core_start_walk/<随机批次>/` 接续从出生点模拟步行的路线，不改坐标、不快进。分流处合成到装配的移动时间须为零。保存待放主炉，继续后步行安装，再取沿途原料。分别在确认装配组装机前后保存并重进，检查扣料、构件、面板收起和干线提示。
+- 获窗口授权后可改用 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_line_scene_probe.gd`。同一窗口先跑 1920 × 1080，再跑 1100 × 720，每档独立批次，分别有 16 和 15 张原图放在各自的 `shots/`。宽屏多一张随身装配采集器。此前路线见[第三批 A](../../docs/devlogs/2026-W52.md#core-line-a)。
 
 <a id="core-handoff"></a>
 
@@ -70,7 +71,7 @@ handoff_batch="handoff_$(date +%Y%m%d_%H%M%S)"
 
 - [模型探针](core_handoff_probe.gd)只在新的 `core_handoff/<批次>/` 写样本。覆盖 15 条回程、交接前拒绝、逐字段比对和重复确认。读进程独立核对首板在途、入库、载体已上带、未保存退出、临时写入失败、主档无效、主档反向带、主备均无效八种结果。故障只注入本批测试档，读进程不改盘。
 - [Boot 探针](core_handoff_scene_probe.gd)复用 A 的定点施工、合成键鼠和模拟快进。在核心打开、取消、F5 存 v6，分别用 Enter 和鼠标启动。核对原世界、人物、生产设施和普通背包，等载体实收，查看仓库后收起，F5 存 v5 并继续。停在未取板。无窗口另查失效确认仍保留原面板和原因。
-- 获本轮窗口授权后执行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_handoff_scene_probe.gd`。同一窗口依次跑 1920 × 1080 和 1100 × 720，分别在首板入库后和仍在途时确认。每档 17 张原图存入 `core_handoff_scene/<随机批次>/shots/`，见[验证记录](../../docs/devlogs/2026-W52.md#core-handoff)。
+- 获本轮窗口授权后执行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_handoff_scene_probe.gd`。同一窗口依次跑 1920 × 1080 和 1100 × 720，分别在首板入库后和仍在途时确认。分别保存 18 和 17 张原图到 `core_handoff_scene/<随机批次>/shots/`。宽屏随身装配采集器和主炉，窄屏随身装配组装机。见[随身装配复核](../../docs/devlogs/2026-W52-verification.md#portable-samples)与[原交接记录](../../docs/devlogs/2026-W52.md#core-handoff)。
 
 ### 单核心真人试玩
 

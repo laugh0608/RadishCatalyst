@@ -1,7 +1,7 @@
 extends "res://tests/core_start_scene_probe.gd"
 
-## Real Boot UI and real factory ticks. Positions are set by the probe and
-## production waits are accelerated. No stock, building or shipment is injected.
+## Two accelerated Boot routes and a separate headless walk from spawn.
+## No stock, building or shipment is injected.
 func _run() -> void:
 	await _run_routes("core_line_scene", "Core line")
 
@@ -20,6 +20,15 @@ func _run_routes(topic: String, label: String) -> void:
 			root.size = Vector2i(1100, 720) if prepared else Vector2i(1920, 1080)
 			await process_frame
 			await process_frame
+			if not prepared:
+				var deadline := Time.get_ticks_msec() + 25000
+				while not root.has_focus():
+					if Time.get_ticks_msec() >= deadline:
+						push_error("No initial window focus")
+						quit(2)
+						return
+					await process_frame
+				root.focus_exited.connect(_lost_focus)
 		test_root = Paths.batch(topic)
 		print(label, " Boot: ", test_root, " prepared=", prepared, " window=", root.size)
 		if windowed:
@@ -30,8 +39,6 @@ func _run_routes(topic: String, label: String) -> void:
 		await _enter(true)
 		if world == null:
 			break
-		if windowed and not root.focus_exited.is_connected(_lost_focus):
-			root.focus_exited.connect(_lost_focus)
 		var clock: Clock
 		if not windowed:
 			clock = Clock.new(boot)
@@ -45,8 +52,83 @@ func _run_routes(topic: String, label: String) -> void:
 			await _to_core(prepared)
 		if not failures.is_empty():
 			break
+	if not windowed and topic == "core_line_scene" and failures.is_empty():
+		await _walk_from_spawn()
+		if failures.is_empty():
+			await _walk_to_furnace()
 	print("%s Boot: %d assertions, %d failures" % [label, checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+
+## Continue the single-seal walk with real movement and factory time. Measure
+## only the interval from opening the bag to closing the assembly result.
+func _walk_to_furnace() -> void:
+	await _walk_to(-6.5, true)
+	await _key(KEY_B)
+	await _key(KEY_ENTER)
+	expect(world.journey.stage == Stage.FURNACE_FRAME, "walked to splitter with material for one seal")
+	if not failures.is_empty():
+		return
+	var pos: Vector3 = world.player.position
+	var clock := Clock.new(boot)
+	root.add_child(clock)
+	await process_frame
+	await _key(KEY_I)
+	await _key(KEY_ENTER)
+	await _key(KEY_TAB)
+	await _key(KEY_ENTER)
+	await _key(KEY_ESCAPE)
+	expect(clock.elapsed_ms > 0 and clock.totals.walk == 0 and world.player.position == pos, "stationary assembly")
+	print("Portable furnace at ", pos, " walk_ms=", clock.totals.walk)
+	clock.free()
+	await _key(KEY_F5)
+	expect(boot.store.sequence == 4 and world.model.kits.refinery == 1, "save furnace before installation")
+	await _enter(false)
+	if world == null:
+		return
+	var m: Opening = world.model
+	expect(world.player.position.is_equal_approx(pos) and not world.inventory.visible, "continue at splitter")
+	expect(world.journey.stage == Stage.PRIMARY and m.bag.is_empty() and m.kits.refinery == 1, "only the kit restored")
+	await _key(KEY_B)
+	expect(not world.placement.active, "no remote furnace placement")
+	await _walk_to(3.5, true)
+	await _walk_to(-22.5)
+	await _key(KEY_B)
+	await _key(KEY_ENTER)
+	expect(world.journey.stage == Stage.TRUNK and m.kits.refinery == 0, "walk to install restored furnace")
+	expect(m.material_balance().balanced, "balanced after installation")
+	if failures.is_empty():
+		await _walk_to_press_materials()
+
+
+func _walk_to_press_materials() -> void:
+	await _walk_to(2.5, true)
+	await _walk_to(-21.5)
+	await _key(KEY_F)
+	await _key(KEY_F)
+	await _key(KEY_I)
+	await _key(KEY_ENTER)
+	await _key(KEY_TAB)
+	expect(world.inventory.confirm.text.contains("装配组装机"), "press available before trunk")
+	await _key(KEY_F5)
+	expect(boot.store.sequence == 5 and world.inventory.visible, "save with pending portable quote")
+	await _enter(false)
+	if world == null:
+		return
+	var m: Opening = world.model
+	expect(not world.inventory.visible and m.bag == {"seal": 1} and m.kits.assembler == 0, "quote not committed")
+	await _key(KEY_I)
+	await _key(KEY_TAB)
+	await _key(KEY_ENTER)
+	expect(world.inventory.guidance.text.contains("出板干线"), "trunk before installation")
+	await _key(KEY_F5)
+	expect(boot.store.sequence == 6 and m.kits.assembler == 1, "save with press result open")
+	await _enter(false)
+	if world == null:
+		return
+	m = world.model
+	expect(not world.inventory.visible and m.kits.assembler == 1 and m.bag.is_empty(), "press kit without draft")
+	expect(world.journey.stage == Stage.TRUNK and m.material_balance().balanced, "trunk still required")
 
 
 func _from_yard(prepared: bool) -> void:
@@ -64,10 +146,23 @@ func _from_yard(prepared: bool) -> void:
 	await _key(KEY_TAB)
 	await _key(KEY_ENTER)
 	expect(m.core.repaired, "repair by keyboard")
-	await _key(KEY_TAB)
-	if not prepared:
+	ui = world.inventory
+	if prepared:
+		await _key(KEY_TAB)
+		expect(ui.device_id == m.core.id and ui.device_name.text == "核心装配", "nearby assembly remains available")
+	else:
+		await _key(KEY_ESCAPE)
+		await _move(-16, 18)
+		await _key(KEY_I)
+		await _key(KEY_TAB)
+		expect(ui.device_id == 0 and not ui.confirm.visible and ui.detail.text.contains("还需"), "missing seal explained")
+		await _key(KEY_ENTER)
+		expect(not m.collector_assembled() and m.crafted == 1, "cannot assemble from raw materials")
+		await _key(KEY_TAB)
 		await _key(KEY_ENTER)
 		await _key(KEY_TAB)
+		expect(ui.device_id == 0 and ui.device_name.text == "随身装配" and ui.confirm.text.contains("采集器"), "portable collector")
+		await _shot("00b-collector")
 	await _key(KEY_ENTER)
 	await _key(KEY_ENTER)
 	expect(m.collector_assembled() and not m.frame_assembled("refinery"), "second enter never buys furnace")
@@ -79,6 +174,10 @@ func _from_yard(prepared: bool) -> void:
 		await _key(KEY_ENTER)
 	await _key(KEY_ESCAPE)
 	expect(m.frame_assembled("refinery") == prepared, "optional early furnace")
+	if not prepared:
+		await _key(KEY_B)
+		expect(not world.placement.active and not m.grid_installed(), "no remote wiring")
+		await _move(-8, 20.5)
 	await _key(KEY_B)
 	await _key(KEY_ENTER)
 	if not prepared:
@@ -135,15 +234,27 @@ func _to_trunk(prepared: bool) -> void:
 		return
 	if not prepared:
 		expect(world.journey.stage == Stage.FURNACE_FRAME and not world.marker.visible, "craft existing materials first")
+		var pos: Vector3 = world.player.position
 		await _key(KEY_I)
 		await _key(KEY_RIGHT)
 		await _key(KEY_ENTER)
+		await _click(ui.switch_button)
+		await _key(KEY_RIGHT)
+		expect(ui.device_id == 0 and ui.quantity == 1 and not ui.plus.visible, "single portable frame by mouse")
 		await _key(KEY_ESCAPE)
-		await _move(-8, 20.5)
-		await _key(KEY_F)
+		expect(m.bag == {"seal": 2} and m.kits.refinery == 0, "cancel without debit")
+		expect(not world.marker.visible and world.target_label.text.contains("随身装配主炉"), "no return to core")
+		await _key(KEY_I)
+		await _key(KEY_TAB)
+		expect(ui.device_id == 0 and ui.confirm.text.contains("装配主炉"), "portable furnace at splitter")
 		await _shot("06-late-frame")
+		await _click(ui.confirm)
 		await _key(KEY_ENTER)
+		expect(m.bag == {"seal": 1} and m.kits.assembler == 0, "repeat does not use last seal")
+		await _key(KEY_TAB)
+		expect(ui.device_name.text == "随身合成" and not ui.switch_button.visible, "no remote stock or early press")
 		await _key(KEY_ESCAPE)
+		expect(world.player.position == pos, "no walking during furnace assembly")
 	expect(world.journey.stage == Stage.PRIMARY and m.kits.refinery == 1, "main furnace ready")
 	await _move(-22.5, 3.5)
 	await _preview("07-primary")
@@ -174,12 +285,19 @@ func _to_trunk(prepared: bool) -> void:
 	expect(boot.store.sequence == 2, "save first plate in transit")
 
 
-func _place_press() -> void:
-	await _move(-8, 20.5)
-	await _key(KEY_F)
+func _place_press(portable := false) -> void:
+	if portable:
+		await _key(KEY_I)
+		await _key(KEY_TAB)
+		expect(world.inventory.device_id == 0 and world.inventory.device_name.text == "随身装配", "press by furnace")
+	else:
+		await _key(KEY_F)
+		expect(world.inventory.device_id == world.model.core.id, "press by core")
 	expect(world.inventory.confirm.visible and world.inventory.confirm.text.contains("装配组装机"), "press quote")
 	await _shot("10-press-frame")
 	await _key(KEY_ENTER)
+	await _key(KEY_ENTER)
+	expect(world.model.kits.assembler == 1 and world.model.bag.is_empty(), "one press only")
 	await _key(KEY_ESCAPE)
 	await _move(-14.5, 23.5)
 	await _preview("11-press")
@@ -198,7 +316,7 @@ func _to_core(prepared: bool) -> void:
 	var m: Opening = world.model
 	expect(world.journey.stage == Stage.RETURN and m.completed == 1 and m.bag == {"seal": 1}, "restore transit")
 	if prepared:
-		await _place_press()
+		await _place_press(true)
 		expect(world.journey.stage == Stage.RETURN and not m.line_complete(), "press before return")
 	await _move(-6.5, 16.5)
 	await _key(KEY_B)

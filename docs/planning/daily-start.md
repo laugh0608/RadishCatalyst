@@ -16,7 +16,9 @@ maintenance: living
 
 [单核心整段真人试玩](../devlogs/2026-W52.md#core-full-manual)已在 `f1ae9a84` 从新档走到并网。前台 202.766 秒，按键分两次取板后一次投齐，切回顺手。主档序号 4 已进入 v3，首批催化剂在制。备份序号 3 保留 v5 并网结果。
 
-下一步评审[起步设备随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)，解决备齐材料后仍要回核心的问题。默认保持 v5。复用[第三批 C 的分批取退投与跨进程验证](../devlogs/2026-W52.md#core-expansion)。若需补测真人退板、分次投料或拖动中切回，另获授权后从 `handoff` 序号 2 或 `split` 序号 3 建独立副本，避免重跑全线。入口选择与阶段退出另评。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+`00e01372` 记录了这次试玩与装配折返反馈。随后[起步设备随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)已通过自动步行、宽窄窗口与续档验证。下一步评审默认入口，决定前保持 v5。若只需验证提示和操作手感，经授权从[分流处样本](../devlogs/2026-W52-verification.md#portable-samples)另建副本，原地装配并到机位安装主炉即可。
+
+复用[第三批 C 的分批取退投与跨进程验证](../devlogs/2026-W52.md#core-expansion)。若需补测真人退板、分次投料或拖动中切回，另获授权后从 `handoff` 序号 2 或 `split` 序号 3 建独立副本，避免重跑全线。入口选择与阶段退出另评。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

@@ -1,7 +1,7 @@
 ---
 maintenance: living
 status: partial
-statusNote: 默认 v5 仍待整段体验复核，隔离单核心新档已真人并网，起步装配折返待评审。
+statusNote: 默认 v5 仍待整段体验复核，隔离单核心新档已真人并网，后续随身装配已有自动验证。
 ---
 
 # Factory First Journey Guidance V1
@@ -140,6 +140,8 @@ statusNote: 默认 v5 仍待整段体验复核，隔离单核心新档已真人�
 ### 单核心开局
 
 隔离 v6 的[第一批](factory-first-journey-core-start-v1.md#repair)已有[真人采集、合成、维修及保存记录](../devlogs/2026-W51.md#core-repair-manual)。[第二批](factory-first-journey-core-start-v1.md#first-ore)接入采集器装配、配电与矿床安装。玩家近身启动后，以出口实有铁矿判定首矿，见[自动验证](../devlogs/2026-W52.md#core-first-ore)与[真人首矿存档](../devlogs/2026-W52.md#core-ore-manual)。[第三批 A](factory-first-journey-core-start-v1.md#batch-3a)已接通主炉、回程与组装机，见[自动验证和窗口记录](../devlogs/2026-W52.md#core-line-a)与[真人回板并保存](../devlogs/2026-W52.md#core-line-manual)。[送载体并接回分批备料](factory-first-journey-core-start-v1.md#batch-3b)已完成[自动验证与窗口复核](../devlogs/2026-W52.md#core-handoff)。[真人交接](../devlogs/2026-W52.md#core-handoff-manual)实收 2 份后继续扩建，首次保存发生在并网时。默认 v5 沿用先送载体再启矿的顺序。
+
+[整段试玩](../devlogs/2026-W52.md#core-full-manual)后，v6 将三台起步设备接入[随身装配](factory-first-journey-core-start-v1.md#portable-review)。核心修好后按 I 再按 Tab。确认后成品进构件栏，配电和安装仍需到场。交接后恢复普通背包，第二台炉仍用两个构件包在核心装配。
 
 ## 旧 Demo 首程基线
 

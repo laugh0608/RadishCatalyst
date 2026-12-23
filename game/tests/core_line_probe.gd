@@ -3,14 +3,15 @@ extends "res://tests/core_start_probe.gd"
 ## Exercise real production in v6. Position changes and clock advances are
 ## synthetic. No player world or prebuilt line supplies an item to this probe.
 const CHECKPOINTS := ["multi_ore", "working", "transit", "received", "before_feed"]
+const PENDING := {"refinery_kit": "refinery", "assembler_kit": "assembler"}
 const CORNER := Vector2i(-9, 19)
 const OpeningJourney := preload("res://scripts/world/core_start_journey.gd")
 
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] not in ["write", "read"] or not args[1].is_valid_identifier():
-		push_error("Expected write|read and an isolated batch name")
+	if args.size() != 2 or args[0] not in ["write", "read", "read_legacy"] or not args[1].is_valid_identifier():
+		push_error("Expected write|read|read_legacy and an isolated batch name")
 		quit(2)
 		return
 	folder = ProjectSettings.globalize_path("res://../tools/runtime-intake/check-runs/formal-first-run/core_line/").path_join(args[1])
@@ -25,6 +26,10 @@ func _run() -> void:
 	else:
 		for checkpoint in CHECKPOINTS:
 			_load_line(checkpoint)
+		# Only explicitly selected pre-portable fixtures omit the new saves.
+		if args[0] == "read":
+			for checkpoint in PENDING:
+				_load_line(checkpoint)
 	print("Core line %s: %d assertions, %d failures" % [args[0], checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -116,6 +121,10 @@ func _build_press(m: Opening) -> bool:
 	expect(m.assemble_frame("assembler").ok and m.bag.is_empty(), "last seal becomes press")
 	expect(m.crafted == 4 and not m.assemble_frame("assembler").ok, "only four seals")
 	expect(roundtrip(m) != null, "unplaced assembler")
+	return _install_press(m)
+
+
+func _install_press(m: Opening) -> bool:
 	locate(m, -14, 25)
 	_refuse_group(m, "assembler", "actor in assembler footprint")
 	locate(m, -14.5, 23.5)
@@ -228,6 +237,9 @@ func _return_for_frame() -> void:
 	_check_accumulated(m)
 	if not _build_ore_line(m):
 		return
+	var portable: Opening = roundtrip(m)
+	if portable != null:
+		_portable_frames(portable, true)
 	locate(m, -22.5, 3.5)
 	_refuse_group(m, "refinery", "no free main furnace")
 	locate(m, -8, 20.5)
@@ -247,6 +259,67 @@ func _return_for_frame() -> void:
 	_save(m, "received")
 	if _build_press(m):
 		_before_feed(m)
+
+
+func _portable_frames(m: Opening, save_cases: bool) -> void:
+	# Fork the unprepared route after connecting the ore feed. Old multi-ore
+	# fixtures must also be able to finish both frames without a return trip.
+	expect(not m.near_entity(m.core), "outside core range after first ore")
+	_refuse_frame(m, "refinery", "raw ingredients cannot replace a seal")
+	expect(m.craft_seals(2).ok and m.frame_offer("refinery").ok and m.assemble_frame("refinery").ok, "portable furnace")
+	_check_pending(m, "refinery")
+	if save_cases:
+		_save(m, "refinery_kit")
+	if not _build_primary(m):
+		return
+	_assemble_press_here(m)
+	_check_pending(m, "assembler")
+	if save_cases:
+		_save(m, "assembler_kit")
+
+
+func _assemble_press_here(m: Opening) -> void:
+	expect(not m.near_entity(m.core) and m.bag == {Rules.SEAL: 1}, "last seal at the furnace")
+	_refuse_frame(m, "refinery", "no second furnace from a spare seal")
+	expect(m.frame_offer("assembler").ok and m.assemble_frame("assembler").ok, "portable press")
+
+
+func _check_pending(m: Opening, type: String) -> void:
+	expect(not m.near_entity(m.core) and m.build_group() == type, "portable kit selected for placement: " + type)
+	expect(m.kits[type] == 1 and m.assembly_counts[type] == 0 and m.crafted == 4, "one prepaid starter kit: " + type)
+	expect(m.material_balance().balanced and not m.build_kit().ok, "no industrial assembly from a frame")
+	_refuse_frame(m, type, "cannot spend a frame twice: " + type)
+	_refuse_group(m, type, "portable assembly does not allow remote placement: " + type)
+	var pending := Codec.snapshot(m, ID, "pending", 1)
+	for amount in [0, 2]:
+		pending.state.kits[type] = amount
+		expect(not Codec.decode(pending, ID).ok, "reject missing or duplicated portable kit: " + type)
+	if type == "refinery":
+		expect(m.bag == {Rules.SEAL: 1} and m.kits.assembler == 0, "fourth seal unspent")
+		_refuse_frame(m, "assembler", "furnace must be installed before press assembly")
+	else:
+		expect(m.bag.is_empty() and m.kits.refinery == 0 and m.next_frame().is_empty(), "all frames paid once")
+
+
+func _resume_pending(m: Opening, type: String) -> void:
+	_check_pending(m, type)
+	locate(m, -8, 20.5)
+	_refuse_frame(m, type, "core cannot reissue a saved portable kit: " + type)
+	if type == "refinery":
+		if not _build_primary(m):
+			return
+		_assemble_press_here(m)
+	if not _install_press(m):
+		return
+	locate(m, -6.5, 16.5)
+	expect(m.connect_return(CORNER).ok, "route after portable assembly")
+	for i in 360:
+		if m.line_complete():
+			break
+		m.advance(0.25)
+	_before_feed(m)
+	locate(m, -8, 20.5)
+	expect(m.handoff_offer().ok, "restored kits lead to the normal carrier offer")
 
 
 func _check_accumulated(m: Opening) -> void:
@@ -313,6 +386,9 @@ func _load_line(checkpoint: String) -> void:
 			if _build_ore_line(m):
 				m.advance(0.55)
 				expect(m.generated == 13, "partial progress survives connection")
+				_portable_frames(m, false)
+		"refinery_kit", "assembler_kit":
+			_resume_pending(m, PENDING[checkpoint])
 		"working":
 			var furnace := m.entity_at(Line.PRIMARY)
 			expect(furnace.processing and furnace.invested == {"iron_ore": 2} and m.completed == 0, "first batch restored")

@@ -1,7 +1,7 @@
 ---
 maintenance: living
 status: partial
-statusNote: M1 灰盒首程进行中。隔离 v6 已真人从空背包走到并网。下一步评审起步装配折返，默认 v5 不变。
+statusNote: M1 灰盒首程进行中。隔离 v6 已真人从空背包走到并网。随身装配已自动验证，下一步评审默认入口。
 ---
 
 # Current Plan
@@ -14,7 +14,7 @@ statusNote: M1 灰盒首程进行中。隔离 v6 已真人从空背包走到并�
 
 ## 当前顺位
 
-默认新游戏采用预置线 v5。玩家按[五步主线](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)启矿、接带备料、装配发电、选址扩建、交板并网。完成后，北仓实存至少两块板且背包为空时，可以近身领取两块板研究样本。催化剂实收入仓后还可确认改装，用自产催化剂制成四份解壳剂开路。隔离 v6 从空背包开始，修复核心后可装配采集器、确认配电、在西北矿床安装并启动。出矿后可铺矿带、安装主炉、选择回程和安装组装机。在核心确认送载体后，同一世界接回 v5 第 2 步备料。v5、v6 均为[供给标识](../../game/scripts/save/README.md#首程供给)，正式存档格式仍为 `factory_formal` schema v1。
+默认新游戏采用预置线 v5。玩家按[五步主线](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)启矿、接带备料、装配发电、选址扩建、交板并网。完成后，北仓实存至少两块板且背包为空时，可以近身领取两块板研究样本。催化剂实收入仓后还可确认改装，用自产催化剂制成四份解壳剂开路。隔离 v6 从空背包开始，修复核心后可随身装配采集器、在核心旁确认配电、在西北矿床安装并启动。出矿后可铺矿带、安装主炉、选择回程和安装组装机。在核心确认送载体后，同一世界接回 v5 第 2 步备料。v5、v6 均为[供给标识](../../game/scripts/save/README.md#首程供给)，正式存档格式仍为 `factory_formal` schema v1。
 
 <a id="progress"></a>
 
@@ -34,8 +34,9 @@ flowchart TB
     Mine --> Line["第三批 A · 自产板回库<br/>真人装机、收板并保存"]
     Line --> Handoff["第三批 B · 同世界交接<br/>真人实收两份，取板前未保存"]
     Handoff --> Build["第三批 C · 扩建与并网<br/>真人一次取投，自动分批与跨进程继续"]
-    Build --> Full["隔离 v6 整段新档<br/>真人并网，装配折返待评审"]
-    Full --> Choice["另评是否更换默认入口"]
+    Build --> Full["隔离 v6 整段新档<br/>真人并网，反馈装配折返"]
+    Full --> Portable["随身装配<br/>自动步行与宽窄窗口通过"]
+    Portable --> Choice["另评是否更换默认入口"]
     Choice -.-> Candidate["按选定的默认候选验收"]
     Follow -.-> Candidate
     Candidate --> Review["M1 与 Step 2 退出评审"]
@@ -48,7 +49,7 @@ flowchart TB
 
 ### 接下来的事项
 
-**下一步先评审[起步设备随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)。** [隔离 v6 整段新档](../devlogs/2026-W52.md#core-full-manual)已从空背包走到并网。玩家反馈按键取投和切回顺手，但材料齐备后回核心装配设备折返过多。建议先解决这一问题，再决定是否替换默认入口。现行装配与供给不变。
+**下一步评审默认入口，决定前保持 v5。** [隔离 v6 整段试玩](../devlogs/2026-W52.md#core-full-manual)后，三台起步设备已可[随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)。[自动步行和窗口复核](../devlogs/2026-W52.md#portable-assembly)验证原地备炉、现场安装与继续。新版手感未真人确认。如需补测，直接用分流处样本副本，仅走到主炉落位。比较两种开局的生产决策、节奏和存读证据，先记录推荐与理由，选定后再按退出矩阵验收。
 
 1. **[第三批 A · 自产板回库](../features/factory-first-journey-core-start-v1.md#batch-3a)已按约定终点验收。** [自动验证与窗口复核](../devlogs/2026-W52.md#core-line-a)覆盖两种备炉顺序、15 种回程和五处跨进程存读。[真人新档](../devlogs/2026-W52.md#core-line-manual)出矿后折返备炉，组装机就位、核心实收后按 F5 保存。玩家确认折返、分流预留、回程选路和实收反馈都清楚。原档只读，未重开。
 2. **[第三批 B · 首次送载体](../features/factory-first-journey-core-start-v1.md#batch-3b)已真人交接。** [A 的独立副本](../devlogs/2026-W52.md#core-handoff-manual)切到 v5，实收 2 份载体。玩家确认去向、实收和取板时机清楚，主动继续扩建。取板前保存与继续仅有[自动证据](../devlogs/2026-W52.md#core-handoff)。补该位置的真人档须从 A 序号 2 另建副本。
@@ -69,7 +70,7 @@ flowchart TB
 | 独立 UI、目标与存档 | [正式运行时与事实](../architecture/formal-game-runtime-v1.md#facts)、[v5 面板](../devlogs/2026-W51.md#inventory-manual)有分项证据 | 正式 Boot 下独立建档、按真实生产派生目标，能清楚完成取退、投料、扩建和交付 |
 | 主线保存与继续 | 放炉前有[自动复核](../devlogs/2026-W50.md#放炉前自动复核与产量对照)，并网后有[早期人工继续](../devlogs/2026-W50.md#并网后人工继续)，v5 有[备料恢复](../devlogs/2026-W51.md#inventory-runtime)。[本轮](../devlogs/2026-W52.md#core-expansion)默认线和自建线均自动跨进程继续 | 选定默认候选后核对证据适用性，确认扩建前与完成后的库存、在途、功率、目标与后续生产 |
 | 10–15 分钟首程体验 | [v2 起步的熟悉玩家](../devlogs/2026-W51.md#full-review)约 2 分 50 秒并网。[v6 熟悉玩家](../devlogs/2026-W52.md#core-full-manual)前台 202.766 秒并网，模拟 222.50 秒，期间有后台生产 | 复核选定默认候选的节奏、决策与折返。熟悉玩家用时不代替新玩家证据，盲测须先解冻 |
-| v6 专项与入口选择 | 第一批[真人保存](../devlogs/2026-W51.md#core-repair-manual)与[自动续档](../devlogs/2026-W51.md#core-repair)，第二批[真人出矿并保存](../devlogs/2026-W52.md#core-ore-manual)与[自动续档](../devlogs/2026-W52.md#core-first-ore)，第三批 A [真人回板并保存](../devlogs/2026-W52.md#core-line-manual)与[自动存读](../devlogs/2026-W52.md#core-line-a)，B [自动交接与恢复](../devlogs/2026-W52.md#core-handoff)和[真人交接至并网](../devlogs/2026-W52.md#core-handoff-manual)，C [自动分批与恢复](../devlogs/2026-W52.md#core-expansion) | 取板前存档仅有自动样本。已真人切回，退板、分次投料与拖动中切回仍缺真人记录。若采用新开局，按新默认重验主线。若保留 v5，单列 v6 未验范围 |
+| v6 专项与入口选择 | 第一批[真人保存](../devlogs/2026-W51.md#core-repair-manual)与[自动续档](../devlogs/2026-W51.md#core-repair)，第二批[真人出矿并保存](../devlogs/2026-W52.md#core-ore-manual)与[自动续档](../devlogs/2026-W52.md#core-first-ore)，第三批 A [真人回板并保存](../devlogs/2026-W52.md#core-line-manual)与[自动存读](../devlogs/2026-W52.md#core-line-a)，B [自动交接与恢复](../devlogs/2026-W52.md#core-handoff)和[真人交接至并网](../devlogs/2026-W52.md#core-handoff-manual)，C [自动分批与恢复](../devlogs/2026-W52.md#core-expansion)，[随身装配自动验证](../devlogs/2026-W52.md#portable-assembly) | 取板前存档仅有自动样本。已真人切回，退板、分次投料与拖动中切回仍缺真人记录。若采用新开局，按新默认重验主线。若保留 v5，单列 v6 未验范围 |
 
 **默认入口选择和阶段退出分别记录。** 主线以第二炉落地、北仓收过板且已并网为完成事实。可选工艺和外矿道另记，不能补足主线时长。评审通过前保留 `client/` 原位。
 

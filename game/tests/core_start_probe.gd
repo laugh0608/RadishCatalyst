@@ -46,6 +46,12 @@ func _save(m: Opening, checkpoint: String) -> void:
 	expect(result.ok, "save %s %s" % [checkpoint, result.get("reason", "")])
 
 
+func _refuse_frame(m: Opening, type: String, label: String) -> void:
+	var before: Dictionary = Codec.snapshot(m, ID, "frame", 1).state
+	expect(not m.frame_offer(type).ok and not m.assemble_frame(type).ok, label)
+	expect(Codec.snapshot(m, ID, "frame", 1).state == before, label + " leaves all state untouched")
+
+
 func _exercise() -> void:
 	var m: Opening = Setup.build(true).model
 	expect(m.entities.size() == 1 and m.bag.is_empty() and m.core.items.is_empty(), "only a dormant core")
@@ -72,6 +78,7 @@ func _exercise() -> void:
 	expect(Codec.snapshot(m, ID, "p", 1).state == before.state, "atomic refusal")
 	expect(m.craft_seals(1).ok and m.craft_seals(2).ok and m.bag == {Rules.SEAL: 3}, "split pressing")
 	expect(not m.repair().ok and not m.core.repaired, "repair requires proximity")
+	_refuse_frame(m, "collector", "portable assembly requires a repaired core")
 	_save(m, "pressed")
 	locate(m, -8, 20.5)
 	expect(not m.assemble_collector().ok and not m.install_grid().ok, "repair first even with spare seals")
@@ -203,18 +210,20 @@ func _first_ore() -> void:
 	expect(not m.assembly_offer().ok and not m.assemble_collector().ok, "need a second seal")
 	expect(m.craft_seals(1).ok and not m.install_grid().ok, "grid requires assembly")
 	locate(m, -29, -11)
-	expect(not m.assemble_collector().ok and not m.install_collector().ok, "no remote assembly or free kit")
-	locate(m, -8, 20.5)
-	expect(m.assemble_collector().ok and m.collector_assembled(), "assemble with newly crafted seal")
+	expect(not m.near_entity(m.core) and not m.install_collector().ok, "no free kit at the mine")
+	_refuse_frame(m, "refinery", "portable assembly still requires the collector first")
+	_refuse_frame(m, "cell_generator", "no portable industrial equipment")
+	expect(m.assembly_offer().ok and m.assemble_frame("collector").ok and m.collector_assembled(), "portable collector")
+	_refuse_frame(m, "collector", "no duplicate portable collector")
 	expect(m.kits.collector == 3 and m.assembly_counts.collector == 0, "frame kept separate from industrial count")
 	expect(m.bag == {Rules.SCRAP: 2, Rules.RESIN: 1} and m.material_balance().balanced, "assembly debit")
 	_save(m, "assembled")
 	var lost_kit := Codec.snapshot(m, ID, "pending", 1)
 	lost_kit.state.kits.collector -= 1
 	expect(not Codec.decode(lost_kit, ID).ok, "assembly cannot lose the paid kit")
-	locate(m, -29, -11)
 	expect(not m.install_grid().ok and not m.install_collector().ok, "need grid confirmed at the core")
 	locate(m, -8, 20.5)
+	_refuse_frame(m, "collector", "core cannot reissue the portable collector")
 	var before := Codec.snapshot(m, ID, "p", 1)
 	expect(not m.place("power_junction", Vector2i(-24, -10)).ok, "no partial grid")
 	expect(not m.start_collector().ok and not m.install_collector().ok, "no prebuilt collector")

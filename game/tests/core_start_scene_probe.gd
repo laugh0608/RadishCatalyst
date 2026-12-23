@@ -120,10 +120,12 @@ func _walk_from_spawn() -> void:
 	clock.free()
 
 
-func _walk_to(goal: float, north := false) -> void:
-	var axis := Vector3.AXIS_Z if north else Vector3.AXIS_X
+func _walk_to(goal: float, along_z := false) -> void:
+	var axis := Vector3.AXIS_Z if along_z else Vector3.AXIS_X
 	var direction := signf(goal - world.player.position[axis])
-	var code := KEY_W if north else (KEY_A if direction < 0 else KEY_D)
+	var code := KEY_A if direction < 0 else KEY_D
+	if along_z:
+		code = KEY_W if direction < 0 else KEY_S
 	var deadline := Time.get_ticks_msec() + 11000
 	for down in [true, false]:
 		var key := InputEventKey.new()

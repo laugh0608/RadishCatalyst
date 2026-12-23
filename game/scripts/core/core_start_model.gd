@@ -137,8 +137,10 @@ func next_frame() -> String:
 
 
 func frame_offer(type: String) -> Dictionary:
-	if not core.repaired or not near_entity(core):
-		return failure("请靠近修复后的基地核心")
+	# Repair releases the same three starter frames to both assembly pages.
+	# Only the resulting kit travels. Construction still checks the site.
+	if not core.repaired:
+		return failure("请先修复基地核心，解锁起步机架")
 	if type not in Start.FRAMES or type != next_frame():
 		return failure("机架已用完或前置设备尚未建好")
 	if not bag.has(Start.SEAL):
@@ -169,8 +171,10 @@ func grid_installed() -> bool:
 
 
 func grid_offer() -> Dictionary:
-	if not core.repaired or not near_entity(core) or not collector_assembled():
-		return failure("请先在核心装配采集器")
+	if not core.repaired or not collector_assembled():
+		return failure("请先修复核心并装配采集器")
+	if not near_entity(core):
+		return failure("请靠近基地核心确认配电线路")
 	if grid_installed():
 		return failure("配电线路已接入")
 	if kits.power_junction < JUNCTIONS.size():

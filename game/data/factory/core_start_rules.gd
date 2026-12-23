@@ -7,6 +7,7 @@ const SEAL := "seal"
 const NAMES := {SCRAP: "铁质残片", RESIN: "树脂", SEAL: "密封件"}
 const COST := {SCRAP: 2, RESIN: 1}
 const FRAMES := ["collector", "refinery", "assembler"]
+const FRAME_NAMES := {"collector": "采集器", "refinery": "主炉", "assembler": "组装机"}
 const SITES := {
 	"yard_scrap": {"cell": Vector2i(-13, 19), "item": SCRAP, "amount": 6},
 	"yard_resin": {"cell": Vector2i(-4, 19), "item": RESIN, "amount": 3},

@@ -28,7 +28,7 @@ v5 的[备料校验](../core/first_run_model.gd)核对背包、待加工板、�
 
 v6 以 `core_start.collected` 的唯一点位、`core_start.crafted` 的合成总数和核心实体的 `repaired` 还原进度。[维修模型](../core/core_start_model.gd)按材料消耗核对背包，以维修状态推导封存物资、精密装配付款、核心载体和实际供电。拒绝未知点位、无料合成、重复支出。旧供给不写入这些起步字段。
 
-[第二批](../../../docs/features/factory-first-journey-core-start-v1.md#first-ore)沿用同一 schema。读档用已有字段还原世界，不新增引导进度。
+[第二批](../../../docs/features/factory-first-journey-core-start-v1.md#first-ore)沿用同一 schema。[随身装配](../../../docs/features/factory-first-journey-core-start-v1.md#portable-review)和核心装配共用三副机架。读档按密封件支出、待放构件与落位实体还原进度，不保存面板、装配地点或未确认的选择。
 
 - 核心未修复时不能装配。两台通用采集器额度始终保留。一次起步装配消耗一副封存机架和一个密封件，`kits.collector` 从 2 变为 3，落位后回到 2。安装和待装不能同时成立，工业装配计数仍为 0。
 - 先装配，后按[首程固定顺序](../core/first_run_model.gd)整组安装六个节点，再在西北铁矿落位。核对构件支出、设备方向、归网节点和自动连线。缺失或伪造连线不能靠重建电网修复。

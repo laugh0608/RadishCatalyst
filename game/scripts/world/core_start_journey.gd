@@ -81,7 +81,6 @@ func _offset(site: String) -> Vector2:
 func target() -> Dictionary:
 	match stage:
 		Stage.REPAIR, Stage.GRID: return opening.core
-		Stage.ONLINE, Stage.FURNACE_FRAME, Stage.PRESS_FRAME: return opening.core if opening.bag.has(Start.SEAL) else {}
 		Stage.INSTALL: return Opening.MINE_SITE
 		Stage.FIRST_ORE, Stage.PRIMARY, Stage.TRUNK, Stage.PRESS_SITE:
 			return opening.group_site(opening.build_group())
@@ -97,24 +96,20 @@ func objective() -> String:
 			var drop: Dictionary = Start.SITES[next_site()]
 			var task := "修复基地核心"
 			if opening.core.repaired:
-				task = "装配" + str(opening.CATALOG[opening.next_frame()].name)
+				task = "装配" + str(Start.FRAME_NAMES[opening.next_frame()])
 			return "%s    ·    靠近%s，按 F 采集" % [task, Start.NAMES[drop.item]]
 		Stage.CRAFT: return "修复基地核心    ·    按 I 合成密封件"
 		Stage.REPAIR: return "密封件已备好    ·    回到核心旁按 F 维修"
-		Stage.ONLINE:
+		Stage.ONLINE, Stage.FURNACE_FRAME, Stage.PRESS_FRAME:
+			var machine: String = Start.FRAME_NAMES[opening.next_frame()]
 			if not opening.bag.has(Start.SEAL):
-				return "装配采集器    ·    按 I 再合成 1 个密封件"
-			return "核心已供电    ·    在核心旁按 F 装配采集器"
+				return "装配%s    ·    按 I 合成密封件" % machine
+			return "密封件已备好    ·    按 I 再按 Tab 随身装配%s" % machine
 		Stage.GRID: return "采集器已装配    ·    在核心旁按 B 预览配电线路"
 		Stage.INSTALL: return "前往西北铁矿    ·    在矿床旁按 B 安装采集器"
 		Stage.MINE: return "采集器已就位    ·    靠近按 F 启动"
 		Stage.EXTRACT: return "采集器已启动    ·    观察东侧出矿口"
 		Stage.FIRST_ORE: return "首份铁矿已产出    ·    到分流处按 B 铺设矿带"
-		Stage.FURNACE_FRAME, Stage.PRESS_FRAME:
-			var machine := "主炉" if stage == Stage.FURNACE_FRAME else "组装机"
-			if not opening.bag.has(Start.SEAL):
-				return "装配%s    ·    按 I 合成密封件" % machine
-			return "密封件已备好    ·    回到核心按 F 装配%s" % machine
 		Stage.PRIMARY: return "沿矿带到主炉机位    ·    按 B 安装精炼炉"
 		Stage.TRUNK: return "在主炉旁按 B    ·    将出板干线铺到核心北侧"
 		Stage.RETURN: return "到核心北侧带尾按 B    ·    选择回库入口与拐点"
@@ -136,12 +131,13 @@ func direction() -> String:
 		Stage.GATHER:
 			return compass(_offset(next_site())) if not in_range() else "F  采集到背包"
 		Stage.CRAFT: return "铁质残片 ×2  +  树脂 ×1"
-		Stage.ONLINE:
+		Stage.ONLINE, Stage.FURNACE_FRAME, Stage.PRESS_FRAME:
 			if not opening.bag.has(Start.SEAL):
-				return "铁质残片 ×2  +  树脂 ×1    ·    随身合成"
+				return "铁质残片 ×2  +  树脂 ×1    ·    合成后按 Tab 装配"
+			return "专用机架 ×1  +  密封件 ×1    ·    成品放入构件栏"
 		Stage.GRID:
 			if in_range():
-				return "确认配电后前往西北铁矿" if opening.kits.refinery else "可先按 F 备主炉，也可出矿后回核心装配"
+				return "确认配电后前往西北铁矿" if opening.kits.refinery else "可先按 F 备主炉，也可出矿后随身装配"
 		Stage.INSTALL:
 			if in_range():
 				return "站在矿床外，留出 2 × 2 机位"
@@ -149,9 +145,6 @@ func direction() -> String:
 			return opening.feedback(opening.entity_at(Line.MINE)).label
 		Stage.FIRST_ORE:
 			return "东侧出矿 ×%d  ·  尚未接带，矿石暂存    %s" % [opening.outlet_ore(), _bearing()]
-		Stage.FURNACE_FRAME, Stage.PRESS_FRAME:
-			if not opening.bag.has(Start.SEAL):
-				return "背包材料足够    ·    2 份残片 + 1 份树脂"
 		Stage.TRUNK:
 			if in_range():
 				return "主炉每批用 2 份铁矿，产 1 块金属板"
