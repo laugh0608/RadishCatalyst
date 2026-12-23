@@ -11,8 +11,8 @@ func _run() -> void:
 	var repo := ProjectSettings.globalize_path("res://..").simplify_path()
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty() and args[0] in ["review", "core-review"]:
-		var opening := args[0] == "core-review"
-		if opening and args.size() != 2:
+		var core_directory := args[0] == "core-review"
+		if core_directory and args.size() != 2:
 			push_error("Use -- core-review batch_identifier")
 			quit(2)
 			return
@@ -22,10 +22,9 @@ func _run() -> void:
 			return
 		# Keep a copied checkpoint separate from newer manual worlds.
 		var folder := "formal-first-run" + ("-" + args[1] if args.size() == 2 else "")
-		if opening:
+		if core_directory:
 			folder = "formal-first-run-core-" + args[1]
 		boot = BootScene.instantiate()
-		boot.core_start = opening
 		boot.save_root = repo.path_join("tools/runtime-intake/review-worlds").path_join(folder)
 		print("Manual Boot saves: ", boot.save_root)
 		root.add_child(boot)

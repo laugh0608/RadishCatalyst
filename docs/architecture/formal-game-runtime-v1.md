@@ -12,17 +12,16 @@ maintenance: living
 
 ## 运行时架构图
 
-同一世界只有一份模型。实线表示创建、读写或提交操作，虚线表示从模型读取状态。新游戏由入口选定起步布局，继续按存档中的 `supply_id` 恢复，跳过布局初始化。
+同一世界只有一份模型。实线表示创建、读写或提交操作，虚线表示从模型读取状态。「新游戏」从单核心 v6 开始。「继续」按存档中的 `supply_id` 恢复，跳过布局初始化。
 
 ```mermaid
 flowchart TB
     Boot["Boot · 菜单"] -->|新游戏| Setup["SliceSetup"]
     Boot -->|建档或继续| Store["Store · 存读"]
     Store -->|快照与解码| Codec["FormalCodec"]
-    Setup -->|默认 v5| Line["FirstRun"]
-    Setup -->|隔离 v6| Core["CoreStartModel"]
-    Codec -->|首程 v1–v5| Line
-    Codec -->|隔离 v6| Core
+    Setup -->|单核心 v6| Core["CoreStartModel"]
+    Codec -->|首程 v1–v5 或交接到 v5| Line["FirstRun"]
+    Codec -->|单核心 v6| Core
     Codec -->|原预置线| Legacy["IntegratedModel"]
     Line --> Model["世界模型 · 20 Hz"]
     Core --> Model
@@ -39,7 +38,7 @@ flowchart TB
     Model -.-> Goals["旅程目标与 HUD"]
 ```
 
-- [Boot](../../game/scripts/boot/boot.gd) 调用 [SliceSetup](../../game/scripts/world/slice_setup.gd) 初始化新游戏。默认预置设备、供电与带尾，隔离入口可选仅有停机核心的 v6。建档成功后进入世界。「继续」按 `saved_at` 倒序选第一个世界，读回成功后走同一个 `_start_world()`。读档失败留在菜单并显示原因。
+- [Boot](../../game/scripts/boot/boot.gd) 调用 [SliceSetup](../../game/scripts/world/slice_setup.gd) 新建只有停机核心的世界，建档成功后进入场景。「继续」按 `saved_at` 倒序选第一个世界，时间相同按 `world_id` 字典序升序。成功读回主档或同世界备份后走同一个 `_start_world()`。读档失败留在菜单并显示原因。
 - [SliceWorld](../../game/scripts/world/slice_world.gd) 在场景入树前接收模型和 Store。每帧向 `advance()` 传入至多 0.1 秒，[模型](../../game/scripts/core/model.gd)累积余量，每 0.05 秒推进一步。完成面板、背包、设备面板和施工预览期间生产继续。
 - v5 [设备交互](../../game/scripts/world/slice_inventory.gd)在取板、携带、加工三个阶段从旅程读取近身候选，[面板布局](../../game/scripts/world/slice_inventory_view.gd)显示同一模型中的物品。面板打开时屏蔽移动和施工。背包可独立查看。鼠标出窗或失焦只取消拖放，保留面板、当前设备与选量。核心取退与组装机投板统一调用 `move_plates()`，在修改双方库存前复核供给、设备、距离、方向、数量、余量及容量。
 - [FirstRun](../../game/scripts/core/first_run_model.gd) 继承 [IntegratedModel](../../game/scripts/core/integrated_model.gd)，复用[工厂规则](../../game/data/factory/)、供电、加工、物流与物料账。起步物资单列在 `starting_items`，不计作采集。化工与外矿道规则操作同一个模型，制剂机沿用反应器的批次与耗电。
@@ -64,15 +63,15 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 
 ## 从生产事实恢复进度
 
-默认扩建路线的[五步引导](../../game/scripts/world/slice_journey.gd)、[化工引导](../../game/scripts/world/slice_catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/slice_passage_journey.gd)依次读取世界状态。可选目标沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
+[单核心引导](../../game/scripts/world/core_start_journey.gd)按采集、维修和施工进度派生目标。确认首次送载体后接入[扩建引导](../../game/scripts/world/slice_journey.gd)第 2 步备料。预置 v5 档仍按原顺序先送载体再启矿。[化工引导](../../game/scripts/world/slice_catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/slice_passage_journey.gd)沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
 
 | 界面状态 | 可复核的依据 | 容易误判的情况 |
 | --- | --- | --- |
-| 隔离开局 `GATHER`、`CRAFT`、`REPAIR` | 未修复时先看背包有没有密封件，再看材料能否合成，否则指向缺料点 | 允许先采后看故障。背包里有可安装的成品且还能合成时优先提示维修 |
+| 单核心开局 `GATHER`、`CRAFT`、`REPAIR` | 未修复时先看背包有没有密封件，再看材料能否合成，否则指向缺料点 | 允许先采后看故障。背包里有可安装的成品且还能合成时优先提示维修 |
 | [核心修复](../features/factory-first-journey-core-start-v1.md#repair) | 核心实体已修复，基础容量由 0 恢复到 360 kW | 恢复供电后仍未送载体，不能用 `started()` 指示修复 |
 | [采集器装配与落位](../features/factory-first-journey-core-start-v1.md#first-ore) | 待放置看专用构件增量，配电看实际节点，安装看西北矿床的实体 | 预留的两台通用额度不能直接施工，已落位仍需启动 |
-| 隔离首矿 | 读取采集器出口缓冲的 `iron_ore` 实存 | 手采残片、确认启动、等待时间都不能代替出矿。未接带时积料不代表断电。接带后用累计产矿量保持施工进度 |
-| 隔离回板 | 主炉完工、带上在途、核心实收分别计算。`LINE_READY` 要求已接回程、已装组装机且核心有 `metal_plate` | 查库存和 F5 不触发交接，确认前不能取板 |
+| 首矿 | 读取采集器出口缓冲的 `iron_ore` 实存 | 手采残片、确认启动、等待时间都不能代替出矿。未接带时积料不代表断电。接带后用累计产矿量保持施工进度 |
+| 自产板回库 | 主炉完工、带上在途、核心实收分别计算。`LINE_READY` 要求已接回程、已装组装机且核心有 `metal_plate` | 查库存和 F5 不触发交接，确认前不能取板 |
 | 首次送载体 | 回程与组装机就位，起步账结清。在核心确认后打开西口，按冷却和传送刻度送出 2 份载体 | 可在 `WAIT_PLATE` 或 `LINE_READY` 交接。进入 v5 `PLATES` 后按实收量提示等待或取板，不重复启矿 |
 | 主炉回程接通 | 从带格与朝向还原入口和拐点 | 带尾积货仍未送到核心，领板要看核心实存 |
 | [分批备料](../features/factory-first-journey-guidance-v1.md#inventory-transfer) | 随身有板可投，尚缺板可补，4 块全投后等待回库 | 两个构件包实际入库才可装配，出口和在途不重复计数 |
@@ -89,9 +88,9 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 | 入口或操作 | 恢复模型与供给变化 |
 | --- | --- |
 | 原预置线、已接好回程的首程 v1 | 原预置线恢复为 `IntegratedModel`，扩建首程 v1 恢复为 `FirstRun`。各自保留原布局 |
-| 默认新游戏 v5 或旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。v5 读档与交接均[逐格校验固定矿路](../../game/scripts/save/README.md#首程供给)，包括北线预留段。主线完成、北仓实存至少两块板且背包为空，近身[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
+| 预置或交接后的 v5、旧接带档 v2 | 均使用 `FirstRun`。v5 按量取退投板，v2 整领整投。v5 读档与交接均[逐格校验固定矿路](../../game/scripts/save/README.md#首程供给)，包括北线预留段。主线完成、北仓实存至少两块板且背包为空，近身[成功领板](../../game/scripts/core/first_catalyst_line.gd)才切到 v3 |
 | v3 化工线投产后 | [确认核心改装](../../game/scripts/core/first_passage.gd)才切到 v4。供给切换在下次保存成功后写盘 |
-| 单核心 v6 | 新建与继续都限隔离目录。起步记录仍只保存已采点和合成总数。沿用背包、构件、实体、电力和产量字段，按[机架与材料守恒](../features/factory-first-journey-core-start-v1.md#materials)核对装配、配电、落位和出矿状态。[建线与回库](../../game/scripts/save/core_line_state.gd)校验分段施工、入口、批次与库存。回库后仍为 v6 |
+| 默认新游戏 v6 | 起步记录只保存已采点和合成总数。沿用背包、构件、实体、电力和产量字段，按[机架与材料守恒](../features/factory-first-journey-core-start-v1.md#materials)核对装配、配电、落位和出矿状态。[建线与回库](../../game/scripts/save/core_line_state.gd)校验分段施工、入口、批次与库存。回库后仍为 v6 |
 | [同世界交接](../features/factory-first-journey-core-start-v1.md#save) | 先解码并校验 v6 快照，再去掉已结清的起步记录与维修标志，以原设备和库存构造 v5 候选。开启西口后通过 v5 整线校验才切换。序号到下次保存成功才递增，主档与备份可分别为 v5 和 v6 |
 
 1. 保存角色、实体与带上货物、库存、在制批次、研究、发现、供电、计数和时钟余量。解码按 `statistics_ticks` 还原时间，重建索引和自动电网，再检查人物位置。扩建档还须通过 `check_restored_line()` 与物料守恒检查。
@@ -101,4 +100,4 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 ## 对照与隔离
 
 - 正式运行时不加载 `client/`、`legacy/` 或旧 codec。[旧存档夹具](../../game/tests/legacy_save/README.md)仅供测试。[两处晶矿对照](../../game/tests/README.md#两处晶矿的内核对照)由两工程各自运行和存读，只比较观测值，不互读世界档。
-- [正式 Boot 探针与隔离试玩](../../game/tests/README.md)在加入场景树前替换 `save_root`。试玩计时只在测试侧记录。前台用时、模拟时间和自动输入路线分别解释。
+- [正式 Boot 探针与隔离试玩](../../game/tests/README.md)在加入场景树前替换 `save_root`，沿用正式新游戏逻辑。预置 v5 回归通过独立测试档点「继续」进入。试玩计时只在测试侧记录。前台用时、模拟时间和自动输入路线分别解释。

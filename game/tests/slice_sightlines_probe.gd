@@ -29,7 +29,7 @@ func _run() -> void:
 		push_error("Sightline probe timed out")
 		quit(2)
 	)
-	await _enter(true)
+	await _enter_prebuilt()
 	if world == null:
 		quit(1)
 		return

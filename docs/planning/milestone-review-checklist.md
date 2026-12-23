@@ -27,7 +27,7 @@ maintenance: normative
 ## 三、首程专项
 
 - 按[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)区分启矿前提、交付、保存和继续。以首次进入 `DONE` 计主线耗时。样本、外矿道和回报另列，按约定停点结束。
-- [单核心分批验收](../features/factory-first-journey-core-start-v1.md#batches)只覆盖各批指定结果。评审新开局是否替换默认入口时，另列交接前后的物料、世界身份和旧供给回归。默认入口选择与 Step 2 退出分开记录。
+- [单核心分批验收](../features/factory-first-journey-core-start-v1.md#batches)只覆盖各批指定结果。按默认开局复核空背包到并网的完整体验，另列交接前后的物料、世界身份和旧供给回归。默认入口选择与 Step 2 退出分开记录。
 - 核对[前台时间与模拟时间](../../game/tests/README.md#如何读首玩计时)，记下玩家熟悉程度、失焦、等待与卡点。偏离体验目标要能解释原因，禁止延长等待凑时长。
 
 ## 四、停止与结论

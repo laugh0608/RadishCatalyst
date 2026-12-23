@@ -20,11 +20,13 @@ class ArchitectureMapChecks(unittest.TestCase):
         self.path.parent.mkdir(parents=True)
         self.links = []
         dependencies = {
-            "rc": [], "checks": [], "opening": [], "manual": [], "grid": [], "store": [], "parity": [],
-            "pace": ["manual", "grid"], "main-resume": ["grid", "store"],
+            "rc": [], "checks": [], "opening": ["v6"], "manual": [], "grid": ["packs"], "store": [], "parity": [],
+            "pace": ["manual", "grid"], "main-resume": ["grid", "store", "resume", "built-expansion"],
             "step2": ["pace", "parity", "main-resume"], "archive": ["step2"],
-            "collector": [], "distribution": ["collector"], "first-ore": ["distribution"],
-            "starter-line": ["first-ore"], "handoff": ["starter-line"],
+            "gather": ["opening"], "craft": ["gather"], "repair": ["craft"],
+            "collector": ["repair"], "distribution": ["collector"], "first-ore": ["distribution"],
+            "starter-line": ["first-ore"], "return": ["starter-line"], "handoff": ["starter-line", "return"],
+            "packs": ["handoff"], "resume": ["store", "starter-line"], "feed": [],
             "built-expansion": ["handoff", "grid"], "reward": ["grid"], "v6": [],
         }
         self.nodes = {
@@ -102,12 +104,21 @@ class ArchitectureMapChecks(unittest.TestCase):
         for target in ("bad-button", "bad-default", "bad-jump"):
             self.assertIn(f"unknown jump target '{target}'", errors)
 
+    def test_requires_default_opening_and_continuation(self):
+        for node, dependency in (("opening", "v6"), ("handoff", "return"), ("packs", "handoff"),
+                                 ("main-resume", "resume"), ("main-resume", "built-expansion")):
+            with self.subTest(node=node, dependency=dependency):
+                edges = self.nodes[node]["upstream"]
+                edges.remove(dependency)
+                self.assertIn(f"#{node}: missing required upstream ['{dependency}']", self.check()[0])
+                edges.append(dependency)
+
     def test_separates_main_path_and_optional_evidence(self):
-        self.nodes["manual"]["upstream"] = ["reward", "v6", "built-expansion"]
+        self.nodes["manual"]["upstream"] = ["reward", "feed"]
         self.nodes["step2"]["upstream"].remove("main-resume")
         self.nodes["parity"]["code"] = "README.md"
         errors = "\n".join(self.check())
-        for term in ("optional or isolated", "reward", "v6", "built-expansion", "main-resume", "parity script"):
+        for term in ("optional or prebuilt", "reward", "feed", "main-resume", "parity script"):
             self.assertIn(term, errors)
 
 

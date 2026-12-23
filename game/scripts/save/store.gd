@@ -131,15 +131,30 @@ func list_worlds() -> Array[Dictionary]:
 	var name := dir.get_next()
 	while not name.is_empty():
 		if dir.current_is_dir() and not name.begins_with("."):
-			var info := _read_metadata(root.path_join(name).path_join("metadata.json"))
-			if info.is_empty():
-				info = _recover_metadata(root.path_join(name).path_join("autosave.json"))
-			if not info.is_empty():
+			var folder := root.path_join(name)
+			var info := _read_metadata(folder.path_join("metadata.json"))
+			if not _matches_folder(info, name):
+				info = _recover_metadata(folder.path_join("autosave.json"))
+			if not _matches_folder(info, name):
+				info = _recover_metadata(folder.path_join("autosave.bak.json"))
+			if _matches_folder(info, name):
 				result.append(info)
 		name = dir.get_next()
 	dir.list_dir_end()
-	result.sort_custom(func(a, b): return str(a.get("saved_at", "")) > str(b.get("saved_at", "")))
+	result.sort_custom(_more_recent)
 	return result
+
+
+static func _matches_folder(info: Dictionary, folder: String) -> bool:
+	return info.get("world_id") == folder and info.get("saved_at") is String and not info.saved_at.is_empty()
+
+
+## Legacy timestamps have second precision. A tie must not depend on
+## directory enumeration order or which supply the world uses.
+static func _more_recent(a: Dictionary, b: Dictionary) -> bool:
+	var left := str(a.saved_at)
+	var right := str(b.saved_at)
+	return a.world_id < b.world_id if left == right else left > right
 
 
 func _adopt(document: Dictionary, id: String) -> void:
@@ -177,7 +192,7 @@ func _read_metadata(file_path: String) -> Dictionary:
 
 func _recover_metadata(file_path: String) -> Dictionary:
 	var value = _read_json(file_path)
-	if not value is Dictionary or value.get("world_kind") != FormalCodec.KIND:
+	if not value is Dictionary or value.get("world_kind") != FormalCodec.KIND or not value.get("state") is Dictionary:
 		return {}
 	return {
 		"world_id": value.get("world_id", ""),

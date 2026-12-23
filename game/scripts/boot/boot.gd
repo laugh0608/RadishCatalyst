@@ -1,12 +1,10 @@
 extends Control
 
 const Store := preload("res://scripts/save/store.gd")
-const CoreStart := preload("res://scripts/core/core_start_model.gd")
 const SliceSetup := preload("res://scripts/world/slice_setup.gd")
 const SliceWorldScene := preload("res://scenes/world/SliceWorld.tscn")
 
 var save_root := Store.DEFAULT_ROOT
-var core_start := false
 var store: RefCounted
 var menu: Control
 var status_label: Label
@@ -43,7 +41,7 @@ func _build_menu() -> void:
 	_style_label(title, 52)
 	box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "单核心开局 · 首次送载体" if core_start else "正式项目 · 灰盒首程"
+	subtitle.text = "单核心开局 · 自建产线"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_style_label(subtitle, 22)
 	subtitle.add_theme_color_override("font_color", Color(0.65, 0.72, 0.8))
@@ -67,7 +65,7 @@ func _build_menu() -> void:
 	_style_label(status_label, 18)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.text = "WASD 移动 · 滚轮缩放 · F 交互 · B 建造 · F5 保存"
+	status_label.text = "WASD 移动 · 滚轮缩放 · F 交互 · I 背包 · B 建造 · F5 保存"
 	box.add_child(status_label)
 
 
@@ -90,25 +88,13 @@ func _refresh_continue() -> void:
 	continue_button.disabled = store.list_worlds().is_empty()
 
 
-func _isolated_start() -> bool:
-	var intake := ProjectSettings.globalize_path("res://..").simplify_path().path_join("tools/runtime-intake")
-	var path := save_root.simplify_path()
-	return path.begins_with(intake.path_join("check-runs/formal-first-run/")) or path.begins_with(intake.path_join("review-worlds/formal-first-run-"))
-
-
 func _new_game() -> void:
-	if core_start and not _isolated_start():
-		status_label.text = "单核心开局仅限独立验证目录"
-		return
-	var built := SliceSetup.build(core_start)
-	if not built.ok:
-		status_label.text = "创建失败：" + str(built.get("reason", ""))
-		return
-	var created: Dictionary = store.create(built.model, "单核心开局" if core_start else "灰盒首程")
+	var model := SliceSetup.build()
+	var created: Dictionary = store.create(model, "单核心开局")
 	if not created.ok:
 		status_label.text = "创建存档失败：" + str(created.get("reason", ""))
 		return
-	_start_world(built.model)
+	_start_world(model)
 
 
 func _continue() -> void:
@@ -118,9 +104,6 @@ func _continue() -> void:
 	var loaded: Dictionary = store.load_world(str(worlds[0].get("world_id", "")))
 	if not loaded.ok:
 		status_label.text = "读取失败：" + str(loaded.get("reason", ""))
-		return
-	if loaded.model is CoreStart and not _isolated_start():
-		status_label.text = "单核心存档仅限独立验证目录"
 		return
 	_start_world(loaded.model)
 

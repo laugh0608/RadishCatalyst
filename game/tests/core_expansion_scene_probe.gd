@@ -10,23 +10,36 @@ const STEPS := ["handoff", "split", "prepare", "build", "continue"]
 const SEQUENCE := {"handoff": 1, "split": 2, "prepare": 3, "build": 4, "continue": 6, "control": 5}
 const CORNER := Vector2i(-9, 19)
 
+# The default Boot route saves in transit and at the confirmation panel
+# before its handoff save. The shorter model fixture saves only once before it.
+var from_default := false
+
+
+func _sequence(mode: String) -> int:
+	return SEQUENCE[mode] + (2 if from_default else 0)
+
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var windowed := DisplayServer.get_name() != "headless"
-	if args.size() < 2 or not args[1].is_valid_identifier() or (args[0] != "window" if windowed else not SEQUENCE.has(args[0])):
+	if args.size() < 2 or (args[0] != "window" if windowed else not SEQUENCE.has(args[0])):
 		push_error("Expected -- <handoff|split|prepare|build|continue|control> <batch> headless, or -- window <batch>")
 		quit(2)
 		return
 	var mode := args[0]
-	if args.size() != (4 if mode == "control" else 2):
-		push_error("Only control requires two additional arguments: expected world ID and main SHA-256")
+	if not windowed and args.size() == 3 and args[2] == "default" and mode in ["split", "prepare", "build", "continue"]:
+		if args[1].length() != 24 or not args[1].is_valid_hex_number():
+			push_error("Expected a core_handoff_scene directory ID")
+			quit(2)
+			return
+		from_default = true
+	elif not args[1].is_valid_identifier() or args.size() != (4 if mode == "control" else 2):
+		push_error("Use <mode> <batch>, split through continue with <batch> default, or control with world ID and main SHA-256")
 		quit(2)
 		return
 	if not _checkpoint(mode, args[1]):
 		quit(2)
 		return
-	core_start = true
 	started_ms = Time.get_ticks_msec()
 	print("Core expansion ", mode, " pid=", OS.get_process_id(), " synthetic_input=true explicit_steps=false ", test_root)
 	if windowed:
@@ -51,7 +64,7 @@ func _run() -> void:
 
 func _checkpoint(mode: String, batch: String) -> bool:
 	var base := ProjectSettings.globalize_path("res://../tools/runtime-intake/check-runs/formal-first-run/")
-	var folder := base.path_join("core_expansion").path_join(batch)
+	var folder := base.path_join("default_expansion" if from_default else "core_expansion").path_join(batch)
 	test_root = folder.path_join(mode)
 	# Control is supplied separately, already copied into check-runs.
 	if mode == "control":
@@ -65,6 +78,8 @@ func _checkpoint(mode: String, batch: String) -> bool:
 	if mode == "window":
 		test_root = Paths.batch("core_expansion_window")
 		source = folder.path_join("handoff")
+	elif from_default and mode == "split":
+		source = base.path_join("core_handoff_scene").path_join(batch)
 	elif mode == "handoff":
 		# The unsaved switch case preserves the last published v6 save.
 		source = base.path_join("core_handoff").path_join(batch).path_join("unsaved")
@@ -76,7 +91,7 @@ func _checkpoint(mode: String, batch: String) -> bool:
 		push_error("Expected a single world in " + source)
 		return false
 	var read := parent.load_world(records[0].world_id)
-	var expected: int = SEQUENCE["split" if mode == "window" else mode]
+	var expected := _sequence("split" if mode == "window" else mode)
 	if not read.ok or read.source != "main" or parent.sequence != expected or records[0].sha256 != FileAccess.get_sha256(parent.path("autosave.json")):
 		push_error("Wrong source checkpoint for " + mode)
 		return false
@@ -92,7 +107,7 @@ func _play(mode: String) -> void:
 	var m: Line = world.model
 	var id: String = boot.store.current_id()
 	var hash_before := FileAccess.get_sha256(boot.store.path("autosave.json"))
-	expect(boot.store.sequence == SEQUENCE[mode] and boot.store.last_warning.is_empty(), "expected main checkpoint")
+	expect(boot.store.sequence == _sequence(mode) and boot.store.last_warning.is_empty(), "expected main checkpoint")
 	expect(not world.inventory.visible and not world.inventory.ghost.visible and world.inventory.selected == null,
 		"no panel, drag or selection restored")
 	expect(m.connected_corner() == (Line.PREWIRED_CORNER if mode == "control" else CORNER), "original plate inlet")
@@ -150,6 +165,10 @@ func _split() -> void:
 	var ui: Inventory = world.inventory
 	var press := m.entity_at(Line.PRESS)
 	expect(world.journey.stage == Stage.PLATES and press.input == {"porous_carrier": 2}, "ready to pick up")
+	if from_default:
+		expect(boot.store.title == "单核心开局" and m.bag.is_empty() and m.plates_fed() == 0, "default Boot checkpoint")
+		if not await _until(func(): return m.core.items.get("metal_plate", 0) >= 4, 45):
+			return
 	await _key(KEY_F)
 	expect(ui.device_id == m.core.id and ui.quantity == 4, "only four offered against surplus stock")
 	await _key(KEY_LEFT)
@@ -184,7 +203,7 @@ func _split() -> void:
 	_hold(ui.carried[0], ui.sources[0])
 	expect(ui.ghost.visible, "uncommitted second plate")
 	await _key(KEY_F5)
-	expect(boot.store.sequence == 3, "saved during drag")
+	expect(boot.store.sequence == _sequence("prepare"), "saved during drag")
 	_check_plates(1, 1, 2)
 
 
@@ -241,7 +260,7 @@ func _finish_loading() -> void:
 	await _key(KEY_B)
 	expect(world.placement.active and world.journey.stage == Stage.BUILD, "uncommitted expansion preview")
 	await _key(KEY_F5)
-	expect(boot.store.sequence == 4 and m.kits.refinery == 1 and m.second_furnace().is_empty(), "saved before placing")
+	expect(boot.store.sequence == _sequence("build") and m.kits.refinery == 1 and m.second_furnace().is_empty(), "saved before placing")
 	await _shot("07-prebuild")
 
 
@@ -250,7 +269,7 @@ func _expand() -> void:
 	expect(m.assembly_counts.refinery == 1 and m.kits.refinery == 1 and m.second_furnace().is_empty(), "one paid kit, no furnace yet")
 	expect(m.power_state().available_kw == 480 and not m.linked() and m.seconds_left() > 0, "independent generator retained")
 	var kits := m.kits.duplicate()
-	await _build(4)
+	await _build(_sequence("build"))
 	kits.refinery -= 1
 	kits.belt -= Line.NORTH_BELTS
 	kits.power_junction -= 1
@@ -262,7 +281,7 @@ func _observe(control: bool) -> void:
 	var m: Line = world.model
 	var kits := m.kits.duplicate()
 	var count := m.entities.size()
-	await _resume(5 if control else 6, Line.DEFAULT_SITE if control else SITE)
+	await _resume(_sequence("control" if control else "continue"), Line.DEFAULT_SITE if control else SITE)
 	expect(m.kits == kits and m.entities.size() == count and m.assembly_counts.refinery == 1, "no repayment or repeated construction")
 	expect(m.power_state().deficit_kw == 0 and m.bag.is_empty(), "supplied and empty bag")
 	await _shot("11-continued")

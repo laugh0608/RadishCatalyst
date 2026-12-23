@@ -11,7 +11,9 @@ godot --headless --path game --import
 godot --path game
 ```
 
-开发试玩请使用[隔离试玩入口](tests/README.md#隔离试玩)，避免把测试世界写入正式存档。默认新游戏仍为 v5。[单核心开局 v6](tests/README.md#core-start)使用独立入口，可从空背包自建产线，首次送载体后在同一世界接回 v5 分批备料。
+「新游戏」默认从[单核心 v6](../docs/features/factory-first-journey-core-start-v1.md#batches)开始。玩家从空背包自建产线，首次确认送载体后，在同一世界接入 v5 分批备料。「继续」按存档中的供给恢复原进度，旧世界保留原有布局。
+
+直接启动工程使用正式存档根 `user://saves`。开发试玩请用[隔离试玩入口](tests/README.md#隔离试玩)。`review` 和 `core-review` 分开存放各自的批次，两者的「新游戏」都沿用正式默认开局。
 
 ## 结构
 
@@ -36,25 +38,22 @@ godot --path game
 
 ## 当前状态
 
-### 单核心隔离档 v6
+### 默认新游戏 · 单核心 v6
 
-通过[单核心试玩入口](tests/README.md#core-start)新建。近身按 F 采集，按 I 随身合成，回到核心按 F 打开维修页。把密封件拖到维修位，或按 Enter 安装一个。修复后恢复 360 kW。F5 可手动保存，继续只恢复已确认的操作。
+WASD 移动、滚轮缩放、F 近身交互、F5 保存。先靠近残骸和树脂按 F 采集，按 I 随身合成密封件，回到停机的核心按 F 打开维修页。把密封件拖到维修位，或按 Enter 安装一个。修复后恢复 360 kW。继续只恢复已保存的操作。
 
-[第二批](../docs/features/factory-first-journey-core-start-v1.md#first-ore)从修好的核心继续。按 I 打开合成页，缺密封件时先做 1 个。按 Tab 切到[随身装配](../docs/features/factory-first-journey-core-start-v1.md#portable-review)，按 Enter 或点击按钮装配采集器。核心旁按 F 也能装配。收起面板，在核心旁按 B 预览六个配电节点，Enter 确认整组建设。到西北铁矿旁按 B 查看覆盖范围和东侧出矿口，站在机位外再确认。Esc 取消不扣料。靠近机器按 F 启动，尚未接带时铁矿积在出口。第二批在此按 F5 保存。
+[第一台采集器](../docs/features/factory-first-journey-core-start-v1.md#first-ore)需要另一枚密封件。按 I 打开合成页，缺密封件时先做 1 个。按 Tab 切到[随身装配](../docs/features/factory-first-journey-core-start-v1.md#portable-review)，按 Enter 或点击按钮装配采集器。核心旁按 F 也能装配。收起面板，在核心旁按 B 预览六个配电节点，Enter 确认整组建设。到西北铁矿旁按 B 查看覆盖范围和东侧出矿口，站在机位外再确认。Esc 取消不扣料。靠近机器按 F 启动，尚未接带时铁矿积在出口。
 
-[第三批 A](../docs/features/factory-first-journey-core-start-v1.md#batch-3a)可以提前备好主炉，也可以出矿后在分流处按 I 合成密封件，再按 Tab 就地装配。到分流处按 B，确认整组矿带与北线预留设施。到主炉机位分两次按 B，安装主炉、铺设出板干线。若缺最后一份密封件，记得采集主炉旁的残片和树脂。
+可以提前备好[主炉](../docs/features/factory-first-journey-core-start-v1.md#batch-3a)，也可以出矿后在分流处按 I 合成密封件，再按 Tab 就地装配。到分流处按 B，确认整组矿带与北线预留设施。到主炉机位分两次按 B，安装主炉、铺设出板干线。若缺最后一份密封件，记得采集主炉旁的残片和树脂。
 
-- 核心北侧带尾按 B，左右选入口、上下选拐点，Enter 铺设。核心只计算实际收到的金属板。
+- 在核心北侧带尾按 B，用鼠标选择黄色入口前的方格，也可左右选入口、上下选拐点。左键或 Enter 铺设，右键或 Esc 取消。核心只计算实际收到的金属板。
 - 主炉落位后就能随身装配组装机。干线建好后，在核心西侧机位按 B 安装组装机和连接带。可以先接回程，也可以先装机。
-- A 段在仓库实收板材且组装机已就位时按 F5 保存，停在送载体前。
 
-[第三批 B](../docs/features/factory-first-journey-core-start-v1.md#batch-3b)接通回程、装好组装机后即可启动输送。回核心按 F 查看去向，Esc 取消，点击「送出载体 × 2」或按 Enter 确认。西口开启后，载体逐份送往组装机，首板可继续在途。任务接到第 2 步，按 I 恢复普通背包。B 段观察组装机实收 2 份载体后按 F5 保存，停在取板前。
+接通回程、装好组装机后即可[送出载体](../docs/features/factory-first-journey-core-start-v1.md#batch-3b)。回核心按 F 查看去向，Esc 取消，点击「送出载体 × 2」或按 Enter 确认。西口开启后，载体逐份送往组装机，首板可继续在途。任务接到第 2 步，按 I 恢复普通背包。若要从此处继续，按 F5 保存，交接本身不会自动写盘。
 
-[第三批 C](../docs/features/factory-first-journey-core-start-v1.md#batch-3c)从这里继续。可以分次把板从核心拖入背包，多拿的拖回仓库。投给组装机后，等两包都回到核心再装配精炼炉。存档保留已经转移的物料，未松手的拖动和放炉预览会在继续时取消。
+### 分批备料与扩建 v5
 
-### 默认新游戏 v5
-
-Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)已接入。WASD 移动、滚轮缩放、F 近身交互、F5 保存。新游戏先在核心按 F 送出载体，到西北铁矿启矿，再到核心北侧带尾按 B [接通回程](../docs/features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)。选择黄色入口前的方格，横向选入口、纵向选拐点。也可用左右、上下键调整。左键或 Enter 铺设，右键或 Esc 取消。
+单核心开局交接后，采集器与回程带都已就绪，可直接按实收量[备料扩建](../docs/features/factory-first-journey-core-start-v1.md#batch-3c)。旧 v5 预置档按原进度继续。若尚未启动生产，先在核心按 F 送出载体，到西北铁矿启矿，再到核心北侧带尾按 B [接通回程](../docs/features/factory-first-journey-guidance-v1.md#主动接通核心北侧收料带)。
 
 **按 I 打开随身背包。** 接通回程后，在备料阶段靠近核心或组装机按 F 打开[设备面板](../docs/features/factory-first-journey-guidance-v1.md#inventory-transfer)。两台都够得着时可按 Tab 或点切换按钮。开面板时生产继续，Esc 收起，F5 仅保存已确认的操作。切换应用或鼠标移出窗口时，当前拖动取消，面板和已选数量保留。
 
@@ -70,6 +69,6 @@ Step 2 [主动扩建首程](../docs/features/factory-first-journey-guidance-v1.m
 
 [设备端口](../docs/features/factory-first-journey-guidance-v1.md#full-review-followup)的黄色箭头朝内，表示收料。青色箭头朝外，表示出料。小箭头是空口，带双侧护边的大箭头表示已接通。制剂机手动投取。设备遮住人物时显示轮廓，按住 Alt（Mac 为 ⌥）可[查看附近物流](../docs/features/factory-first-journey-guidance-v1.md#灰盒设备与物流视线)。
 
-12 月 2 日版预置档保留原生产线。[首次人工试玩](../docs/devlogs/2026-W50.md#formal-first-play)的扩建档仍按接通状态继续，旧接带档 v2 保留一次领齐的流程。默认 v5 和单核心交接后的 v5 均支持分批取放。北仓领板后的 v3 与改装后的 v4 可按 I 查看背包，保留原来的近身操作。旧程序无法读取 v5。验证路径见 [Game Probes](tests/README.md)。
+12 月 2 日版预置档保留原生产线。[首次人工试玩](../docs/devlogs/2026-W50.md#formal-first-play)的扩建档仍按接通状态继续，旧接带档 v2 保留一次领齐的流程。预置档 v5 和单核心交接后的 v5 均支持分批取放。北仓领板后的 v3 与改装后的 v4 可按 I 查看背包，保留原来的近身操作。旧程序无法读取未知供给。分段复核和旧档回归见 [Game Probes](tests/README.md)。
 
 美术方向 A「精密工程套件」已确认，Blender 5.2.5 → GLB → Godot 4.7 探针通过；核心 L1 已由萝卜SAMA确认（19,116 三角形、5 材质、16 口、开口铲斗式端口托盘 + 三角挡板 + 底面 V 方向楔、无横向条、底边贴地、MSAA 4x），作为 A 精细档基线；核心 L2 程序化材质首版与 L2-b 共享 trim / decal 候选已完成（L2-b：2K 共享 atlas、2 材质、24 个贴花面、C2 21 / 16 / 近景 Godot 证据，未定稿），并已由萝卜SAMA保留。精炼炉 L1 候选与共享 L2-b atlas 跨设备复用测试已完成（7,948 三角、2.671 × 3.0 × 2.77、西 2 进 / 东 2 出、共享 atlas 2 材质；Godot 节点、材质与 C2 21 / 16 / 10 + 同族比例证据），未定稿；材质族成立，但核心专属烘焙的磨损 / 板缝 / AO 在新 UV 上错位，L2 定稿需决定设备无关 trim 或逐设备再烘焙。资产未进正式路径。证据见 [W49 周志](../docs/devlogs/2026-W49.md)。

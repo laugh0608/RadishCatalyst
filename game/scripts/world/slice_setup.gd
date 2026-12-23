@@ -1,11 +1,16 @@
 extends RefCounted
 
 const FirstRun := preload("res://scripts/core/first_run_model.gd")
+const CoreStart := preload("res://scripts/core/core_start_model.gd")
 
 
-static func build(core_start := false) -> Dictionary:
-	if core_start:
-		return {"ok": true, "model": preload("res://scripts/core/core_start_model.gd").new()}
+static func build() -> CoreStart:
+	return CoreStart.new()
+
+
+## Reproduce the original prebuilt v5 layout for compatibility checks.
+## Continued games always load their own saved model.
+static func build_prebuilt() -> Dictionary:
 	var model := FirstRun.new()
 	# Start inside the core's interaction radius.
 	model.actor.z = 20.5

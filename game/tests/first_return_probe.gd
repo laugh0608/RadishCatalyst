@@ -6,7 +6,7 @@ const Stage := Journey.Stage
 
 
 func _run() -> void:
-	var built := Setup.build()
+	var built := Setup.build_prebuilt()
 	expect(built.ok, "initial layout")
 	if built.ok:
 		_exercise(built.model)

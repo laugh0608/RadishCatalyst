@@ -51,7 +51,7 @@ func roundtrip(m: Line) -> Line:
 
 func _run() -> void:
 	_check_previous_supply()
-	var built := Setup.build()
+	var built := Setup.build_prebuilt()
 	expect(built.ok, "setup: " + str(built.get("reason", "")))
 	if built.ok:
 		run_line(built.model)

@@ -53,7 +53,7 @@ func _refuse_frame(m: Opening, type: String, label: String) -> void:
 
 
 func _exercise() -> void:
-	var m: Opening = Setup.build(true).model
+	var m: Opening = Setup.build()
 	expect(m.entities.size() == 1 and m.bag.is_empty() and m.core.items.is_empty(), "only a dormant core")
 	expect(not m.core.repaired and m.power_state().available_kw == 0 and m.feedback(m.core).kind == "waiting", "no power")
 	expect(not m.started() and not m.repair().ok and not m.start_feed().ok, "no seal or feed")
@@ -147,8 +147,8 @@ func _corruption(m: Opening) -> void:
 		var damaged := valid.duplicate(true)
 		mutate.call(damaged.state)
 		expect(not Codec.decode(damaged, ID).ok, "v6 rejects invalid state")
-	var legacy := Codec.snapshot(Setup.build().model, ID, "v5", 1)
-	expect(legacy.supply_id == Line.SUPPLY and not legacy.state.has("core_start") and Codec.decode(legacy, ID).ok, "default is v5")
+	var legacy := Codec.snapshot(Setup.build_prebuilt().model, ID, "v5", 1)
+	expect(legacy.supply_id == Line.SUPPLY and not legacy.state.has("core_start") and Codec.decode(legacy, ID).ok, "prebuilt v5 has no opening fields")
 	legacy.state.core_start = valid.state.core_start
 	expect(not Codec.decode(legacy, ID).ok, "old supply rejects start records")
 	legacy.state.erase("core_start")

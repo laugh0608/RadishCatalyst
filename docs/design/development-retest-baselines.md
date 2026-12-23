@@ -4,7 +4,7 @@ maintenance: living
 
 # Development Retest Baselines
 
-更新时间：2026-12-22
+更新时间：2026-12-23
 
 ## 按工程选择复测入口
 
@@ -12,12 +12,12 @@ maintenance: living
 
 | 复测对象 | 入口与范围 |
 | --- | --- |
-| 正式 `game/` | 先看[现行目标](../planning/current.md#第一里程碑)和[供给标识](../../game/scripts/save/README.md#首程供给)，再按[正式探针](../../game/tests/README.md)选模型、存读或窗口。普通新游戏的[分批备料](../../game/tests/README.md#inventory)和隔离[单核心开局](../../game/tests/README.md#core-start)分开记录 |
+| 正式 `game/` | 先看[现行目标](../planning/current.md#第一里程碑)和[供给标识](../../game/scripts/save/README.md#首程供给)，再按[正式探针](../../game/tests/README.md)选模型、存读或窗口。新游戏从[单核心 v6](../../game/tests/README.md#core-start)开始，首次确认送载体后接入 v5 [分批备料](../../game/tests/README.md#inventory)。预置 v5 旧档另走「继续」回归 |
 | 旧 `client/` 三维工厂 | [基础工厂合同](../archive/pre-formal/features/factory-foundation-and-persistence-v1.md)及所属版本的专项用例。先核对[双根隔离](../reference/godot-runtime-verification-guide.md#脚本骨架模板) |
 | 旧 `client/` 二维空间工厂 | [空间工厂复测基线](../archive/pre-formal/design/spatial-factory-retest-baselines.md) |
 | 冻结的 `GameRoot + VerticalSliceMap` 纵切 | 以下 S0–S22 仅用于该原型的历史回查。原型槽位、调试面板和任务链均不适用正式工程 |
 
-正式首程整段观察从新批次创建世界。复核中间状态用[隔离副本](../../game/tests/README.md#隔离试玩)。自动路线、窗口原图、真人反馈和跨进程续档分列，跨版本或分段用时不能合并为一次首玩。
+正式首程整段观察从空的隔离批次新建世界。默认入口复核只替换存档根，不覆盖开局。复核中间状态用[隔离副本](../../game/tests/README.md#隔离试玩)。自动路线、窗口原图、真人反馈和跨进程续档分列，跨版本或分段用时不能合并为一次首玩。
 
 ## 文档目的
 

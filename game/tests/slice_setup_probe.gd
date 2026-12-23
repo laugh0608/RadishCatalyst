@@ -21,7 +21,10 @@ func expect(condition: bool, label: String) -> void:
 
 
 func _run() -> void:
-	var built := SliceSetup.build()
+	var fresh := SliceSetup.build()
+	expect(fresh.supply_id == fresh.Start.SUPPLY and not fresh.core.repaired, "default dormant core")
+	expect(fresh.entities.size() == 1 and fresh.bag.is_empty(), "no prebuilt equipment or supplies in bag")
+	var built := SliceSetup.build_prebuilt()
 	expect(built.ok, "build: " + str(built.get("reason", "")))
 	print("slice setup: built ", built.ok)
 	if not built.ok:

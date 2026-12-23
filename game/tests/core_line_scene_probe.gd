@@ -7,7 +7,6 @@ func _run() -> void:
 
 
 func _run_routes(topic: String, label: String) -> void:
-	core_start = true
 	var windowed := DisplayServer.get_name() != "headless"
 	print("execution_mode=", "window" if windowed else "headless", " skipped_screenshots=", not windowed)
 	create_timer(100 if windowed else 60).timeout.connect(func():

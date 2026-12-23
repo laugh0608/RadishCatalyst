@@ -7,7 +7,6 @@ const Paths := preload("res://tests/probe_paths.gd")
 var failures: Array[String] = []
 var checks := 0
 var test_root := ""
-var core_start := false
 var shots := ""
 var boot
 var world
@@ -31,7 +30,7 @@ func _run() -> void:
 		push_error("Scene probe timed out")
 		quit(2)
 	)
-	await _enter(true)
+	await _enter_prebuilt()
 	if world == null:
 		quit(1)
 		return
@@ -269,18 +268,53 @@ func _route_point(cell: Vector2i, confirm := false) -> void:
 	await _aim(pos, confirm)
 
 
-func _enter(fresh: bool) -> void:
+## Only the legacy route needs its old starting layout. Seed a real v5 save
+## and click Continue, leaving the production new-game button untouched.
+func _enter_prebuilt() -> void:
+	var built := preload("res://scripts/world/slice_setup.gd").build_prebuilt()
+	if not built.ok or not _check_root():
+		expect(false, "prebuilt v5 fixture: " + str(built.get("reason", "invalid directory")))
+		return
+	var store := preload("res://scripts/save/store.gd").new(test_root)
+	if not store.list_worlds().is_empty():
+		expect(false, "prebuilt v5 needs an empty directory")
+		return
+	var created := store.create(built.model, "灰盒首程")
+	if not created.ok:
+		expect(false, "create prebuilt v5: " + str(created.get("reason", "")))
+		return
+	await _enter(false, true)
+	if world != null:
+		expect(boot.store.current_id() == created.world_id and world.model.supply_id == Line.SUPPLY, "continue prebuilt v5")
+
+
+func _check_root() -> bool:
+	var base := ProjectSettings.globalize_path("res://../tools/runtime-intake/check-runs/formal-first-run").simplify_path()
+	return test_root.simplify_path().begins_with(base + "/")
+
+
+func _open_menu() -> void:
+	world = null
 	if boot != null:
 		boot.free()
 		await process_frame
+	if not _check_root():
+		push_error("Boot probe outside check-runs/formal-first-run")
+		quit(2)
+		return
 	boot = BootScene.instantiate()
 	boot.save_root = test_root
-	boot.core_start = core_start
 	root.add_child(boot)
 	await process_frame
 	await process_frame
+
+
+func _enter(fresh: bool, prebuilt := false) -> void:
+	await _open_menu()
+	if not is_instance_valid(boot):
+		return
 	expect(boot.menu != null and boot.continue_button.disabled == fresh, "menu enabled state")
-	if fresh:
+	if fresh or prebuilt:
 		await _shot("00-menu")
 	for button in boot.menu.find_children("*", "Button", true, false):
 		if button.text == ("新游戏" if fresh else "继续"):
@@ -288,6 +322,9 @@ func _enter(fresh: bool) -> void:
 	await process_frame
 	world = null if boot.menu.visible else boot.get_child(-1)
 	expect(world != null, "Boot entered world: " + boot.status_label.text)
+	if fresh and world != null:
+		expect(world.model.supply_id == preload("res://data/factory/core_start_rules.gd").SUPPLY, "new game uses v6")
+		expect(world.model.entities.size() == 1 and world.model.bag.is_empty() and world.journey.stage == Stage.GATHER, "start at one dormant core")
 
 
 func _move(x: float, z: float) -> void:

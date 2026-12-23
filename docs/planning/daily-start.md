@@ -16,16 +16,16 @@ maintenance: living
 
 [单核心整段真人试玩](../devlogs/2026-W52.md#core-full-manual)已在 `f1ae9a84` 从新档走到并网。前台 202.766 秒，按键分两次取板后一次投齐，切回顺手。主档序号 4 已进入 v3，首批催化剂在制。备份序号 3 保留 v5 并网结果。
 
-[默认入口评审](../devlogs/2026-W52-verification.md#default-opening-review)建议普通新游戏采用 v6。待确认，当前默认仍为 v5。若确认，先让 Boot 同时支持正式 v6 的新建和继续，回归混合目录、旧档和备份恢复。自动验证与真人试玩仍只用隔离存档。
+[默认开局切换与回归](../devlogs/2026-W52-verification.md#default-opening)承接 `f274de14` 的入口评审。普通「新游戏」创建单核心 v6，确认送载体后原世界接到 v5。「继续」按原供给恢复。自动验证与真人试玩仍只用隔离存档。
 
-[随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)已通过自动验证。候选复核先自动跑交接、[分批取退投与跨进程续产](../devlogs/2026-W52.md#core-expansion)，再集中一次新档真人主线观察随身装配、接带与并网。局部疑点可从[分流处或取投样本](../devlogs/2026-W52-verification.md#portable-samples)另建副本短测。入口选择与阶段退出分别确认。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+同一默认新档已自动走通交接、分批取退投、放炉前与并网后跨进程继续。下一步经授权集中一次隔离新档真人试玩，观察[随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)、接带、并网和自然节奏。局部疑点可从[分流处](../devlogs/2026-W52-verification.md#portable-samples)或[本轮序号 4–8 的存档](../devlogs/2026-W52-verification.md#default-opening)另建副本短测。入口选择与阶段退出分别确认。[图上定位](../architecture/architecture-map.html#opening) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 
 ## 保留的试玩档
 
 - [已用批次、序号和保留状态](../devlogs/2026-W52.md#review-worlds)只用于定位。新档体验使用全新空批次。局部复核另建独立副本，只复制目标世界、主备档和摘要，核对哈希及[供给标识](../../game/scripts/save/README.md#首程供给)。原档只读。
-- 普通 [review](../../game/tests/README.md#隔离试玩) 与单核心 [core-review](../../game/tests/README.md#core-start) 分开。按[首玩计时](../../game/tests/README.md#如何读首玩计时)分别记录前台和模型时间。按授权终点停止，关窗后不自动重开。
+- [review](../../game/tests/README.md#隔离试玩) 与 [core-review](../../game/tests/README.md#core-start) 仅批次目录不同，均沿用正式 Boot 的默认开局。按[首玩计时](../../game/tests/README.md#如何读首玩计时)分别记录前台和模型时间。按授权终点停止，关窗后不自动重开。
 
 ## 边界与验证
 

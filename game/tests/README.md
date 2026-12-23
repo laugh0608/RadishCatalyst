@@ -19,19 +19,19 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 ```
 
 - `kernel_probe` 复核基础产线、物料守恒与旧 V1 / V9 codec 夹具。`legacy_save/` 只用于测试。
-- `save_probe` 复核正式 schema v1、首帧与续跑、备份回退。损坏主档的故障注入仅针对新建测试档。
-- `slice_setup_probe` 复核新档预置生产、守恒和读回后 30 秒的状态一致性。
+- `save_probe` 复核正式 schema v1、首帧与续跑、摘要与主档同时损坏时的备份发现、同秒和同时间排序、摘要身份错配。故障注入仅针对新建测试档。
+- `slice_setup_probe` 复核默认新档的停机核心与空背包，另验 v5 预置生产、守恒和读回后 30 秒的状态一致性。
 - `first_run_probe` 复核真实耗材、供电、非法放置、单侧接带、断电、并网、燃料耗尽、异常存档及各中间状态的往返。另逐格反转 v5 固定矿带，核对拒读。电芯耗尽先应急并网时，仍须北仓实收才算完成。
 - `first_return_probe` 让未接通的主炉先生产 108 秒。从有货排队的同一状态分别铺设 15 条可选路线，验证扣料与流向、三种接收端口、存读继续、错误方向、带尾缺失、重复确认、非法施工和旧供给。
 - `first_catalyst_probe` 从真实首程生产准备北仓两块板，验证旧供给、领空续档、唯一取样、背包付款、两处晶矿六种布局、分段施工、断电暂停与恢复、错误档、在途与入仓。显式推进模拟时间，断电只注入到测试模型。
 - `first_passage_probe` 检查改装前后供给、两矿八个制剂机位、整批领料、分次取料与续批、停电、四份开路、单次采集、三份入包、在制与待取存读以及异常档。
-- `slice_scene_probe` 经 Boot 按钮、合成键盘和鼠标进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。对照组装机远近标记、北线炉预览、空口、仅接进料、两端接通和重进后的标识。人物定点和模型快进仅作定向检查。
+- `slice_scene_probe` 先在空批次建 v5 预置档，再从正式 Boot 点「继续」进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。对照组装机远近标记、北线炉预览、空口、仅接进料、两端接通和重进后的标识。人物定点和模型快进仅作定向检查。
 
 <a id="core-start"></a>
 
 ## 单核心开局、首矿、自产板回库与交接
 
-[第一批维修](../../docs/features/factory-first-journey-core-start-v1.md#repair)、[第二批首矿](../../docs/features/factory-first-journey-core-start-v1.md#first-ore)和[第三批 A](../../docs/features/factory-first-journey-core-start-v1.md#batch-3a)在正式 Boot 显式选择 v6。[第三批 B](../../docs/features/factory-first-journey-core-start-v1.md#batch-3b)在同一世界确认西口送出后接到 v5。普通新游戏和下方背包测试仍用 v5。
+[第一批维修](../../docs/features/factory-first-journey-core-start-v1.md#repair)、[第二批首矿](../../docs/features/factory-first-journey-core-start-v1.md#first-ore)和[第三批 A](../../docs/features/factory-first-journey-core-start-v1.md#batch-3a)的场景探针只替换存档目录，点击正式 Boot 的「新游戏」进入默认 v6。[第三批 B](../../docs/features/factory-first-journey-core-start-v1.md#batch-3b)在同一世界确认西口送出后接到 v5。下方旧版背包、遮挡与三进程回归均从 v5 预置档「继续」。
 
 ```bash
 core_batch="ore_$(date +%Y%m%d_%H%M%S)"
@@ -66,11 +66,13 @@ line_batch="line_$(date +%Y%m%d_%H%M%S)"
 handoff_batch="handoff_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_handoff_probe.gd -- write "$handoff_batch"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_handoff_probe.gd -- read "$handoff_batch"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/default_opening_probe.gd -- "$handoff_batch"
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_handoff_scene_probe.gd
 ```
 
 - [模型探针](core_handoff_probe.gd)只在新的 `core_handoff/<批次>/` 写样本。覆盖 15 条回程、交接前拒绝、逐字段比对和重复确认。读进程独立核对首板在途、入库、载体已上带、未保存退出、临时写入失败、主档无效、主档反向带、主备均无效八种结果。故障只注入本批测试档，读进程不改盘。
-- [Boot 探针](core_handoff_scene_probe.gd)复用 A 的定点施工、合成键鼠和模拟快进。在核心打开、取消、F5 存 v6，分别用 Enter 和鼠标启动。核对原世界、人物、生产设施和普通背包，等载体实收，查看仓库后收起，F5 存 v5 并继续。停在未取板。无窗口另查失效确认仍保留原面板和原因。
+- [默认入口探针](default_opening_probe.gd)复制同批 `ready` 到全新的 `default_opening/<批次>/`。在已有 v5 的目录点「新游戏」，先后使 v6 和 v5 成为最近存档。主备都损坏时留在菜单，另一世界保持原样。独立副本另查 v5 主档损坏、v6 备份警告、再存、重新确认与两份载体实收。
+- [Boot 探针](core_handoff_scene_probe.gd)从默认「新游戏」复用 A 的定点施工、合成键鼠和模拟快进。在核心打开、取消、F5 存 v6，分别用 Enter 和鼠标启动。核对原世界、人物、生产设施和普通背包，等载体实收，查看仓库后收起，F5 存 v5 并继续。停在未取板。无窗口另查失效确认仍保留原面板和原因。
 - 获本轮窗口授权后执行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_handoff_scene_probe.gd`。同一窗口依次跑 1920 × 1080 和 1100 × 720，分别在首板入库后和仍在途时确认。分别保存 18 和 17 张原图到 `core_handoff_scene/<随机批次>/shots/`。宽屏随身装配采集器和主炉，窄屏随身装配组装机。见[随身装配复核](../../docs/devlogs/2026-W52-verification.md#portable-samples)与[原交接记录](../../docs/devlogs/2026-W52.md#core-handoff)。
 
 ### 单核心真人试玩
@@ -82,7 +84,9 @@ core_batch="manual_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --path game --script res://tests/slice_window_probe.gd -- core-review "$core_batch"
 ```
 
-确认菜单为「单核心开局 · 首次送载体」。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。按授权终点保存关窗，退出后不重开。复核继续时保留原档，使用获准的独立副本。
+确认菜单为「单核心开局 · 自建产线」。`core-review` 只区分试玩目录。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。按授权终点保存关窗，退出后不重开。复核继续时保留原档，使用获准的独立副本。
+
+整段复核可只用一次新游戏，观察随身装配、施工、备料和并网，按约定终点保存。以下是分段复核的独立停点。
 
 - 第三批 A 从空背包开始，观察备炉选择、分流和北线预留、回程选路与实际入库能否看懂。仓库已收自产板、组装机就位且尚未送载体时按 F5 保存。
 - 第三批 B 观察玩家能否判断载体从哪里送到哪里，取消后是否明白如何继续，以及开启西口、组装机实收、手动取板三者的区别。组装机实收 2 份载体且任务进入第 2 步后按 F5 保存，**停在取板前**。真人反馈和存档事实分别记录。
@@ -100,12 +104,24 @@ inventory_batch="transfer_$(date +%Y%m%d_%H%M%S)"
 ```
 
 - 写入使用全新标识符。读回使用同一批次的 `inventory/<批次>/`。部分领取、投 1 块后退回余量、首批在制、首包在途各保存一个独立世界。第二个进程逐档检查剩余需求、补料、两包回库、装配和守恒。另查 v2 原操作、非法数量、容量、超领与旁路拒绝。
-- 场景探针从正式 Boot 新建 `inventory_scene/<随机批次>/`，用定点、快进和合成键鼠检查 I、F、Tab、仓库双向拖放、拖板入组装机、按量确认、失焦保留面板和选量、库存变化、F5 存读、自动回库和端口位置。生产推进要跨过模拟刻度。无窗口时另查缺载体和出口阻塞的提示，断开测试组装机电源再恢复，核对批次和进度。
+- 场景探针在 `inventory_scene/<随机批次>/` 创建预置 v5 后点「继续」，用定点、快进和合成键鼠检查 I、F、Tab、仓库双向拖放、拖板入组装机、按量确认、失焦保留面板和选量、库存变化、F5 存读、自动回库和端口位置。生产推进要跨过模拟刻度。无窗口时另查缺载体和出口阻塞的提示，断开测试组装机电源再恢复，核对批次和进度。
 - 窗口验证另需明确授权，命令为 `"$GODOT" --windowed --resolution 1440x810 --max-fps 60 --path game --script res://tests/slice_inventory_probe.gd`。自动设置 1920 × 1080、1100 × 720 两档窗口，保留原比例，截图为视口内容。PNG 位于本批次 `shots/`，覆盖菜单、取板、拖放、查包、整批和少量投板、补领与加工。合成失焦后，确认面板未关闭、原选择和数量保留、松手不扣板。实际窗口失焦会终止自动截图，切换应用的真实体验需另行手测。对照[首次实测](../../docs/devlogs/2026-W51.md#inventory-runtime)与[拖放修正后复测](../../docs/devlogs/2026-W51.md#inventory-manual)，与真人试玩分列。
 
 <a id="core-expansion"></a>
 
 ## 第三批 C · 分批投板和扩建前后继续
+
+**默认开局整条路线。** 先运行上方无窗口 [Boot 交接探针](#core-handoff)，从输出中取 `prepared=false` 对应的 `core_handoff_scene/` 下 24 位目录名作为 `scene_id`。用同一世界的序号 4 主档继续。前段用定点与快进，后段自然生产并跨进程读档，整条路线不用于评价游玩时长。
+
+```bash
+for mode in split prepare build continue; do
+  "$GODOT" --headless --max-fps 60 --path game --script res://tests/core_expansion_scene_probe.gd -- "$mode" "$scene_id" default || break
+done
+```
+
+各进程只写 `default_expansion/<目录名>/<步骤>/` 下的独立副本。先等核心收齐 4 块板，再走下方同一组取退投、放炉和并网操作。拖动中、放炉前、并网自动保存和按钮保存依次为序号 5、6、7、8。最后一次继续检查双线增收、主档不变。重跑从新的 Boot 交接批次开始。
+
+**交接前 v6 样本的五进程对照。**
 
 在仓库根目录按[启动与隔离规则](../../docs/process/agent-collaboration.md#godot-启动授权)执行。下列命令使用同一个全新批次名，每次启动各为一个进程。任一步失败就停止，保留本批日志和目录。
 
@@ -143,9 +159,9 @@ for mode in prepare build continue; do
 done
 ```
 
-每轮使用新批次名，限合法标识符。三个独立进程使用同一隔离目录 `natural/<batch>/`。从正式 Boot 新建，启矿后走到带尾，用键盘选第一入口和第 4 行拐点，按 F、Enter、Esc 分别完成核心取板与组装机投料，发电后保存。按自然时钟模拟按键移动，不设坐标、不注入产物或推进时间。无窗口模式不验证原生焦点、渲染或人工体验。
+每轮使用新批次名，限合法标识符。三个独立进程使用同一隔离目录 `natural/<batch>/`。首进程创建预置 v5 后点「继续」，送出载体，启矿后走到带尾，用键盘选第一入口和第 4 行拐点，按 F、Enter、Esc 分别完成核心取板与组装机投料，发电后保存。按自然时钟模拟按键移动，不设坐标、不注入产物或推进时间。无窗口模式不验证原生焦点、渲染或人工体验。
 
-两次点击「继续」时，在世界首次推进前比对主档哈希、序号、完整生产状态和角色位置，检查预览和完成面板未恢复。第一次继续先取消再重新选址，分别核对炉和两侧传送带的扣料，等北仓收板后并网保存。再次继续要看到核心和北仓都增加库存，完成面板没有重弹，序号不变。日志包含阶段、墙钟、模型时间、供电、存档序号和仓储数量。复核结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return-pace)。
+三个进程每次点击「继续」时，在世界首次推进前比对主档哈希、序号、完整生产状态和角色位置，检查预览和完成面板未恢复。第二个进程先取消再重新选址，分别核对炉和两侧传送带的扣料，等北仓收板后并网保存。第三个进程要看到核心和北仓都增加库存，完成面板没有重弹，序号不变。日志包含阶段、墙钟、模型时间、供电、存档序号和仓储数量。复核结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return-pace)。
 
 ## 可选样本工艺
 
@@ -204,7 +220,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 "$GODOT" --path game --script res://tests/slice_window_probe.gd
 ```
 
-窗口复用场景探针的定向流程，输出至 `assets/art-intake/<日期>-first-run-preview/<批次>/`。检查按钮和 HUD、带尾积货、拐点选区、进料与出料口、三档缩放、设备遮挡、无效和有效选址、投产、并网和完成后继续的原图。人工首玩独立记录。结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return)。
+窗口复用预置 v5「继续」的定向流程，输出至 `assets/art-intake/<日期>-first-run-preview/<批次>/`。检查按钮和 HUD、带尾积货、拐点选区、进料与出料口、三档缩放、设备遮挡、无效和有效选址、投产、并网和完成后继续的原图。人工首玩独立记录。结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return)。
 
 ### 核心北侧入料带遮挡
 
@@ -213,7 +229,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 "$GODOT" --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
 ```
 
-从正式 Boot 新建隔离档，定点检查空载、角色全遮、半遮、走出、按住 Alt、松开和失焦。核对[组装机与设备出入口](../../docs/devlogs/2026-W51.md#port-review)时，从机前 `(-15.8, 26.6)` 和交板处 `(-14, 23)` 检查机后五格横带、组装机四个口和核心西侧两个接通口。
+从正式 Boot 继续隔离的预置 v5 档，定点检查空载、角色全遮、半遮、走出、按住 Alt、松开和失焦。核对[组装机与设备出入口](../../docs/devlogs/2026-W51.md#port-review)时，从机前 `(-15.8, 26.6)` 和交板处 `(-14, 23)` 检查机后五格横带、组装机四个口和核心西侧两个接通口。
 
 核心送出载体后，检查机后在途货物。启矿后用键盘选择北侧第三个进料口和第 1 行拐点。显式推进至第四块板，核对末格板材、端口反馈、交付和近身取板。再交板、检查构件包回程与最终入库。每种货物分别在同一模型时刻切换 16 / 21 / 28 格。无窗口检查状态和视线。窗口另查普通窗口及 960 × 540 下的货物像素，并用关闭人物轮廓的同站位画面对照[遮挡像素](../../docs/devlogs/2026-W50.md#solid-sightlines)。截图在 `assets/art-intake/<日期>-sightlines-preview/<批次>/`。失焦的前台采样无效。
 
@@ -223,7 +239,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 /Applications/Godot.app/Contents/MacOS/Godot --path game --script res://tests/slice_window_probe.gd -- review
 ```
 
-普通 `review` 入口的「新游戏」创建 v5，测试单核心须走[单核心真人试玩](#单核心真人试玩)。两种入口均由玩家手动选择「新游戏」或「继续」。此模式不注入输入、不快进、不自动退出。默认目录为 `tools/runtime-intake/review-worlds/formal-first-run/`。可用 `-- review <batch_identifier>` 指定同级独立目录 `formal-first-run-<batch_identifier>/`，批次名须为合法标识符。同一轮新建后继续用同一批次。复核保留的人工档时，另取批次，只复制一个目标世界的主档、备份（如有）和摘要，核对哈希后从副本继续。
+`review` 与 [core-review](#单核心真人试玩) 的「新游戏」均创建默认 v6，「继续」按存档供给恢复。两种入口均由玩家手动选择「新游戏」或「继续」。此模式不注入输入、不快进、不自动退出。默认目录为 `tools/runtime-intake/review-worlds/formal-first-run/`。可用 `-- review <batch_identifier>` 指定同级独立目录 `formal-first-run-<batch_identifier>/`，批次名须为合法标识符。同一轮新建后继续用同一批次。复核保留的人工档时，另取批次，只复制一个目标世界的主档、备份（如有）和摘要，核对哈希后从副本继续。
 
 要验证扩建前继续，请在启动北线发电机、出现选址目标时按 F5，看到新存档序号再退出。若功能键由系统接管，可尝试 Fn + F5。重复同一命令，点「继续」，再选址、接带、并网并保存。完成后再重进，观察北仓是否继续收板、是否还要求重复操作。
 

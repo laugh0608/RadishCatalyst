@@ -6,7 +6,7 @@ const SAMPLE := Line.Progression.SAMPLE
 
 
 func _run() -> void:
-	var start := Setup.build()
+	var start := Setup.build_prebuilt()
 	expect(start.ok, "setup")
 	if start.ok:
 		var ready := _north(start.model)

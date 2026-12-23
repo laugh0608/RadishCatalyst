@@ -20,7 +20,7 @@ func _run() -> void:
 		push_error("Inventory probe timed out")
 		quit(2)
 	)
-	await _enter(true)
+	await _enter_prebuilt()
 	if world == null or not failures.is_empty():
 		quit(1)
 		return

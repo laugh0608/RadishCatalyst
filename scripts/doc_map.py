@@ -17,12 +17,20 @@ TEXT_FIELDS = ("title", "status", "stage", "note", "check", "source", "code")
 REQUIRED_UPSTREAM = {
     "step2": {"parity", "pace", "main-resume"},
     "pace": {"manual", "grid"},
-    "main-resume": {"store", "grid"},
+    "main-resume": {"store", "grid", "resume", "built-expansion"},
+    "resume": {"store", "starter-line"},
     "archive": {"step2"},
+    "opening": {"v6"},
+    "gather": {"opening"},
+    "craft": {"gather"},
+    "repair": {"craft"},
+    "collector": {"repair"},
     "first-ore": {"distribution"},
     "distribution": {"collector"},
     "starter-line": {"first-ore"},
-    "handoff": {"starter-line"},
+    "return": {"starter-line"},
+    "handoff": {"starter-line", "return"},
+    "packs": {"handoff"},
     "built-expansion": {"handoff", "grid"},
 }
 
@@ -115,10 +123,10 @@ def _check_graph(nodes: dict[str, dict], errors: list[str]) -> None:
         if key not in visited:
             visited.add(key)
             pending.extend(upstream.get(key, []))
-    excluded = {"reward", "solvent", "catalyst", "v6", "resume", "opening", "collector"}
-    excluded.update(key for key, node in nodes.items() if node["parent"] == "opening")
+    # The old v5 dispatch-before-mining sequence is a compatibility route.
+    excluded = {"reward", "solvent", "catalyst", "feed"}
     if visited & excluded:
-        errors.append(f"{MAP_PATH}#step2: optional or isolated prerequisites {sorted(visited & excluded)}")
+        errors.append(f"{MAP_PATH}#step2: optional or prebuilt prerequisites {sorted(visited & excluded)}")
 
 
 def check_map(repo_root: Path, errors: list[str], check_link: LinkCheck) -> None:

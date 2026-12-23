@@ -22,7 +22,7 @@ statusNote: 正式项目首程仍在验证，后续里程碑为产品演进方�
 
 以 10–15 分钟为首程体验目标。让玩家看清原料、设备和电力如何连接，亲自把自产板材变成扩建能力，完成第二炉交付与并网。按[首程合同](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)判断主线。样本工艺、外矿道各有独立选择与反馈。
 
-[单核心开局](../features/factory-first-journey-core-start-v1.md#batches)解决第一台机器从何而来的问题。新开局能否成为默认入口，需在完整候选验证后另行判断。评审使用[同一候选的退出矩阵](current.md#第一里程碑)，不拼接不同供给或不同玩家的用时。
+[单核心开局](../features/factory-first-journey-core-start-v1.md#batches)解决第一台机器从何而来的问题。默认从空背包自建产线，在同一世界交接到分批备料与北线扩建。评审使用[同一候选的退出矩阵](current.md#第一里程碑)，不拼接不同供给或不同玩家的用时。
 
 <a id="m2"></a>
 

@@ -86,9 +86,9 @@ func _prepare_cases() -> void:
 	for label in CASES:
 		if label != "early":
 			_write_case(m, label)
-	var fresh: Line = Setup.build().model
-	expect(fresh.supply_id == Line.SUPPLY and Journey.new(fresh).stage == Journey.Stage.FEED, "default still starts with feed")
-	expect(fresh.start_feed().ok and Journey.new(fresh).stage == Journey.Stage.MINE, "default must start its own mine")
+	var fresh: Line = Setup.build_prebuilt().model
+	expect(fresh.supply_id == Line.SUPPLY and Journey.new(fresh).stage == Journey.Stage.FEED, "prebuilt v5 still starts with feed")
+	expect(fresh.start_feed().ok and Journey.new(fresh).stage == Journey.Stage.MINE, "prebuilt v5 must start its own mine")
 
 
 func _check_routes(store: Store, source: Opening) -> void:

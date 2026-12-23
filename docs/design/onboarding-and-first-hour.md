@@ -8,8 +8,8 @@ maintenance: living
 
 [M1](../planning/roadmap.md#m1)用 10–15 分钟的灰盒首程观察玩家能否理解目标、动手建线、辨认交付并在保存后继续。完整首小时是 [M4](../planning/roadmap.md#m4) 的设计方向，暂不以一小时内容量衡量 M1。
 
-- [默认五步与完成依据](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)用于观察操作和反馈。样本工艺与外矿道由玩家选择，分别记录。
-- [单核心开局](../features/factory-first-journey-core-start-v1.md#batches)在隔离供给中分批验证。修复供电、第一台机器出矿、整线交接各有独立终点。
+- 新游戏从[单核心 v6](../features/factory-first-journey-core-start-v1.md#batches)开始。观察玩家能否自行采集合成、修复供电、装配采集器、辨认首矿和自产板回库。修复、出矿和整线交接可分段复核。
+- 确认首次送载体后，同一世界接入[扩建主线](../features/factory-first-journey-guidance-v1.md#玩家路径和完成依据)第 2 步。观察玩家如何用自产板备料、扩建第二炉并完成交板与并网。样本工艺与外矿道由玩家选择，分别记录。
 - 起步版本和下次停点见[当前计划](../planning/current.md#next-actions)。按[首程试玩与续档](../planning/formal-project-reset-v1.md#首程试玩与续档)和[首玩计时](../../game/tests/README.md#如何读首玩计时)区分自动路线、分段与整段真人证据。
 
 ## 后续首小时的设计问题

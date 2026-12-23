@@ -69,6 +69,9 @@ func _run() -> void:
 	if file != null:
 		file.store_string("{\"broken\":true}")
 		file.close()
+	expect(_replace_metadata(store, {}), "damage summary alongside main")
+	var worlds := store.list_worlds()
+	expect(worlds.size() == 1 and worlds[0].world_id == id and worlds[0].sequence == 1, "list from same-world backup")
 	var recovered := store.load_world(id)
 	expect(recovered.ok, "load backup: " + str(recovered.get("reason", "")))
 	expect(recovered.get("source") == "backup", "recovery uses backup")
@@ -86,8 +89,42 @@ func _run() -> void:
 		recovered.model.advance(0.5)
 		expect(store.save(recovered.model).ok and FileAccess.get_sha256(backup) == published, "normal rotation resumes")
 	expect(store.list_worlds().size() == 1, "list worlds")
+	_check_ordering()
 
 	_finish()
+
+
+func _replace_metadata(store: Store, data: Dictionary) -> bool:
+	var file := FileAccess.open(store.path("metadata.json"), FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(data))
+	file.close()
+	return true
+
+
+func _check_ordering() -> void:
+	var folder := test_root.path_join("ordering")
+	var first := Store.new(folder)
+	var second := Store.new(folder)
+	if not first.create(IntegratedModel.new(), "first").ok or not second.create(IntegratedModel.new(), "second").ok:
+		expect(false, "two worlds")
+		return
+	var newest := first.list_worlds()
+	expect(newest.size() == 2 and newest[0].saved_at.length() == 26, "UTC with fractional seconds")
+	var early := "2026-12-23T08:30:10"
+	var a := {"world_id": first.current_id(), "saved_at": early}
+	var b := {"world_id": second.current_id(), "saved_at": early}
+	expect(_replace_metadata(first, a) and _replace_metadata(second, b), "tie legacy timestamps")
+	var tied := first.list_worlds()
+	expect(tied.size() == 2 and tied[0].world_id < tied[1].world_id, "ties use ascending world id")
+	b.saved_at = early + ".000001"
+	expect(_replace_metadata(second, b) and first.list_worlds()[0].world_id == b.world_id, "second and fractional formats coexist")
+	a.saved_at = early + ".000002"
+	expect(_replace_metadata(first, a) and first.list_worlds()[0].world_id == a.world_id, "same second, newer fraction wins")
+	expect(_replace_metadata(second, a), "copy metadata into unrelated world")
+	var recovered := first.list_worlds()
+	expect(recovered.size() == 2 and recovered[0].world_id != recovered[1].world_id, "wrong summary cannot redirect Continue")
 
 
 func _diff(a: Variant, b: Variant, path := "") -> void:

@@ -26,8 +26,10 @@ func _run() -> void:
 		return
 	print("execution_mode=headless synthetic_input=true skipped_screenshots=true ", mode, " ", test_root)
 	started_ms = Time.get_ticks_msec()
-	await _enter(mode == "prepare")
-	if mode != "prepare":
+	if mode == "prepare":
+		await _enter_prebuilt()
+	else:
+		await _enter(false)
 		expect(checked_resume, "checked the restored world before production resumed")
 	if world == null or not world.model is Line or not failures.is_empty():
 		quit(1)

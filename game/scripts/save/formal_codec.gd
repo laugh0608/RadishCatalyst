@@ -22,6 +22,11 @@ static func success(extra: Dictionary = {}) -> Dictionary:
 
 
 static func snapshot(model: RefCounted, id: String, title: String, sequence: int) -> Dictionary:
+	# Keep the existing sortable UTC string. Two different worlds can be
+	# saved in the same second, and their sequence numbers are unrelated.
+	var now := Time.get_unix_time_from_system()
+	var seconds := floori(now)
+	var saved_at := Time.get_datetime_string_from_unix_time(seconds) + ".%06d" % floori((now - seconds) * 1000000)
 	var entities: Array = []
 	for source in model.entities:
 		var entity: Dictionary = source.duplicate(true)
@@ -37,7 +42,7 @@ static func snapshot(model: RefCounted, id: String, title: String, sequence: int
 		"world_id": id,
 		"name": title,
 		"sequence": sequence,
-		"saved_at": Time.get_datetime_string_from_system(true),
+		"saved_at": saved_at,
 		"ruleset_id": Integrated.RULESET_ID,
 		"map_id": Integrated.MAP_ID,
 		"supply_id": model.supply_id,

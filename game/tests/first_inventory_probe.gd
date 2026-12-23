@@ -32,7 +32,7 @@ func _save(m: Line, checkpoint: String) -> void:
 
 
 func _prepare() -> void:
-	var m: Line = Setup.build().model
+	var m: Line = Setup.build_prebuilt().model
 	var core: int = m.core.id
 	var press: int = m.entity_at(Line.PRESS).id
 	expect(m.supply_id == "factory_first_run_v5" and not m.plate_offer(core, false).ok, "no early offer")

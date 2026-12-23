@@ -5,7 +5,6 @@ const Clock := preload("res://tests/slice_review_clock.gd")
 
 
 func _run() -> void:
-	core_start = true
 	var windowed := DisplayServer.get_name() != "headless"
 	print("execution_mode=", "window" if windowed else "headless", " skipped_screenshots=", not windowed)
 	create_timer(90 if windowed else 60).timeout.connect(func():
