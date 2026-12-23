@@ -100,7 +100,51 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	var loaded := _load_state(model, state)
 	if not loaded.ok:
 		return loaded
+	if model is FirstRun:
+		var valid: Dictionary = model.check_restored_line()
+		if not valid.ok:
+			return valid
 	return success({"model": model, "document": value})
+
+
+## A feed is a player action, never a side effect of decode(). Build from
+## one detached snapshot so a rejected start cannot mutate the live factory.
+static func prepare_handoff(model: RefCounted, id: String, title: String, sequence: int) -> Dictionary:
+	if not model is CoreStart or model.supply_id != CoreStart.Start.SUPPLY:
+		return failure("当前产线不需要起步交接")
+	var document := snapshot(model, id, title, sequence)
+	var checked := decode(document, id)
+	if not checked.ok:
+		return checked
+	var opening: CoreStart = checked.model
+	var offer := opening.handoff_offer()
+	if not offer.ok:
+		return offer
+
+	# The verified core is entity 1. Everything else, including in-flight
+	# batches, output timing and the selected inlet, belongs to both supplies.
+	var state: Dictionary = document.state
+	state.erase("core_start")
+	state.entities[0].erase("repaired")
+	var candidate := FirstRun.new(FirstRun.SUPPLY)
+	var loaded := _load_state(candidate, state)
+	if not loaded.ok:
+		return loaded
+	var feed := candidate.start_feed()
+	if not feed.ok:
+		return feed
+	var valid := candidate.check_restored_line()
+	if not valid.ok:
+		return valid
+
+	# An in-session handoff also retains observations that a disk load resets.
+	candidate.statistics.restore(model.statistics.snapshot())
+	candidate.statistics.revision = model.statistics.revision
+	candidate.statistics_ui = model.statistics_ui.duplicate(true)
+	candidate.measure_steps = model.measure_steps
+	candidate.step_samples = model.step_samples.duplicate()
+	candidate.revision = model.revision + 1
+	return success({"model": candidate})
 
 
 static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
@@ -258,8 +302,6 @@ static func _load_state(model: RefCounted, state: Dictionary) -> Dictionary:
 			return line
 	if model.blocked_for_actor(model.actor.x, model.actor.z):
 		return failure("人物位于阻挡中。")
-	if model is FirstRun:
-		return model.check_restored_line()
 	return success()
 
 

@@ -1,5 +1,7 @@
 extends "res://scripts/world/slice_inventory.gd"
 
+signal handoff_requested
+
 ## Pin the quoted frame until the player explicitly changes pages. Repeated
 ## confirmation must never spend another seal on the next machine.
 const Opening := preload("res://scripts/core/core_start_model.gd")
@@ -141,7 +143,7 @@ func panel_objective() -> String:
 		var next := opening.next_frame()
 		if next.is_empty():
 			if _core():
-				return "核心仓库    ·    仅查看库存"
+				return "确认送出载体    ·    取板另行操作" if confirm.visible else "核心仓库    ·    仅查看库存"
 			if opening.frame_assembled("assembler"):
 				return "起步设备已全部装配    ·    查看随身物品"
 			return "组装机需 1 个密封件    ·    安装主炉后回核心装配"
@@ -223,18 +225,30 @@ func _pending_frames() -> String:
 func _stock_page() -> void:
 	var has_press := opening.frame_assembled("assembler")
 	var installed := not opening.entity_at(Line.PRESS).is_empty()
+	var offer := opening.handoff_offer()
 	device_name.text = "核心仓库"
-	summary.text = "仅查看库存    ·    暂不取板或送出载体"
+	summary.text = "起步产线已接通    ·    组装机待料" if offer.ok else "查看库存    ·    尚未送出载体"
 	_show_tile(sources[0], PLATE, opening.core.items.get(PLATE, 0), false)
 	_show_tile(sources[1], "porous_carrier", opening.core.items.get("porous_carrier", 0), false)
 	_show_tile(sources[2], "", 0, false, "组装机" if has_press else "主炉")
 	_machine.text = "已安装" if installed else "待放置"
 	process_state.text = _stock_text()
 	delivery.text = _pending_frames() if not installed else "基础供电  %.0f kW" % opening.power_state().available_kw
-	_core_action(false, "")
-	route.text = "自产板回库"
-	detail.text = "入库后计入库存，带上与炉内的板材单独计算"
-	guidance.text = "收起面板，查看当前施工目标" if not installed else "收起面板，查看回程进度"
+	_core_action(offer.ok, "送出载体")
+	if not offer.ok:
+		route.text = "自产板回库"
+		detail.text = "入库后计入库存，带上与炉内的板材单独计算"
+		guidance.text = offer.reason
+		return
+	confirm.text = "送出载体 × %d" % Line.PACKS
+	route.text = "多孔载体 ×%d    ·    核心西口 → 组装机" % Line.PACKS
+	detail.text = "确认后沿传送带自动送出，金属板留在仓库"
+	delivery.text = "金属板已入库，启动输送后可取板" if opening.line_complete() else "首板尚未入库，可先启动载体输送"
+
+
+func show_handoff_error(reason: String) -> void:
+	_message = "未启动输送    ·    " + reason
+	refresh()
 
 
 func _assembly_page() -> void:
@@ -303,6 +317,9 @@ func _commit() -> void:
 	var result: Dictionary
 	if _repair_page_open:
 		result = opening.repair()
+	elif _core() and _quoted_frame.is_empty():
+		handoff_requested.emit()
+		return
 	elif _core():
 		result = opening.assemble_frame(_quoted_frame)
 	else:

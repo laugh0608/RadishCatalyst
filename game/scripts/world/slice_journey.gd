@@ -134,6 +134,43 @@ func objective() -> String:
 	return ""
 
 
+func inventory_text() -> String:
+	var text := "核心库存\n金属板  %d" % model.core.items.get("metal_plate", 0)
+	if expanded:
+		if chemistry.step > Chemistry.Step.OFFER:
+			return chemistry.inventory()
+		text += "\n构件包  %d\n背包板材  %d" % [
+			model.core.items.get("construction_pack", 0), model.bag.get("metal_plate", 0)]
+		if stage <= Stage.PROCESS:
+			var press: Dictionary = model.entity_at(Line.PRESS)
+			text += "\n组装机载体  %d\n主炉已产板  %d" % [
+				press.input.get("porous_carrier", 0), model.completed_by_recipe.direct_refining]
+			if stage == Stage.PROCESS and press.processing:
+				text += "\n组装剩余  %d 秒" % ceili(model.recipes[press.recipe_id].seconds - press.progress)
+			elif stage == Stage.RETURN:
+				var head: Dictionary = model.entity_at(Line.RETURN_HEAD)
+				text += "\n" + ("带尾有板，等待接通" if head.cargo == "metal_plate" else "回程带待接通")
+			elif stage == Stage.PLATES:
+				var primary: Dictionary = model.entity_at(Line.PRIMARY)
+				text += "\n精炼余 %d 秒" % ceili(model.recipes[primary.recipe_id].seconds - primary.progress) if primary.processing else "\n主炉等待铁矿"
+		else:
+			text += "\n待建炉  %d\n北仓板材  %d" % [model.kits.refinery, model.shipped()]
+	return text
+
+
+func power_text() -> String:
+	var state: Dictionary = model.power_state()
+	var text := "电网  ·  kW\n负载 %.0f   可用 %.0f\n余量 %.0f   缺口 %.0f" % [
+		state.request_kw, state.available_kw, state.available_kw - state.supplied_kw, state.deficit_kw]
+	if expanded:
+		var gen: Dictionary = model.entity_at(Line.GENERATOR)
+		text += "\n北线  ·  %s\n发电 %.0f   余 %d 秒" % [
+			"已并网" if model.linked() else "独立", state.sources[gen.id], ceili(model.seconds_left())]
+		if not furnace.is_empty():
+			text += "\n新炉  " + model.feedback(furnace).label
+	return text
+
+
 func inventory_targets() -> Array[Dictionary]:
 	var nearby: Array[Dictionary] = []
 	if model.supply_id != Line.SUPPLY or stage not in [Stage.PLATES, Stage.CARRY, Stage.PROCESS]:

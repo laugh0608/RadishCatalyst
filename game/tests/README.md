@@ -29,9 +29,9 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 
 <a id="core-start"></a>
 
-## 单核心开局、首矿与自产板回库
+## 单核心开局、首矿、自产板回库与交接
 
-[第一批维修](../../docs/features/factory-first-journey-core-start-v1.md#repair)、[第二批首矿](../../docs/features/factory-first-journey-core-start-v1.md#first-ore)和[第三批 A](../../docs/features/factory-first-journey-core-start-v1.md#batch-3a)在正式 Boot 显式选择 v6。普通新游戏和下方背包测试仍用 v5。
+[第一批维修](../../docs/features/factory-first-journey-core-start-v1.md#repair)、[第二批首矿](../../docs/features/factory-first-journey-core-start-v1.md#first-ore)和[第三批 A](../../docs/features/factory-first-journey-core-start-v1.md#batch-3a)在正式 Boot 显式选择 v6。[第三批 B](../../docs/features/factory-first-journey-core-start-v1.md#batch-3b)在同一世界确认西口送出后接到 v5。普通新游戏和下方背包测试仍用 v5。
 
 ```bash
 core_batch="ore_$(date +%Y%m%d_%H%M%S)"
@@ -57,6 +57,21 @@ line_batch="line_$(date +%Y%m%d_%H%M%S)"
 - [Boot 探针](core_line_scene_probe.gd)在 `core_line_scene/<随机批次>/` 分别验证回核心补装主炉和提前备炉，用定点、合成键鼠和模拟快进，检查取消、挡位、失焦、选路、F5 与继续。板材来自实际生产。未测真人步行或节奏。
 - 获窗口授权后可改用 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_line_scene_probe.gd`。同一窗口先跑 1920 × 1080，再跑 1100 × 720，每档独立批次，15 张原图放在各自的 `shots/`。两条路线各有一张专属装配页。详见[本次复核](../../docs/devlogs/2026-W52.md#core-line-a)。
 
+<a id="core-handoff"></a>
+
+### 首次送载体与同世界交接自动验证
+
+```bash
+handoff_batch="handoff_$(date +%Y%m%d_%H%M%S)"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/core_handoff_probe.gd -- write "$handoff_batch"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/core_handoff_probe.gd -- read "$handoff_batch"
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/core_handoff_scene_probe.gd
+```
+
+- [模型探针](core_handoff_probe.gd)只在新的 `core_handoff/<批次>/` 写样本。覆盖 15 条回程、交接前拒绝、逐字段比对和重复确认。读进程独立核对首板在途、入库、载体已上带、未保存退出、临时写入失败、主档无效、主档反向带、主备均无效八种结果。故障只注入本批测试档，读进程不改盘。
+- [Boot 探针](core_handoff_scene_probe.gd)复用 A 的定点施工、合成键鼠和模拟快进。在核心打开、取消、F5 存 v6，分别用 Enter 和鼠标启动。核对原世界、人物、生产设施和普通背包，等载体实收，查看仓库后收起，F5 存 v5 并继续。停在未取板。无窗口另查失效确认仍保留原面板和原因。
+- 获本轮窗口授权后执行 `"$GODOT" --windowed --max-fps 60 --path game --script res://tests/core_handoff_scene_probe.gd`。同一窗口依次跑 1920 × 1080 和 1100 × 720，分别在首板入库后和仍在途时确认。每档 17 张原图存入 `core_handoff_scene/<随机批次>/shots/`，见[验证记录](../../docs/devlogs/2026-W52.md#core-handoff)。
+
 ### 单核心真人试玩
 
 获本轮真人试玩授权后使用全新标识符。以下命令只记录阶段，不注入操作。
@@ -66,7 +81,10 @@ core_batch="manual_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --path game --script res://tests/slice_window_probe.gd -- core-review "$core_batch"
 ```
 
-确认菜单为「单核心开局 · 自产板回库」。按授权终点停止。第三批 A 从空背包开始，观察备炉选择、分流和北线预留、回程选路与实际入库能否看懂。仓库已收自产板、组装机就位且尚未送载体时按 F5 保存，退出后不重开。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。复核继续时保留原档，使用获准的独立副本。
+确认菜单为「单核心开局 · 首次送载体」。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。按授权终点保存关窗，退出后不重开。复核继续时保留原档，使用获准的独立副本。
+
+- 第三批 A 从空背包开始，观察备炉选择、分流和北线预留、回程选路与实际入库能否看懂。仓库已收自产板、组装机就位且尚未送载体时按 F5 保存。
+- 第三批 B 观察玩家能否判断载体从哪里送到哪里，取消后是否明白如何继续，以及开启西口、组装机实收、手动取板三者的区别。组装机实收 2 份载体且任务进入第 2 步后按 F5 保存，**停在取板前**。真人反馈和存档事实分别记录。
 
 <a id="inventory"></a>
 
@@ -182,6 +200,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 - **单核心 v6** 记录 `stage`、已采点数 `sites`、累计合成数 `crafted`、维修状态 `repaired`、可用电力 `kw`、面板状态 `inventory_open` 和存档序号 `sequence`。`ONLINE` 表示已修好且可合成或装配。另记装配 `assembled`、配电 `grid`、预览 `preview`、落位 `installed` 与出口实矿 `ore`。以 `FIRST_ORE` 和 `ore > 0` 确认首矿，保存另查序号变化和主档。日志无法区分拖入、点按钮或按键安装。
 - **第三批 A** 另查累计产矿 `mined`、装配 `furnace_frame` / `press_frame`、分流 `fork`、主炉 `primary`、组装机 `press` 和回程接通 `returned`。`refined` 只表示主炉完工，`received` 才是核心实收。`ready` 与 `LINE_READY` 要求已收板且交接设施齐备。另核对 F5 后的序号和主档。
+- **第三批 B** 对照 `supply_id`、西口 `feed_open` 和核心 `carrier_stock`。交接后另看 `carrier_transit`、组装机 `carrier_input`、`bag_plates` 和 `fed`。确认、实收、保存是三个事件，最终以主档和序号为准。
 - **扩建 v1–v5** 另记建造预览、库存、供电、完成面板与后续阶段。`bag_plates`、`fed` 分别表示随身板材数和已投进组装机的板数。下文中物流、加工和可选玩法的分项仅适用于扩建路径。
 - `elapsed_ms` 是本进程内进入世界后的累计墙钟毫秒数。人工窗口失焦时停止计时，回到前台重新采样，世界仍照常生产。用 `model_s` 看模拟时间，跨进程按同一世界的存档序号核对进度。
 - `totals_ms` 各项互斥。有实际位移计入 `walk`。启矿后到回程接通前的静止时间计入 `routing`，包含观察或读提示的时间。接好后在取板阶段静止且核心实存不足剩余需求时，按核心交互范围分为 `plates_near_core` 和 `plates_elsewhere`。静止等构件包、北仓首板分别计入 `packs`、`shipment`。完成面板关闭、靠近北仓且不足两板时的静止时间计入 `north_pickup`。接通化工线出料带至首份入仓前的静止时间计入 `catalyst_shipment`。制剂阶段在仓旁静止等料计入 `passage_materials`，处于 `WORK` 时静止计入 `passage_work`，其余静止时间计入 `other`。

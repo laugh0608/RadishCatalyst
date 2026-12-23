@@ -14,7 +14,7 @@ maintenance: living
 | --- | --- | --- |
 | 默认预置线 v5 | 生产物流牵头，能源、交互、存档、视觉协同 | [五步主线](factory-first-journey-guidance-v1.md#玩家路径和完成依据)按第二炉、交板和并网事实完成 |
 | 隔离 v6 第一、二批 | 生产物流牵头，能源负责复电与配电，交互和视觉保证能操作，存档负责恢复 | [修复](factory-first-journey-core-start-v1.md#repair)与[首矿](factory-first-journey-core-start-v1.md#first-ore)分别停下，前者不证明后者 |
-| 第三批 A / B / C 设计 | A、C 由生产物流牵头，B 由世界与存档牵头 | [A 自产板回库](factory-first-journey-core-start-v1.md#batch-3a) → [B 同世界交接](factory-first-journey-core-start-v1.md#batch-3b) → [C 扩建与继续](factory-first-journey-core-start-v1.md#batch-3c)。入口选择另评 |
+| 第三批 A / B / C | A、C 由生产物流牵头，B 由世界与存档牵头 | [A 自产板回库](factory-first-journey-core-start-v1.md#batch-3a) → [B 同世界交接](factory-first-journey-core-start-v1.md#batch-3b) → [C 扩建与继续](factory-first-journey-core-start-v1.md#batch-3c)。入口选择另评 |
 | 可选探索 | 科技成长与探索牵头，消耗与产出由生产物流结算，能源、交互、存档协同 | 领板与核心改装分两次确认，已完成的主线不回退 |
 
 <a id="production"></a>
@@ -82,7 +82,7 @@ maintenance: living
 | 子专题与合同 | 依赖与判据 |
 | --- | --- |
 | [正式 schema v1 与供给](../architecture/formal-game-runtime-v1.md#save-contract) | 以 [supply_id](../../game/scripts/save/README.md#首程供给)选择规则。校验模型事实、主备档和损坏恢复。旧 Demo 同号格式不互读 |
-| [隔离开局与交接设计](factory-first-journey-core-start-v1.md#save) | 先验证 v6 账，再验证送载体后的 v5 候选。任一步失败保持原世界和供给，禁止自动迁移旧档 |
+| [隔离开局与同世界交接](factory-first-journey-core-start-v1.md#save) | 先验证 v6 账，再验证送载体后的 v5 候选。任一步失败保持原世界和供给，禁止自动迁移旧档 |
 | [跨进程继续](../planning/formal-project-reset-v1.md#首程试玩与续档) | 各自核对装配、备料、扩建前和完成后指定节点，读档不重扣、不重发、不跳步 |
 
 联机属于[长期前置设计](../architecture/multiplayer-and-save-architecture.md)。存档演进随玩法验证，目标平台兼容在 [M6](../planning/roadmap.md#m6)集中复核。

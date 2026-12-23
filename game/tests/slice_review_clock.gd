@@ -72,7 +72,8 @@ func _process(_delta: float) -> void:
 	else:
 		event = [stage, step, phase, model.bag.get("crust_solvent", 0), boot.store.sequence, world.placement.active, world.completion_panel.visible,
 			mini(plates, Line.PLATES), mini(model.shipped(), north_threshold), model.linked(),
-			world._inventory_open(), model.bag.get("metal_plate", 0), model.plates_fed()]
+			world._inventory_open(), model.bag.get("metal_plate", 0), model.plates_fed(),
+			model.supply_id, model.core.items.get("porous_carrier", 0), model.entity_at(Line.PRESS).input.get("porous_carrier", 0)]
 	if previous_ms < 0 or event != last_event:
 		_report("start_or_resume" if previous_ms < 0 else "change")
 		last_event = event
@@ -107,6 +108,7 @@ func _report(event: String) -> void:
 	if model is Opening:
 		print("review ", JSON.stringify({
 			"event": event, "mode": "synthetic" if headless else "manual",
+			"supply_id": model.supply_id, "feed_open": model.started(), "carrier_stock": model.core.items.get("porous_carrier", 0),
 			"elapsed_ms": elapsed_ms, "totals_ms": totals, "stage": Stage.keys()[world.journey.stage],
 			"model_s": snappedf(model.time, 0.05), "sequence": boot.store.sequence,
 			"sites": model.collected.size(), "crafted": model.crafted, "repaired": model.core.repaired,
@@ -121,6 +123,9 @@ func _report(event: String) -> void:
 		return
 	print("review ", JSON.stringify({
 		"event": event, "mode": "synthetic" if headless else "manual",
+		"supply_id": model.supply_id, "feed_open": model.started(), "carrier_stock": model.core.items.get("porous_carrier", 0),
+		"carrier_input": model.entity_at(Line.PRESS).input.get("porous_carrier", 0),
+		"carrier_transit": model.entities.filter(func(e): return e.get("cargo") == "porous_carrier").size(),
 		"elapsed_ms": elapsed_ms, "totals_ms": totals,
 		"stage": Stage.keys()[world.journey.stage], "model_s": snappedf(model.time, 0.05),
 		"chemistry": Step.keys()[world.journey.chemistry.step], "catalyst": model.delivered,

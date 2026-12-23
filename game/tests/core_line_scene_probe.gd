@@ -3,6 +3,10 @@ extends "res://tests/core_start_scene_probe.gd"
 ## Real Boot UI and real factory ticks. Positions are set by the probe and
 ## production waits are accelerated. No stock, building or shipment is injected.
 func _run() -> void:
+	await _run_routes("core_line_scene", "Core line")
+
+
+func _run_routes(topic: String, label: String) -> void:
 	core_start = true
 	var windowed := DisplayServer.get_name() != "headless"
 	print("execution_mode=", "window" if windowed else "headless", " skipped_screenshots=", not windowed)
@@ -16,8 +20,8 @@ func _run() -> void:
 			root.size = Vector2i(1100, 720) if prepared else Vector2i(1920, 1080)
 			await process_frame
 			await process_frame
-		test_root = Paths.batch("core_line_scene")
-		print("Line Boot: ", test_root, " prepared=", prepared, " window=", root.size)
+		test_root = Paths.batch(topic)
+		print(label, " Boot: ", test_root, " prepared=", prepared, " window=", root.size)
 		if windowed:
 			shots = test_root.path_join("shots")
 			if DirAccess.make_dir_recursive_absolute(shots) != OK:
@@ -41,7 +45,7 @@ func _run() -> void:
 			await _to_core(prepared)
 		if not failures.is_empty():
 			break
-	print("Core line Boot: %d assertions, %d failures" % [checks, failures.size()])
+	print("%s Boot: %d assertions, %d failures" % [label, checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
 
@@ -206,6 +210,17 @@ func _to_core(prepared: bool) -> void:
 	await _shot("12-return")
 	await _key(KEY_ENTER)
 	expect(m.connected_corner() == Vector2i(-9, 19) and not m.line_complete(), "route alone is not receipt")
+	if failures.is_empty():
+		await _at_core(m, prepared)
+	if clock != null:
+		clock.free()
+	if failures.is_empty():
+		await _enter(false)
+		if world != null:
+			_check_continued()
+
+
+func _receive_and_install(m: Opening, prepared: bool) -> void:
 	if not failures.is_empty():
 		return
 	for i in 180:
@@ -219,22 +234,24 @@ func _to_core(prepared: bool) -> void:
 		await _place_press()
 		await _move(-8, 20.5)
 	expect(world.journey.stage == Stage.LINE_READY and m.line_complete(), "ready only after receipt and construction")
+
+
+func _at_core(m: Opening, prepared: bool) -> void:
+	await _receive_and_install(m, prepared)
 	await _shot("13-received")
 	await _key(KEY_F)
-	await _key(KEY_ENTER)
-	expect(not world.inventory.confirm.visible and not m.started() and m.bag.is_empty(), "read-only core")
+	expect(world.inventory.confirm.visible and not m.started() and m.bag.is_empty(), "opening stock does not send")
 	expect(world.inventory.process_state.text.contains("金属板 ×1"), "actual warehouse quantity")
 	await _shot("14-stock")
 	await _key(KEY_ESCAPE)
+	expect(not m.started() and m.core.items.porous_carrier == 2 and m.bag.is_empty(), "cancel feed")
 	await _key(KEY_F5)
 	expect(boot.store.sequence == 3 and world.target_label.text.contains("本段已保存"), "save receipt")
 	await _shot("15-saved")
-	if clock != null:
-		clock.free()
-	await _enter(false)
-	if world == null:
-		return
-	m = world.model
+
+
+func _check_continued() -> void:
+	var m: Opening = world.model
 	expect(m.line_complete() and m.material_balance().balanced and not m.started(), "restore line before feed")
 	expect(m.supply_id == Opening.Start.SUPPLY and m.core.items.porous_carrier == 2 and m.kits.belt == 187, "unchanged supply and cost")
 	expect(world.journey.stage == Stage.LINE_READY and not world.completion_panel.visible, "no v5 completion")

@@ -119,9 +119,9 @@ func objective() -> String:
 		Stage.TRUNK: return "在主炉旁按 B    ·    将出板干线铺到核心北侧"
 		Stage.RETURN: return "到核心北侧带尾按 B    ·    选择回库入口与拐点"
 		Stage.PRESS_SITE: return "前往核心西侧    ·    按 B 安装组装机与连接带"
-		Stage.WAIT_PLATE: return "回程已接通    ·    等待第一块自产板入库"
+		Stage.WAIT_PLATE: return "回程已接通    ·    可回核心按 F 送载体"
 		Stage.LINE_READY:
-			return "自产板已回库    ·    " + ("本段已保存" if receipt_saved else "按 F5 保存进度")
+			return "自产板已回库    ·    回核心按 F 送载体" + ("    ·    本段已保存" if receipt_saved else "")
 	return ""
 
 
@@ -162,9 +162,9 @@ func direction() -> String:
 				return "沿途采集%s，备组装机密封件    ·    " % Start.NAMES[Start.SITES[next_site()].item] + _bearing()
 			return _bearing()
 		Stage.WAIT_PLATE:
-			return _delivery()
+			return _delivery() if in_range() else _bearing()
 		Stage.LINE_READY:
-			return "核心实收 %d 块    ·    组装机已就位，尚未送出载体" % opening.core.items.metal_plate
+			return "核心实收 %d 块    ·    组装机已就位" % opening.core.items.metal_plate if in_range() else _bearing()
 	return _bearing()
 
 
@@ -185,6 +185,8 @@ func action() -> String:
 		var drop: Dictionary = Start.SITES[site]
 		return "F  采集%s ×%d" % [Start.NAMES[drop.item], drop.amount]
 	if opening.near_entity(opening.core):
+		if stage in [Stage.WAIT_PLATE, Stage.LINE_READY]:
+			return "F  查看载体输送    ·    F5  保存进度" if not receipt_saved else "F  查看载体输送"
 		if stage == Stage.GRID:
 			return "B  配电预览    ·    F  查看核心"
 		if not opening.next_frame().is_empty():

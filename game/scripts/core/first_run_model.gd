@@ -158,6 +158,8 @@ func check_restored_line() -> Dictionary:
 		return failure("载体输送或采集状态无效")
 	if not _valid_return():
 		return failure("主炉回程、传送带数量或核心收料记录不符")
+	if supply_id == SUPPLY and not _valid_press_belts():
+		return failure("组装机连接带方向、在途货物或载体数量不符")
 	if supply_id == SUPPLY and not _valid_plate_supply():
 		return failure("背包板材、在制投入或构件包数量与本次扩建不符")
 	var generator := entity_at(GENERATOR)
@@ -392,6 +394,23 @@ func plates_needed() -> int:
 	return PLATES - plates_fed() - bag.get("metal_plate", 0)
 
 
+func _valid_press_belts() -> bool:
+	var path := carrier_path()
+	var carriers: int = core.items.get("porous_carrier", 0)
+	for i in path.size():
+		var next: Vector2i = path[i + 1] if i + 1 < path.size() else PRESS
+		if not _belt_faces(path[i], next - path[i]):
+			return false
+		var cargo: String = entity_at(path[i]).cargo
+		if cargo not in ["", "porous_carrier"]:
+			return false
+		carriers += int(cargo == "porous_carrier")
+	var press := entity_at(PRESS)
+	carriers += press.input.get("porous_carrier", 0) + press.invested.get("porous_carrier", 0)
+	var remaining: int = PACKS - completed_by_recipe.construction_assembly
+	return carriers == remaining * recipes.construction_assembly.input.porous_carrier and _belt_faces(PACK_BELT, Vector2i.RIGHT)
+
+
 func _valid_plate_supply() -> bool:
 	var press := entity_at(PRESS)
 	var recipe: Dictionary = recipes.construction_assembly
@@ -412,7 +431,7 @@ func _valid_plate_supply() -> bool:
 		return false
 	var ready: int = completed_by_recipe.construction_assembly - assembly_counts.refinery * PACKS
 	var belt := entity_at(PACK_BELT)
-	if belt.get("type") != "belt" or belt.cargo not in ["", "construction_pack"]:
+	if belt.cargo not in ["", "construction_pack"]:
 		return false
 	return ready == core.items.get("construction_pack", 0) + press.output.get("construction_pack", 0) + int(belt.cargo == "construction_pack")
 

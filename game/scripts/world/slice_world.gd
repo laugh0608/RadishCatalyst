@@ -64,10 +64,6 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
-	journey = StartJourney.new(model) if model is StartJourney.Opening else Journey.new(model)
-	if journey.expanded:
-		placement = StartPlacement.new(model, font, sightlines) if journey is StartJourney else Placement.new(model, font, sightlines)
-		add_child(placement)
 	var colors := {"iron_ore": Color("d68a50"), "metal_plate": Color("a8deff"),
 		"porous_carrier": Color("c099ef"), "construction_pack": Color("65f6b4"),
 		"crystal": Color("31e4ef"), "catalyst": Color("ff9cc4")}
@@ -80,11 +76,25 @@ func _ready() -> void:
 	devices_root = Node3D.new()
 	devices_root.name = "Devices"
 	add_child(devices_root)
-	_rebuild_devices()
 	_build_marker()
 	_build_hud()
+	_bind_production()
+	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
+	_update_camera(0.0, true)
+	_update_hud(0.0)
+	if not store.last_warning.is_empty():
+		_toast(store.last_warning)
+
+
+func _bind_production() -> void:
+	journey = StartJourney.new(model) if model is StartJourney.Opening else Journey.new(model)
+	if journey.expanded:
+		placement = StartPlacement.new(model, font, sightlines) if journey is StartJourney else Placement.new(model, font, sightlines)
+		add_child(placement)
 	if journey is StartJourney:
-		inventory = StartInventory.new(journey, font)
+		var opening_panel := StartInventory.new(journey, font)
+		opening_panel.handoff_requested.connect(_handoff)
+		inventory = opening_panel
 		hint.text = "WASD 移动 · 滚轮缩放 · I 背包与合成 · F 交互 · B 建造 · F5 保存"
 	elif model is Line and (model.supply_id == Line.SUPPLY or model.has_catalyst_line()):
 		inventory = Inventory.new(journey, font)
@@ -92,12 +102,26 @@ func _ready() -> void:
 	if inventory != null:
 		inventory.transferred.connect(_update_quest)
 		hud.add_child(inventory)
-	player.position = Vector3(float(model.actor.x), 0.0, float(model.actor.z))
 	last_revision = model.revision
-	_update_camera(0.0, true)
-	_update_hud(0.0)
-	if not store.last_warning.is_empty():
-		_toast(store.last_warning)
+	_rebuild_devices()
+
+
+func _handoff() -> void:
+	if not inventory is StartInventory or not inventory.visible:
+		return
+	var result: Dictionary = store.prepare_handoff(model)
+	if not result.ok:
+		inventory.show_handoff_error(result.reason)
+		return
+	# Close the old page before replacing its bindings. A second Enter must
+	# not take plates, and cargo lights must follow the adopted entities.
+	inventory.close()
+	inventory.queue_free()
+	placement.cancel()
+	placement.queue_free()
+	model = result.model
+	_bind_production()
+	_toast("核心西口已开启，载体正送往组装机。按 F5 保存进度。")
 
 
 func _process(delta: float) -> void:
@@ -260,7 +284,7 @@ func _build_ground() -> void:
 	var mesh := PlaneMesh.new()
 	# The v6 grid overview looks beyond the normal follow camera. Only
 	# extend the background, leaving map and construction bounds unchanged.
-	mesh.size = Vector2(192, 128) if journey is StartJourney else Vector2(128, 128)
+	mesh.size = Vector2(192, 128) if model is StartJourney.Opening else Vector2(128, 128)
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://assets/shaders/graybox_grid.gdshader")
 	var ground := MeshInstance3D.new()
@@ -794,37 +818,8 @@ func _update_hud(delta: float) -> void:
 	var direction := journey.direction()
 	if not browsing and not direction.is_empty():
 		target_label.text += "\n" + direction
-	inventory_label.text = "核心库存\n金属板  %d" % model.core.items.get("metal_plate", 0)
-	var state: Dictionary = model.power_state()
-	power_label.text = "电网  ·  kW\n负载 %.0f   可用 %.0f\n余量 %.0f   缺口 %.0f" % [
-		state.request_kw, state.available_kw, state.available_kw - state.supplied_kw, state.deficit_kw]
-	if journey is StartJourney:
-		inventory_label.text = journey.inventory_text()
-		power_label.text = journey.power_text()
-	elif journey.expanded:
-		inventory_label.text += "\n构件包  %d\n背包板材  %d" % [
-			model.core.items.get("construction_pack", 0), model.bag.get("metal_plate", 0)]
-		if journey.stage <= Stage.PROCESS:
-			var press: Dictionary = model.entity_at(Line.PRESS)
-			inventory_label.text += "\n组装机载体  %d\n主炉已产板  %d" % [
-				press.input.get("porous_carrier", 0), model.completed_by_recipe.direct_refining]
-			if journey.stage == Stage.PROCESS and press.processing:
-				inventory_label.text += "\n组装剩余  %d 秒" % ceili(model.recipes[press.recipe_id].seconds - press.progress)
-			elif journey.stage == Stage.RETURN:
-				var head: Dictionary = model.entity_at(Line.RETURN_HEAD)
-				inventory_label.text += "\n" + ("带尾有板，等待接通" if head.cargo == "metal_plate" else "回程带待接通")
-			elif journey.stage == Stage.PLATES:
-				var primary: Dictionary = model.entity_at(Line.PRIMARY)
-				inventory_label.text += "\n精炼余 %d 秒" % ceili(model.recipes[primary.recipe_id].seconds - primary.progress) if primary.processing else "\n主炉等待铁矿"
-		else:
-			inventory_label.text += "\n待建炉  %d\n北仓板材  %d" % [model.kits.refinery, model.shipped()]
-		var gen: Dictionary = model.entity_at(Line.GENERATOR)
-		power_label.text += "\n北线  ·  %s\n发电 %.0f   余 %d 秒" % [
-			"已并网" if model.linked() else "独立", state.sources[gen.id], ceili(model.seconds_left())]
-		if not journey.furnace.is_empty():
-			power_label.text += "\n新炉  " + model.feedback(journey.furnace).label
-		if journey.chemistry.step > ChemStep.OFFER:
-			inventory_label.text = journey.chemistry.inventory()
+	inventory_label.text = journey.inventory_text()
+	power_label.text = journey.power_text()
 	var nearby := journey.inventory_targets() if inventory != null else []
 	if browsing:
 		if inventory is StartInventory:

@@ -346,6 +346,26 @@ func line_complete() -> bool:
 	return core.items.get("metal_plate", 0) > 0 and not entity_at(PRESS).is_empty() and connected_corner() != Vector2i.ZERO
 
 
+## Arrival of the first plate is observable, not a condition for opening
+## the service belt. The codec checks the complete layout at confirmation.
+func handoff_offer() -> Dictionary:
+	if not near_entity(core):
+		return failure("请靠近基地核心")
+	if not core.repaired or not researched.has(Progression.ASSEMBLY):
+		return failure("请先修复核心")
+	if not entity_at(MINE).get("enabled", false):
+		return failure("请先启动铁矿采集器")
+	if entity_at(PRIMARY).is_empty() or connected_corner() == Vector2i.ZERO:
+		return failure("请先接通主炉回程")
+	if entity_at(PRESS).is_empty():
+		return failure("请先安装组装机与连接带")
+	if crafted != Start.FRAMES.size() + 1 or collected.size() != Start.SITES.size() or not bag.is_empty():
+		return failure("起步材料和机架尚未结清")
+	if started() or core.items.get("porous_carrier", 0) != PACKS:
+		return failure("核心西口或载体库存异常")
+	return success()
+
+
 func device_unlocked(type: String) -> bool:
 	return core.repaired and type in ["collector", "power_junction", "refinery", "assembler",
 		"belt", "splitter", "storage", Energy.GENERATOR]
@@ -383,7 +403,7 @@ func salvage(_id: int, _confirmed := false) -> Dictionary:
 
 
 func configure_output(_id: int, _port_id: String, _item: String, _enabled: bool) -> Dictionary:
-	return failure("核心暂未开放送出载体")
+	return failure("请在核心仓库确认送出载体")
 
 
 func transfer(_id: int, _item: String, _putting: bool, _all_items: bool) -> Dictionary:

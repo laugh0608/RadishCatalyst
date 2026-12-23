@@ -14,7 +14,7 @@ maintenance: living
 
 ## 当前交接
 
-[第三批 A 真人回板并保存](../devlogs/2026-W52.md#core-line-manual)已收口。隔离 v6 核心实收 5 块板，组装机就位，2 份载体尚未送出。原档未重开。下一步按[第三批 B](../features/factory-first-journey-core-start-v1.md#batch-3b)实现并验证首次送载体时的同世界交接与失败恢复，停在 v5 接手、尚未取板。默认新游戏保持 v5。[图上定位](../architecture/architecture-map.html#handoff) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
+[第三批 B 真人交接](../devlogs/2026-W52.md#core-handoff-manual)已实收 2 份载体。玩家主动继续扩建，副本主档序号 5、备份 4 均已并网。取板前存读仅有[自动证据](../devlogs/2026-W52.md#core-handoff)。补取板前真人保存需另获授权，从[第三批 A 序号 2](../devlogs/2026-W52.md#core-line-manual)新建独立副本，保留两批现有记录。[第三批 C](../features/factory-first-journey-core-start-v1.md#batch-3c)已有一次取投后并网的路线，待验分批取退投、扩建前与完成后继续。默认新游戏保持 v5。[图上定位](../architecture/architecture-map.html#handoff) · [当前顺位](current.md#next-actions) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

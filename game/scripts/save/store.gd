@@ -51,6 +51,14 @@ func create(model: RefCounted, name: String) -> Dictionary:
 	return saved
 
 
+## Prepare against this world's current identity. Only save() advances the
+## sequence, rotates the backup or clears a recovery warning.
+func prepare_handoff(model: RefCounted) -> Dictionary:
+	if not loaded or world_id.is_empty():
+		return _error("当前没有可交接的世界。")
+	return FormalCodec.prepare_handoff(model, world_id, title, sequence)
+
+
 func save(model: RefCounted) -> Dictionary:
 	if not loaded or world_id.is_empty():
 		return _error("当前没有可写的世界。")
