@@ -85,4 +85,4 @@ flowchart TB
 
 ## 入口
 
-[每日接手](daily-start.md) · [正式工程](../../game/README.md) · [正式美术](../design/formal-art-bible-v1.md) · [旧工程边界](../../legacy/README.md) · [历史专题](../archive/pre-formal/README.md) · [文档门禁](../STANDARDS.md#automation)
+[每日接手](daily-start.md) · [正式工程](../../game/README.md) · [正式美术](../design/formal-art-bible-v1.md) · [旧工程边界](legacy.md) · [历史专题](../archive/pre-formal/README.md) · [文档门禁](../STANDARDS.md#automation)

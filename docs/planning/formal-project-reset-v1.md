@@ -46,12 +46,11 @@ RadishCatalyst/
     assets/             # 新美术；旧 3D 原型只作占位
     tests/              # 内核、存档、正式 Boot 探针与隔离试玩
   client/               # 旧 Demo，暂留对照
-  legacy/               # 归档 / 弃用
-    README.md
+  legacy/               # Step 3 迁入旧线时创建（规则见 docs/planning/legacy.md）
     client-demo/        # 未来从 client/ 移入
     checks-2d/          # 旧 2D 检查
     assets-2d/          # 旧 2D 资源
-  docs/ scripts/ tools/ wiki/ official-tools/
+  docs/ scripts/ tools/ wiki/
 ```
 
 `legacy/` 收纳代码与资源；`docs/archive/` 继续收纳文档历史，两者不混。
@@ -60,7 +59,7 @@ RadishCatalyst/
 
 | 阶段 | 做什么 | 退出条件 |
 | --- | --- | --- |
-| 1 结构定稿 | 本文、`game/README.md`、`legacy/README.md`、`game/` 空骨架 | 布局、归档规则、第一里程碑明确 |
+| 1 结构定稿 | 本文、`game/README.md`、[旧线归档规则](legacy.md)、`game/` 空骨架 | 布局、归档规则、第一里程碑明确 |
 | 2 内核吸收 | 提取内核并对照，验证 10–15 分钟切片和跨进程续档 | 按 [M1 退出矩阵](current.md#第一里程碑)评审并明确确认 |
 | 3 归档旧线 | `client/`、旧 2D 检查、旧 2D 资产移入 `legacy/`；更新脚本 / 文档 / 根入口 | 旧 Demo 可从 `legacy/` 回查；`check-game` 成为主检查 |
 
@@ -111,5 +110,5 @@ RadishCatalyst/
 ## 文档路由
 
 - 正式项目入口：[game/README.md](../../game/README.md) · [运行时架构图](../architecture/formal-game-runtime-v1.md#runtime) · [接下来的事项](current.md#next-actions)
-- 归档规则：[legacy/README.md](../../legacy/README.md)
+- 归档规则：[docs/planning/legacy.md](legacy.md)
 - 旧 Demo 历史：[W48 周志](../devlogs/2026-W48.md)、[Demo 整合合同](../archive/pre-formal/features/factory-demo-integration-v1.md)、[归档的 2026-11-28 计划](../archive/planning-demo-v1/current-plan-2026-11-28.md)

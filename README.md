@@ -47,15 +47,12 @@ macOS / Linux / Git Bash / zsh 可执行：
 ## Repository Layout
 
 - `game/`：正式 Godot 客户端工程（唯一产品线）。
-- `client/`：旧 Demo 对照工程；内核提取通过后移入 `legacy/`。
-- `legacy/`：归档 / 弃用代码与资源。
-- `server/`：未来可选服务端或联机实验工程。
+- `client/`：旧 Demo 对照工程；Step 2 通过并确认归档后移入未来 `legacy/`。
 - `assets/`：可提交的源资产、设定图、音频源文件等。
 - `tools/`：项目脚本、数据处理、构建或导出辅助工具。
 - `scripts/`：仓库检查与自动化脚本。
-- `docs/`：策划、设计、架构、规划、参考与归档文档。
+- `docs/`：策划、设计、架构、规划、参考与归档文档（含尚未进入实现的[旧线归档](docs/planning/legacy.md)、[服务端](docs/planning/server.md)与[官方辅助工具](docs/planning/official-tools/README.md)规划）。
 - `wiki/`：未来面向玩家的 Wiki 源内容。
-- `official-tools/`：未来面向玩家的官方辅助工具。
 - `.github/`：PR 模板、GitHub Actions 和 ruleset 模板。
 
 ## License

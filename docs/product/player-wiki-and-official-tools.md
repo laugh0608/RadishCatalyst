@@ -4,7 +4,7 @@ maintenance: living
 
 # Player Wiki And Official Tools
 
-[玩家 Wiki](../../wiki/README.md) 目前收录旧二维工厂和旧纵切内容。[官方工具](../../official-tools/README.md)保留规划。以下是长期内容边界，正式首程的操作与供给以 [game/](../../game/README.md) 为准。
+[玩家 Wiki](../../wiki/README.md) 目前收录旧二维工厂和旧纵切内容。[官方工具](../planning/official-tools/README.md)保留规划，待进入实现阶段再创建顶层 `official-tools/`。以下是长期内容边界，正式首程的操作与供给以 [game/](../../game/README.md) 为准。
 
 ## 文档目的
 

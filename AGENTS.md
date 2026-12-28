@@ -68,7 +68,7 @@
 ## 本项目长期边界与领域红线
 
 - **3D 现行主线**：`RadishCatalyst / 异星催化` 以异星化工生产经营为核心（“基地服务冒险，冒险反哺基地”），产品方向见 `docs/product/production-centered-direction.md`，正式工程在 `game/`（Godot 4.x、GDScript 优先）。
-- **画面介质与目录边界**：三维工厂使用导入模型与 `Node3D`；程序绘制仅用于动态高亮、状态灯、选中描边与调试辅助；旧二维切片 `client/`（`TileMapLayer` / `Sprite2D`）不整包迁入，与 `wiki/`、`official-tools/`、`tools/` 各守职责。
+- **画面介质与目录边界**：三维工厂使用导入模型与 `Node3D`；程序绘制仅用于动态高亮、状态灯、选中描边与调试辅助；旧二维切片 `client/`（`TileMapLayer` / `Sprite2D`）不整包迁入，与 `wiki/`、`tools/` 各守职责（尚未进入实现的 `legacy/`、`server/`、`official-tools/` 规划统一留在 `docs/planning/`）。
 - **玩家实证与试玩止点**：玩家可见玩法、交互、HUD、场景、状态反馈与存读结果须按风险补正式 `Boot`、有窗口截图与人工路径证据；试玩按约定终点停止。
 - **两轮失败止损**：连续两次同类实机失败后必须停手复盘，按 [Development Decision Gates](docs/process/development-decision-gates.md) 升级给 `萝卜SAMA` 裁决路线。
 

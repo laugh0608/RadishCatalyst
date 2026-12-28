@@ -1,0 +1,6 @@
+# Radish repository layout policy
+version	1.0.0
+baseline	703900fca38486cc1d0acc8e6155bc7b8c469833
+# Milestone-gated transition notes (no check.sh rule violations):
+# - client/: retained as Step 2 parity baseline until M1 & Step 2 exit and Step 3 archive are approved (see docs/planning/current.md).
+# - game/ slice_* files: deferred until Godot launch authorization is granted for full rename and probe re-verification.

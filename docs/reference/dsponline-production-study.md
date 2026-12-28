@@ -25,6 +25,6 @@ authority: reference
 
 ## 对官方工具的启发
 
-工艺链规划器可沿「目标速率 → 配方 → 设备、原料及副产物」展开。这适合静态 Web。用本项目现行配方说明板材与矿渣联产、矿渣回用和多孔载体产量，帮助玩家在搭线前估算供料与去向。游戏内仍由当前设备、线路、缓冲和电网证明实际产出。工具排期见[官方工具策略](../../official-tools/docs/tooling-strategy.md#process-chain-planner)。
+工艺链规划器可沿「目标速率 → 配方 → 设备、原料及副产物」展开。这适合静态 Web。用本项目现行配方说明板材与矿渣联产、矿渣回用和多孔载体产量，帮助玩家在搭线前估算供料与去向。游戏内仍由当前设备、线路、缓冲和电网证明实际产出。工具排期见[官方工具策略](../planning/official-tools/tooling-strategy.md#process-chain-planner)。
 
 正式客户端按现行 Godot 3D 基线推进，借鉴时使用自有规则和实现。DSPO 的原创代码、文档和资产按 PolyForm Noncommercial 1.0.0 提供，商业使用须单独取得书面授权。[当前规划](../planning/current.md) · [DSPO 商业使用说明](https://github.com/snowsnow0926/DSPONLINE/blob/baff972821237835381c8f7ea40960ad8138f477/COMMERCIAL_USE.md)

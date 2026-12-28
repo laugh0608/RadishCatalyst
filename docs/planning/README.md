@@ -4,6 +4,7 @@
 - [产品路线图 M1–M6](roadmap.md) · [六大能力与子专题](../features/capability-map.md)
 - [工程重置与三步迁移](formal-project-reset-v1.md#三步迁移) · [架构与进度图](../architecture/architecture-map.html)
 - [第一里程碑退出矩阵](current.md#第一里程碑) · [里程碑复核清单](milestone-review-checklist.md) · [验证记录](../devlogs/README.md)
+- [旧线归档规则](legacy.md) · [服务端规划](server.md) · [官方辅助工具规划](official-tools/README.md)
 
 ## 历史规划
 

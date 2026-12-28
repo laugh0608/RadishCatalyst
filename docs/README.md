@@ -16,5 +16,5 @@
 - [长期决策](adr/README.md) · [参与贡献](../CONTRIBUTING.md) · [行为准则](../CODE_OF_CONDUCT.md) · [安全策略](../SECURITY.md)
 - [开发周志](devlogs/README.md) · 决策与实测记录
 - [参考资料](reference/README.md) · [历史归档](archive/README.md)
-- [旧工程](../client/README.md) · [归档边界](../legacy/README.md) · [开发工具](../tools/README.md)
-- [玩家知识库](../wiki/README.md) · [官方辅助工具](../official-tools/README.md) · [许可](../LICENSE)
+- [旧工程](../client/README.md) · [归档边界](planning/legacy.md) · [开发工具](../tools/README.md)
+- [玩家知识库](../wiki/README.md) · [官方辅助工具](planning/official-tools/README.md) · [许可](../LICENSE)
