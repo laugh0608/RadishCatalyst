@@ -14,11 +14,11 @@ maintenance: living
 
 ## 当前交接
 
-**M1 与 Step 2 已确认退出，Step 3 旧线归档已完成。** 萝卜SAMA接受熟悉玩家用时偏差并保留新玩家节奏待盲测解冻后复核；原 `client/` 已迁至 `legacy/client-demo/`，旧二维检查迁至 `legacy/checks-2d/`，正式主静态检查为 `./scripts/check-game.sh`。
+**M1 与 Step 2 已确认退出，Step 3 旧线归档与 `game/` 领域语义化重命名均已完成。** 萝卜SAMA接受熟悉玩家用时偏差并保留新玩家节奏待盲测解冻后复核；原 `client/` 已迁至 `legacy/client-demo/`，旧二维检查迁至 `legacy/checks-2d/`，`game/` 45 个 `slice_*` 文件已更名并通过 12 项无窗口探针回归（2,640/0），正式主静态检查为 `./scripts/check-game.sh`。
 
-当前推进：`game/` 内 `slice_*` 场景、脚本与探针领域语义化重命名及授权无窗口探针复验；完成后再单独评审[产品 M2](roadmap.md#m2)的产线瓶颈与调整收益。
+下一步：单独评审[产品 M2 生产经营闭环](roadmap.md#m2)立项，从已并网的双炉产线出发核对瓶颈识别与调整收益。
 
-[Step 3 归档周志](../devlogs/2026-W53.md#step3-archive) · [M1 评审记录](../devlogs/2026-W52-verification.md#m1-step2-review) · [图上定位](../architecture/architecture-map.html#archive) · [退出矩阵](current.md#第一里程碑)
+[W53 归档与重命名周志](../devlogs/2026-W53.md#game-semantic-rename) · [M1 评审记录](../devlogs/2026-W52-verification.md#m1-step2-review) · [图上定位](../architecture/architecture-map.html#archive) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 

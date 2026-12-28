@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SliceSetup := preload("res://scripts/world/slice_setup.gd")
+const WorldSetup := preload("res://scripts/world/world_setup.gd")
 const FormalCodec := preload("res://scripts/save/formal_codec.gd")
 const Store := preload("res://scripts/save/store.gd")
 
@@ -21,10 +21,10 @@ func expect(condition: bool, label: String) -> void:
 
 
 func _run() -> void:
-	var fresh := SliceSetup.build()
+	var fresh := WorldSetup.build()
 	expect(fresh.supply_id == fresh.Start.SUPPLY and not fresh.core.repaired, "default dormant core")
 	expect(fresh.entities.size() == 1 and fresh.bag.is_empty(), "no prebuilt equipment or supplies in bag")
-	var built := SliceSetup.build_prebuilt()
+	var built := WorldSetup.build_prebuilt()
 	expect(built.ok, "build: " + str(built.get("reason", "")))
 	print("slice setup: built ", built.ok)
 	if not built.ok:

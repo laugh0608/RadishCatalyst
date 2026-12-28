@@ -1,4 +1,4 @@
-extends "res://tests/slice_journey_probe.gd"
+extends "res://tests/factory_journey_probe.gd"
 
 ## Three new processes start from a byte-for-byte copy of the completed
 ## journey. The original checkpoint remains usable by the scene probes.
@@ -30,7 +30,7 @@ func _run() -> void:
 		quit(1)
 		return
 	line = world.journey.chemistry.line
-	var clock := preload("res://tests/slice_review_clock.gd").new(boot)
+	var clock := preload("res://tests/review_clock.gd").new(boot)
 	root.add_child(clock)
 	await process_frame
 	_record_chemistry("continue")

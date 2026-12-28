@@ -1,4 +1,4 @@
-extends "res://scripts/world/slice_journey.gd"
+extends "res://scripts/world/factory_journey.gd"
 
 const Opening := preload("res://scripts/core/core_start_model.gd")
 const Start := Opening.Start

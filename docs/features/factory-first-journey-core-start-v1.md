@@ -81,7 +81,7 @@ statusNote: 普通新游戏采用 v6 单核心开局，确认送载体后接入 
 
 ### 在现有地图施工
 
-按[首程布置](../../game/scripts/world/slice_setup.gd)和[现有机位](../../game/scripts/core/first_run_model.gd)离线复算。第三批 A 的实测范围见[正式 Boot 与窗口记录](../devlogs/2026-W52.md#core-line-a)。北炉与并网的[第三批 C 记录](../devlogs/2026-W52.md#core-expansion)另列。
+按[首程布置](../../game/scripts/world/world_setup.gd)和[现有机位](../../game/scripts/core/first_run_model.gd)离线复算。第三批 A 的实测范围见[正式 Boot 与窗口记录](../devlogs/2026-W52.md#core-line-a)。北炉与并网的[第三批 C 记录](../devlogs/2026-W52.md#core-expansion)另列。
 
 | 工程 | 消耗或约束 |
 | --- | --- |
@@ -107,9 +107,9 @@ statusNote: 普通新游戏采用 v6 单核心开局，确认送载体后接入 
 
 ### 已接入的职责
 
-- [首程初始化](../../game/scripts/world/slice_setup.gd)按新供给只建核心。[单核心模型](../../game/scripts/core/core_start_model.gd)处理采集、合成、维修、机架装配、配电与设备落位。手工采集和起步装配不记入工业产量，启动后的铁矿由同一生产内核按实际供电采出。
+- [首程初始化](../../game/scripts/world/world_setup.gd)按新供给只建核心。[单核心模型](../../game/scripts/core/core_start_model.gd)处理采集、合成、维修、机架装配、配电与设备落位。手工采集和起步装配不记入工业产量，启动后的铁矿由同一生产内核按实际供电采出。
 - [电网容量](../../game/scripts/core/power_grid.gd)和[核心反馈](../../game/scripts/core/integrated_model.gd)共用核心容量判定，修复后立即刷新实际电网。旧供给保持原容量。
-- [场景](../../game/scripts/world/slice_world.gd)、[背包](../../game/scripts/world/core_start_inventory.gd)、[旅程](../../game/scripts/world/core_start_journey.gd)与[试玩计时](../../game/tests/slice_review_clock.gd)都能在只有核心时工作。修好后按背包、构件、电网与采集器实际状态更新目标，首矿须看出口实物。接带后另看累计矿量、主炉产量和仓库实收。
+- [场景](../../game/scripts/world/factory_world.gd)、[背包](../../game/scripts/world/core_start_inventory.gd)、[旅程](../../game/scripts/world/core_start_journey.gd)与[试玩计时](../../game/tests/review_clock.gd)都能在只有核心时工作。修好后按背包、构件、电网与采集器实际状态更新目标，首矿须看出口实物。接带后另看累计矿量、主炉产量和仓库实收。
 - [存档编解码](../../game/scripts/save/formal_codec.gd)只为新供给要求起步字段。缺字段、未知点位、账实不符、配电不完整、设备移位或无设备却有产矿记录等情况均拒绝载入。[产线校验](../../game/scripts/save/core_line_state.gd)按固定段、可选回程、批次与库存核对中间状态。普通 Boot 新建、继续均支持 v6。继续按存档自身的供给恢复，包括 v5 主档损坏后读取的 v6 备份。自动探针和试玩只使用指定隔离目录。
 
 <a id="batches"></a>
@@ -170,7 +170,7 @@ A 段已真人回板并保存，B 段已真人交接，C 段已有真人并网�
 
 沿用正式 Boot 和现有三维世界，全程保留同一世界标识、玩家和存档序号。交接时只替换已校验的生产模型及依赖它的操作界面。保存成功后才更新主档。[自动存读与宽窄窗口](../devlogs/2026-W52.md#core-handoff)已覆盖首板在途和已入库两条路线。[真人副本](../devlogs/2026-W52.md#core-handoff-manual)从 A 序号 2 继续，玩家确认去向、实收和取板时机都清楚。收到两份后主动继续，取板前未保存。若需靠重建产线、补发物料或放宽旧档校验才能继续，停止并复盘。
 
-- **世界与存档牵头。** [Store](../../game/scripts/save/store.gd) 用当前世界身份生成独立快照。[编解码](../../game/scripts/save/formal_codec.gd)依次核对 v6 起步账和开西口后的 v5 候选。通过后[场景](../../game/scripts/world/slice_world.gd)沿用玩家与镜头，更新旅程、建造、背包和货物显示。复核停在组装机实收 2 份载体，v5 已接手、尚未取板。
+- **世界与存档牵头。** [Store](../../game/scripts/save/store.gd) 用当前世界身份生成独立快照。[编解码](../../game/scripts/save/formal_codec.gd)依次核对 v6 起步账和开西口后的 v5 候选。通过后[场景](../../game/scripts/world/factory_world.gd)沿用玩家与镜头，更新旅程、建造、背包和货物显示。复核停在组装机实收 2 份载体，v5 已接手、尚未取板。
 - 取消、缺前置、校验失败均不扣料、不切换。重复确认不重发。交接前后的存档分别独立读回，覆盖保存失败、损坏主档与可用备份、主备均不可读。磁盘以最后成功保存的状态为准。
 - 复核旧供给仍按原身份加载。原 v5 预置线仍先送载体再启矿，不能要求从 v6 交接来的世界再启一次矿。该次世界内切换不改变默认新游戏。
 

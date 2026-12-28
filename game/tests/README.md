@@ -10,22 +10,22 @@
 GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path game --script res://tests/kernel_probe.gd
 "$GODOT" --headless --path game --script res://tests/save_probe.gd
-"$GODOT" --headless --path game --script res://tests/slice_setup_probe.gd
+"$GODOT" --headless --path game --script res://tests/world_setup_probe.gd
 "$GODOT" --headless --path game --script res://tests/first_run_probe.gd
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/first_return_probe.gd
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/first_catalyst_probe.gd
 "$GODOT" --headless --max-fps 60 --path game --script res://tests/first_passage_probe.gd
-"$GODOT" --headless --path game --script res://tests/slice_scene_probe.gd
+"$GODOT" --headless --path game --script res://tests/factory_scene_probe.gd
 ```
 
 - `kernel_probe` 复核基础产线、物料守恒与旧 V1 / V9 codec 夹具。`legacy_save/` 只用于测试。
 - `save_probe` 复核正式 schema v1、首帧与续跑、摘要与主档同时损坏时的备份发现、同秒和同时间排序、摘要身份错配。故障注入仅针对新建测试档。
-- `slice_setup_probe` 复核默认新档的停机核心与空背包，另验 v5 预置生产、守恒和读回后 30 秒的状态一致性。
+- `world_setup_probe` 复核默认新档的停机核心与空背包，另验 v5 预置生产、守恒和读回后 30 秒的状态一致性。
 - `first_run_probe` 复核真实耗材、供电、非法放置、单侧接带、断电、并网、燃料耗尽、异常存档及各中间状态的往返。另逐格反转 v5 固定矿带，核对拒读。电芯耗尽先应急并网时，仍须北仓实收才算完成。
 - `first_return_probe` 让未接通的主炉先生产 108 秒。从有货排队的同一状态分别铺设 15 条可选路线，验证扣料与流向、三种接收端口、存读继续、错误方向、带尾缺失、重复确认、非法施工和旧供给。
 - `first_catalyst_probe` 从真实首程生产准备北仓两块板，验证旧供给、领空续档、唯一取样、背包付款、两处晶矿六种布局、分段施工、断电暂停与恢复、错误档、在途与入仓。显式推进模拟时间，断电只注入到测试模型。
 - `first_passage_probe` 检查改装前后供给、两矿八个制剂机位、整批领料、分次取料与续批、停电、四份开路、单次采集、三份入包、在制与待取存读以及异常档。
-- `slice_scene_probe` 先在空批次建 v5 预置档，再从正式 Boot 点「继续」进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。对照组装机远近标记、北线炉预览、空口、仅接进料、两端接通和重进后的标识。人物定点和模型快进仅作定向检查。
+- `factory_scene_probe` 先在空批次建 v5 预置档，再从正式 Boot 点「继续」进入世界，检查接带预览中保存并继续、选错出料口、三档缩放、取消、接通、放炉前继续和并网后继续。对照组装机远近标记、北线炉预览、空口、仅接进料、两端接通和重进后的标识。人物定点和模型快进仅作定向检查。
 
 <a id="core-start"></a>
 
@@ -81,7 +81,7 @@ handoff_batch="handoff_$(date +%Y%m%d_%H%M%S)"
 
 ```bash
 core_batch="manual_$(date +%Y%m%d_%H%M%S)"
-"$GODOT" --path game --script res://tests/slice_window_probe.gd -- core-review "$core_batch"
+"$GODOT" --path game --script res://tests/factory_window_probe.gd -- core-review "$core_batch"
 ```
 
 确认菜单为「单核心开局 · 自建产线」。`core-review` 只区分试玩目录。存档位于 `tools/runtime-intake/review-worlds/formal-first-run-core-<批次>/`。按授权终点保存关窗，退出后不重开。复核继续时保留原档，使用获准的独立副本。
@@ -100,12 +100,12 @@ core_batch="manual_$(date +%Y%m%d_%H%M%S)"
 inventory_batch="transfer_$(date +%Y%m%d_%H%M%S)"
 "$GODOT" --headless --path game --script res://tests/first_inventory_probe.gd -- write "$inventory_batch"
 "$GODOT" --headless --path game --script res://tests/first_inventory_probe.gd -- read "$inventory_batch"
-"$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_inventory_probe.gd
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/inventory_scene_probe.gd
 ```
 
 - 写入使用全新标识符。读回使用同一批次的 `inventory/<批次>/`。部分领取、投 1 块后退回余量、首批在制、首包在途各保存一个独立世界。第二个进程逐档检查剩余需求、补料、两包回库、装配和守恒。另查 v2 原操作、非法数量、容量、超领与旁路拒绝。
 - 场景探针在 `inventory_scene/<随机批次>/` 创建预置 v5 后点「继续」，用定点、快进和合成键鼠检查 I、F、Tab、仓库双向拖放、拖板入组装机、按量确认、失焦保留面板和选量、库存变化、F5 存读、自动回库和端口位置。生产推进要跨过模拟刻度。无窗口时另查缺载体和出口阻塞的提示，断开测试组装机电源再恢复，核对批次和进度。
-- 窗口验证另需明确授权，命令为 `"$GODOT" --windowed --resolution 1440x810 --max-fps 60 --path game --script res://tests/slice_inventory_probe.gd`。自动设置 1920 × 1080、1100 × 720 两档窗口，保留原比例，截图为视口内容。PNG 位于本批次 `shots/`，覆盖菜单、取板、拖放、查包、整批和少量投板、补领与加工。合成失焦后，确认面板未关闭、原选择和数量保留、松手不扣板。实际窗口失焦会终止自动截图，切换应用的真实体验需另行手测。对照[首次实测](../../docs/devlogs/2026-W51.md#inventory-runtime)与[拖放修正后复测](../../docs/devlogs/2026-W51.md#inventory-manual)，与真人试玩分列。
+- 窗口验证另需明确授权，命令为 `"$GODOT" --windowed --resolution 1440x810 --max-fps 60 --path game --script res://tests/inventory_scene_probe.gd`。自动设置 1920 × 1080、1100 × 720 两档窗口，保留原比例，截图为视口内容。PNG 位于本批次 `shots/`，覆盖菜单、取板、拖放、查包、整批和少量投板、补领与加工。合成失焦后，确认面板未关闭、原选择和数量保留、松手不扣板。实际窗口失焦会终止自动截图，切换应用的真实体验需另行手测。对照[首次实测](../../docs/devlogs/2026-W51.md#inventory-runtime)与[拖放修正后复测](../../docs/devlogs/2026-W51.md#inventory-manual)，与真人试玩分列。
 
 <a id="core-expansion"></a>
 
@@ -155,7 +155,7 @@ logs="$PWD/tools/runtime-intake/check-runs/formal-first-run/$batch"
 ```bash
 batch="journey_$(date +%Y%m%d_%H%M%S)"
 for mode in prepare build continue; do
-  "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_journey_probe.gd -- "$mode" "$batch" || break
+  "$GODOT" --headless --max-fps 60 --path game --script res://tests/factory_journey_probe.gd -- "$mode" "$batch" || break
 done
 ```
 
@@ -169,16 +169,16 @@ done
 
 ```bash
 for mine in north south; do
-  "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- "$mine" "$batch" || break
+  "$GODOT" --headless --max-fps 60 --path game --script res://tests/catalyst_scene_probe.gd -- "$mine" "$batch" || break
   for mode in sample line receive; do
-    "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_catalyst_journey_probe.gd -- "$mode" "$mine" "$batch" || break 2
+    "$GODOT" --headless --max-fps 60 --path game --script res://tests/catalyst_journey_probe.gd -- "$mode" "$mine" "$batch" || break 2
   done
 done
 ```
 
 - 定向检查使用 `catalyst/<随机批次>/`，包括合成键鼠、指定站位和显式推进。检查领板确认、F 查看、领取前后保存、失焦取消、站位冲突、三档缩放选址、鼠标确认与催化剂在途、入仓后继续。西南线另取板材经过仓后的同一刻，在三档缩放下检查两个带格的带面与货物视线。
 - 自然路线按顺序使用 `catalyst-natural/<矿点>/<batch>/`，每个起点批次的每处矿点只运行一轮。三个新进程复用正式 Boot 合成点击与移动，不改坐标、时钟或库存。分别保存取样后、出货未到仓、入仓后进度。重进时核对首帧生产状态，实际收货后再观察两批，原主炉和北仓均须继续收板。
-- 取得本批窗口复核授权后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_catalyst_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
+- 取得本批窗口复核授权后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/catalyst_scene_probe.gd -- south "$batch"`，可选 `north`。等普通窗口首次进入前台，失焦停止。原图位于 `assets/art-intake/<日期>-catalyst-preview/<批次>/`。须实际审阅，以上检查均不代表真人体验。
 
 ## 制剂与外矿道
 
@@ -187,16 +187,16 @@ done
 ```bash
 trip="passage_$(date +%Y%m%d_%H%M%S)"
 for mine in north south; do
-  "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_passage_probe.gd -- "$mine" "$batch" || break
+  "$GODOT" --headless --max-fps 60 --path game --script res://tests/passage_scene_probe.gd -- "$mine" "$batch" || break
   for mode in refit open return continue; do
-    "$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_passage_journey_probe.gd -- "$mode" "$mine" "$batch" "$trip" || break 2
+    "$GODOT" --headless --max-fps 60 --path game --script res://tests/passage_journey_probe.gd -- "$mode" "$mine" "$batch" "$trip" || break 2
   done
 done
 ```
 
 - 定向检查写入 `passage/<随机批次>/`，使用合成键鼠、定点移动和显式模拟。核对改装确认、取消、三档缩放选址、原料与待取成品、通路外观、往返指路和续档。无窗口模式另验失焦通知、额外保存点和右键取消。
 - 自然路线写入 `passage-natural/<矿点>/<trip>/`。四次独立 Boot 依次从投产档、试制中、矿口东侧携带富晶、回报已取开始。按自然时钟行走、等料、生产，用 F5 保存。逐次比对首帧和磁盘状态，末次还要看到原线再到两批、背包保持三份。
-- 取得本批窗口复核授权后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/slice_passage_probe.gd -- south "$batch"`，矿点也可用 `north`。普通窗口首次获得焦点后才点击，失焦中断。原图位于 `assets/art-intake/<日期>-passage-preview/<批次>/`，人工审阅与真人操作分列。
+- 取得本批窗口复核授权后运行 `"$GODOT" --windowed --resolution 1440x900 --max-fps 60 --path game --script res://tests/passage_scene_probe.gd -- south "$batch"`，矿点也可用 `north`。普通窗口首次获得焦点后才点击，失焦中断。原图位于 `assets/art-intake/<日期>-passage-preview/<批次>/`，人工审阅与真人操作分列。
 
 ## 两处晶矿的内核对照
 
@@ -217,7 +217,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 ## 窗口截图
 
 ```bash
-"$GODOT" --path game --script res://tests/slice_window_probe.gd
+"$GODOT" --path game --script res://tests/factory_window_probe.gd
 ```
 
 窗口复用预置 v5「继续」的定向流程，输出至 `assets/art-intake/<日期>-first-run-preview/<批次>/`。检查按钮和 HUD、带尾积货、拐点选区、进料与出料口、三档缩放、设备遮挡、无效和有效选址、投产、并网和完成后继续的原图。人工首玩独立记录。结果见 [W50 周志](../../docs/devlogs/2026-W50.md#first-return)。
@@ -225,8 +225,8 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 ### 核心北侧入料带遮挡
 
 ```bash
-"$GODOT" --headless --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
-"$GODOT" --max-fps 60 --path game --script res://tests/slice_sightlines_probe.gd
+"$GODOT" --headless --max-fps 60 --path game --script res://tests/sightlines_probe.gd
+"$GODOT" --max-fps 60 --path game --script res://tests/sightlines_probe.gd
 ```
 
 从正式 Boot 继续隔离的预置 v5 档，定点检查空载、角色全遮、半遮、走出、按住 Alt、松开和失焦。核对[组装机与设备出入口](../../docs/devlogs/2026-W51.md#port-review)时，从机前 `(-15.8, 26.6)` 和交板处 `(-14, 23)` 检查机后五格横带、组装机四个口和核心西侧两个接通口。
@@ -236,7 +236,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 ## 隔离试玩
 
 ```bash
-/Applications/Godot.app/Contents/MacOS/Godot --path game --script res://tests/slice_window_probe.gd -- review
+/Applications/Godot.app/Contents/MacOS/Godot --path game --script res://tests/factory_window_probe.gd -- review
 ```
 
 `review` 与 [core-review](#单核心真人试玩) 的「新游戏」均创建默认 v6，「继续」按存档供给恢复。两种入口均由玩家手动选择「新游戏」或「继续」。此模式不注入输入、不快进、不自动退出。默认目录为 `tools/runtime-intake/review-worlds/formal-first-run/`。可用 `-- review <batch_identifier>` 指定同级独立目录 `formal-first-run-<batch_identifier>/`，批次名须为合法标识符。同一轮新建后继续用同一批次。复核保留的人工档时，另取批次，只复制一个目标世界的主档、备份（如有）和摘要，核对哈希后从副本继续。
@@ -245,7 +245,7 @@ probe="$PWD/tools/check-formal-catalyst-parity.gd"
 
 ### 如何读首玩计时
 
-隔离试玩和自然路线共用 [slice_review_clock.gd](slice_review_clock.gd)。仅旧整合供给 `factory_integrated_starter_v1` 跳过计时。首程 v1–v6 均计时，包括预置 v5。单核心交接时计时不中断。用 `manual` 和 `synthetic` 区分人工试玩与无窗口模拟。每次启动使用独立日志。计时器只打印阶段与状态，不记录按键或鼠标轨迹，不写入存档。
+隔离试玩和自然路线共用 [review_clock.gd](review_clock.gd)。仅旧整合供给 `factory_integrated_starter_v1` 跳过计时。首程 v1–v6 均计时，包括预置 v5。单核心交接时计时不中断。用 `manual` 和 `synthetic` 区分人工试玩与无窗口模拟。每次启动使用独立日志。计时器只打印阶段与状态，不记录按键或鼠标轨迹，不写入存档。
 
 - **单核心 v6** 记录 `stage`、已采点数 `sites`、累计合成数 `crafted`、维修状态 `repaired`、可用电力 `kw`、面板状态 `inventory_open` 和存档序号 `sequence`。`ONLINE` 表示已修好且可合成或装配。另记装配 `assembled`、配电 `grid`、预览 `preview`、落位 `installed` 与出口实矿 `ore`。以 `FIRST_ORE` 和 `ore > 0` 确认首矿，保存另查序号变化和主档。日志无法区分拖入、点按钮或按键安装。
 - **第三批 A** 另查累计产矿 `mined`、装配 `furnace_frame` / `press_frame`、分流 `fork`、主炉 `primary`、组装机 `press` 和回程接通 `returned`。`refined` 只表示主炉完工，`received` 才是核心实收。`ready` 与 `LINE_READY` 要求已收板且交接设施齐备。另核对 F5 后的序号和主档。

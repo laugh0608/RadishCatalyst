@@ -1,9 +1,9 @@
 extends SceneTree
 
-const Setup := preload("res://scripts/world/slice_setup.gd")
+const Setup := preload("res://scripts/world/world_setup.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Codec := preload("res://scripts/save/formal_codec.gd")
-const Journey := preload("res://scripts/world/slice_journey.gd")
+const Journey := preload("res://scripts/world/factory_journey.gd")
 const ID := "0123456789abcdef0123456789abcdef"
 
 var checks := 0

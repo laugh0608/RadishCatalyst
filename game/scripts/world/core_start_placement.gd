@@ -1,4 +1,4 @@
-extends "res://scripts/world/slice_placement.gd"
+extends "res://scripts/world/factory_placement.gd"
 
 ## Fixed groups use the same plan as construction. The adjustable final
 ## stretch uses the existing return preview, including its inlet checks.

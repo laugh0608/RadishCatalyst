@@ -1,4 +1,4 @@
-extends "res://tests/slice_scene_probe.gd"
+extends "res://tests/factory_scene_probe.gd"
 
 
 func _run() -> void:
@@ -28,7 +28,7 @@ func _run() -> void:
 		boot.save_root = repo.path_join("tools/runtime-intake/review-worlds").path_join(folder)
 		print("Manual Boot saves: ", boot.save_root)
 		root.add_child(boot)
-		root.add_child(preload("res://tests/slice_review_clock.gd").new(boot))
+		root.add_child(preload("res://tests/review_clock.gd").new(boot))
 		return
 	if not args.is_empty():
 		push_error("Expected no user arguments for screenshots, -- review [batch_identifier] or -- core-review batch_identifier")

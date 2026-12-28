@@ -1,8 +1,8 @@
 extends Control
 
 const Store := preload("res://scripts/save/store.gd")
-const SliceSetup := preload("res://scripts/world/slice_setup.gd")
-const SliceWorldScene := preload("res://scenes/world/SliceWorld.tscn")
+const WorldSetup := preload("res://scripts/world/world_setup.gd")
+const FactoryWorldScene := preload("res://scenes/world/FactoryWorld.tscn")
 
 var save_root := Store.DEFAULT_ROOT
 var store: RefCounted
@@ -89,7 +89,7 @@ func _refresh_continue() -> void:
 
 
 func _new_game() -> void:
-	var model := SliceSetup.build()
+	var model := WorldSetup.build()
 	var created: Dictionary = store.create(model, "单核心开局")
 	if not created.ok:
 		status_label.text = "创建存档失败：" + str(created.get("reason", ""))
@@ -112,7 +112,7 @@ func _start_world(model: RefCounted) -> void:
 	menu.visible = false
 	# Leave world clicks to the 3D scene once the full-screen menu closes.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var world = SliceWorldScene.instantiate()
+	var world = FactoryWorldScene.instantiate()
 	world.set("model", model)
 	world.set("store", store)
 	add_child(world)

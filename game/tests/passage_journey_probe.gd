@@ -1,4 +1,4 @@
-extends "res://tests/slice_journey_probe.gd"
+extends "res://tests/factory_journey_probe.gd"
 
 ## Each mode is a fresh Boot process, using real time and input events.
 ## Only refit copies a source. No direct movement, stock or simulation edits.
@@ -34,7 +34,7 @@ func _run() -> void:
 		quit(1)
 		return
 	order = world.journey.chemistry.passage.order
-	var clock := preload("res://tests/slice_review_clock.gd").new(boot)
+	var clock := preload("res://tests/review_clock.gd").new(boot)
 	root.add_child(clock)
 	await process_frame
 	expect(boot.store.sequence == 7 + MODES.find(mode), "expected sequence for this stage")

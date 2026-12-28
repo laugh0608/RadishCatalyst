@@ -1,7 +1,7 @@
-extends "res://tests/slice_inventory_probe.gd"
+extends "res://tests/inventory_scene_probe.gd"
 
 const Opening := preload("res://scripts/core/core_start_model.gd")
-const Clock := preload("res://tests/slice_review_clock.gd")
+const Clock := preload("res://tests/review_clock.gd")
 
 
 func _run() -> void:

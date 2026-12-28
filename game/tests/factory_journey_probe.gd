@@ -1,9 +1,9 @@
-extends "res://tests/slice_scene_probe.gd"
+extends "res://tests/factory_scene_probe.gd"
 
 ## Three independent Boot processes. No teleporting, injected materials or
 ## explicit simulation steps. Run the modes in order with a fresh batch name.
 const Codec := preload("res://scripts/save/formal_codec.gd")
-const World := preload("res://scripts/world/slice_world.gd")
+const World := preload("res://scripts/world/factory_world.gd")
 const SITE := Vector2i(-11, -7)
 
 var started_ms := 0
@@ -34,7 +34,7 @@ func _run() -> void:
 	if world == null or not world.model is Line or not failures.is_empty():
 		quit(1)
 		return
-	var clock := preload("res://tests/slice_review_clock.gd").new(boot)
+	var clock := preload("res://tests/review_clock.gd").new(boot)
 	root.add_child(clock)
 	await process_frame
 	_record("Boot")

@@ -1,4 +1,4 @@
-extends "res://tests/slice_catalyst_probe.gd"
+extends "res://tests/catalyst_scene_probe.gd"
 
 ## Same Boot and physical-key/mouse routing in both modes. Unlike the
 ## natural path, this probe moves the actor and advances production explicitly.

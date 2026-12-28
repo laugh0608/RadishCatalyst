@@ -1,4 +1,4 @@
-extends "res://tests/slice_scene_probe.gd"
+extends "res://tests/factory_scene_probe.gd"
 
 ## Compare the same frozen delivery and camera with normal and inspection
 ## views. Only the test disables the actor's second pass for a pixel control.

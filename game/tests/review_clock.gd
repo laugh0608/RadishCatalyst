@@ -4,7 +4,7 @@ extends Node
 ## infer player intent from time spent standing still or record raw input.
 const Opening := preload("res://scripts/core/core_start_model.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
-const Stage := preload("res://scripts/world/slice_journey.gd").Stage
+const Stage := preload("res://scripts/world/factory_journey.gd").Stage
 const Step := Line.Catalyst.Step
 const Phase := Line.Passage.Step
 

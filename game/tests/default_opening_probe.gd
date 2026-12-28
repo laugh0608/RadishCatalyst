@@ -1,4 +1,4 @@
-extends "res://tests/slice_scene_probe.gd"
+extends "res://tests/factory_scene_probe.gd"
 
 ## Exercise the real menu without overriding its new-game choice. Both fault
 ## injections are confined to fresh physical copies of core_handoff/ready.

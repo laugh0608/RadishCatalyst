@@ -5,7 +5,7 @@ extends RefCounted
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Chemistry := Line.Catalyst
 const Step := Chemistry.Step
-const PassageJourney := preload("res://scripts/world/slice_passage_journey.gd")
+const PassageJourney := preload("res://scripts/world/passage_journey.gd")
 const Phase := PassageJourney.Phase
 
 var model: Line

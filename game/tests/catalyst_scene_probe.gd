@@ -1,4 +1,4 @@
-extends "res://tests/slice_journey_probe.gd"
+extends "res://tests/factory_journey_probe.gd"
 
 ## Use a copy of the completed natural journey. Tests may write only to a
 ## fresh batch. The same Boot actions drive headless checks and screenshots.

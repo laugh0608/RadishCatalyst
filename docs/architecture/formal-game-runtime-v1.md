@@ -16,7 +16,7 @@ maintenance: living
 
 ```mermaid
 flowchart TB
-    Boot["Boot · 菜单"] -->|新游戏| Setup["SliceSetup"]
+    Boot["Boot · 菜单"] -->|新游戏| Setup["WorldSetup"]
     Boot -->|建档或继续| Store["Store · 世界身份与存读"]
     Store -->|发布主档或读取同世界主备| Disk["世界目录 · 主档、备份与摘要"]
     Store -->|快照与解码| Codec["FormalCodec"]
@@ -27,7 +27,7 @@ flowchart TB
     Line --> Model["世界模型 · 20 Hz"]
     Core --> Model
     Legacy --> Model
-    Boot -->|传入模型与 Store| World["SliceWorld"]
+    Boot -->|传入模型与 Store| World["FactoryWorld"]
     World -->|F5 或扩建完成| Store
     World -->|推进与近身交互| Model
     World -->|按供给选择| Panel["背包与设备面板"]
@@ -41,20 +41,20 @@ flowchart TB
     Model -.-> Goals["旅程目标与 HUD"]
 ```
 
-- [Boot](../../game/scripts/boot/boot.gd) 调用 [SliceSetup](../../game/scripts/world/slice_setup.gd) 新建只有停机核心的世界，建档成功后进入场景。「继续」按[世界列表](../../game/scripts/save/README.md#formal-save-v1)的 `saved_at` 字符串倒序选首项，字符串相同按 `world_id` 升序。主档或同世界备份完整解码成功后走 `_start_world()`。所选世界主备均失败时留在菜单并显示原因，不自动改读另一个世界。
-- [SliceWorld](../../game/scripts/world/slice_world.gd) 在场景入树前接收模型和 Store。每帧向 `advance()` 传入至多 0.1 秒，[模型](../../game/scripts/core/model.gd)累积余量，每 0.05 秒推进一步。完成面板、背包、设备面板和施工预览期间生产继续。
-- v5 [设备交互](../../game/scripts/world/slice_inventory.gd)在取板、携带、加工三个阶段从旅程读取近身候选，[面板布局](../../game/scripts/world/slice_inventory_view.gd)显示同一模型中的物品。面板打开时屏蔽移动和施工。背包可独立查看。鼠标出窗或失焦只取消拖放，保留面板、当前设备与选量。核心取退与组装机投板统一调用 `move_plates()`，在修改双方库存前复核供给、设备、距离、方向、数量、余量及容量。
+- [Boot](../../game/scripts/boot/boot.gd) 调用 [WorldSetup](../../game/scripts/world/world_setup.gd) 新建只有停机核心的世界，建档成功后进入场景。「继续」按[世界列表](../../game/scripts/save/README.md#formal-save-v1)的 `saved_at` 字符串倒序选首项，字符串相同按 `world_id` 升序。主档或同世界备份完整解码成功后走 `_start_world()`。所选世界主备均失败时留在菜单并显示原因，不自动改读另一个世界。
+- [FactoryWorld](../../game/scripts/world/factory_world.gd) 在场景入树前接收模型和 Store。每帧向 `advance()` 传入至多 0.1 秒，[模型](../../game/scripts/core/model.gd)累积余量，每 0.05 秒推进一步。完成面板、背包、设备面板和施工预览期间生产继续。
+- v5 [设备交互](../../game/scripts/world/factory_inventory.gd)在取板、携带、加工三个阶段从旅程读取近身候选，[面板布局](../../game/scripts/world/factory_inventory_view.gd)显示同一模型中的物品。面板打开时屏蔽移动和施工。背包可独立查看。鼠标出窗或失焦只取消拖放，保留面板、当前设备与选量。核心取退与组装机投板统一调用 `move_plates()`，在修改双方库存前复核供给、设备、距离、方向、数量、余量及容量。
 - [FirstRun](../../game/scripts/core/first_run_model.gd) 继承 [IntegratedModel](../../game/scripts/core/integrated_model.gd)，复用[工厂规则](../../game/data/factory/)、供电、加工、物流与物料账。起步物资单列在 `starting_items`，不计作采集。化工与外矿道规则操作同一个模型，制剂机沿用反应器的批次与耗电。
 - [CoreStartModel](../../game/scripts/core/core_start_model.gd) 继承 FirstRun，按[起步规则](../../game/data/factory/core_start_rules.gd)结算一次性采集、合成和维修。[开局旅程](../../game/scripts/world/core_start_journey.gd)按缺料定位，已采点不再显示。[随身合成与核心面板](../../game/scripts/world/core_start_inventory.gd)复用选量和拖放。维修位接收密封件，同步结算封存库存、研究和电网容量。修复后按 I 再按 Tab 打开[随身装配](../features/factory-first-journey-core-start-v1.md#portable-review)，保留背包的 `device_id = 0`，不会把镜头移向核心。近身按 F 仍进核心页。两个入口共用 `next_frame()` 和 `assemble_frame()`，每次只确认当前一台。
 - v6 的装配只生成待放构件。[现场施工预览](../../game/scripts/world/core_start_placement.gd)按站位和进度开放。在核心旁按 B 预览配电，在西北矿床旁按 B 预览采集器。模型按 [FirstRun 的固定点位](../../game/scripts/core/first_run_model.gd)检查六个节点后整组安装，沿用自动电网。西北矿床的放置另行检查距离、矿种、占地、朝向、东侧出口和电力连接。扣除一台构件后机器保持停机，近身按 F 启动。
 - 出矿后，[单核心模型](../../game/scripts/core/core_start_model.gd)按实际设备与构件生成施工段。确认矿带时整组安装分流器、北线预留带、北仓与停机发电机。主炉落位后可随身装配组装机。干线铺好后，回程选路和组装机安装顺序可互换。
-- 在核心仓库确认[首次送载体](../features/factory-first-journey-core-start-v1.md#batch-3b)时，`Store.prepare_handoff()` 请求编解码器构造独立候选。校验通过后 `SliceWorld._handoff()` 收起旧面板，取消旧预览，替换模型并调用 `_bind_production()` 重新绑定旅程、施工、背包与设备显示。玩家、镜头、世界实例、Store 和本次统计采样保留。失败则在原页显示原因。此操作不写盘，不轮换备份。
-- [保存入口](../../game/scripts/world/slice_world.gd)通过 Boot 传入的 Store 写当前模型。v5 扩建进入 `DONE` 时触发保存，v6 从修复到自产板回库都由玩家按 F5 保存。两条路径都能在面板打开时保存已结算的状态。
-- [施工预览](../../game/scripts/world/slice_placement.gd)与[回程选路](../../game/scripts/world/slice_return_preview.gd)检查位置、方向与费用。确认时模型复核条件，成功才扣料。常态设备保持实心，[人物受遮轮廓](../../game/assets/shaders/graybox_sightlines.gdshader)只作用于角色。Alt / ⌥ 或预览期间临时[显示物流与淡化遮挡](../../game/scripts/world/slice_sightlines.gd)。失焦仍清除施工预览和临时物流查看状态。
+- 在核心仓库确认[首次送载体](../features/factory-first-journey-core-start-v1.md#batch-3b)时，`Store.prepare_handoff()` 请求编解码器构造独立候选。校验通过后 `FactoryWorld._handoff()` 收起旧面板，取消旧预览，替换模型并调用 `_bind_production()` 重新绑定旅程、施工、背包与设备显示。玩家、镜头、世界实例、Store 和本次统计采样保留。失败则在原页显示原因。此操作不写盘，不轮换备份。
+- [保存入口](../../game/scripts/world/factory_world.gd)通过 Boot 传入的 Store 写当前模型。v5 扩建进入 `DONE` 时触发保存，v6 从修复到自产板回库都由玩家按 F5 保存。两条路径都能在面板打开时保存已结算的状态。
+- [施工预览](../../game/scripts/world/factory_placement.gd)与[回程选路](../../game/scripts/world/factory_return_preview.gd)检查位置、方向与费用。确认时模型复核条件，成功才扣料。常态设备保持实心，[人物受遮轮廓](../../game/assets/shaders/graybox_sightlines.gdshader)只作用于角色。Alt / ⌥ 或预览期间临时[显示物流与淡化遮挡](../../game/scripts/world/factory_sightlines.gd)。失焦仍清除施工预览和临时物流查看状态。
 
 ### 灰盒场景与模型路径
 
-[灰盒视图](../../game/scripts/world/slice_graybox.gd)在布局重建时读取[物流规则](../../game/scripts/core/logistics.gd)的 `ports`、`input_connection` 和 `output_connection`，生成端口方向与连接标识。标识随当前布局恢复，不单独存档。货物位置和核心北侧实际收板反馈按帧更新。
+[灰盒视图](../../game/scripts/world/factory_graybox.gd)在布局重建时读取[物流规则](../../game/scripts/core/logistics.gd)的 `ports`、`input_connection` 和 `output_connection`，生成端口方向与连接标识。标识随当前布局恢复，不单独存档。货物位置和核心北侧实际收板反馈按帧更新。
 
 v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点位实例化[残骸](../../game/scenes/world/Salvage.tscn)和[树脂](../../game/scenes/world/Resin.tscn)。采集直接改变背包和已采列表，不生成工业采矿量。核心灯色、HUD 和[电网](../../game/scripts/core/power_grid.gd)都依据同一维修状态更新。
 
@@ -66,7 +66,7 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 
 ## 从生产事实恢复进度
 
-[单核心引导](../../game/scripts/world/core_start_journey.gd)按采集、维修和施工进度派生目标。确认首次送载体后接入[扩建引导](../../game/scripts/world/slice_journey.gd)第 2 步备料。预置 v5 档仍按原顺序先送载体再启矿。[化工引导](../../game/scripts/world/slice_catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/slice_passage_journey.gd)沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
+[单核心引导](../../game/scripts/world/core_start_journey.gd)按采集、维修和施工进度派生目标。确认首次送载体后接入[扩建引导](../../game/scripts/world/factory_journey.gd)第 2 步备料。预置 v5 档仍按原顺序先送载体再启矿。[化工引导](../../game/scripts/world/catalyst_journey.gd)和[外矿道引导](../../game/scripts/world/passage_journey.gd)沿用主线的完成状态。读档不重放命令，场景也不保存独立的任务游标。
 
 | 界面状态 | 可复核的依据 | 容易误判的情况 |
 | --- | --- | --- |

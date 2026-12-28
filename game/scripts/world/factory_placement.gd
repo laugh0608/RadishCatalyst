@@ -1,10 +1,10 @@
 extends Node3D
 
 const Line := preload("res://scripts/core/first_run_model.gd")
-const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
-const Graybox := preload("res://scripts/world/slice_graybox.gd")
-const ReturnPreview := preload("res://scripts/world/slice_return_preview.gd")
-const Chemistry := preload("res://scripts/world/slice_catalyst_journey.gd")
+const Sightlines := preload("res://scripts/world/factory_sightlines.gd")
+const Graybox := preload("res://scripts/world/factory_graybox.gd")
+const ReturnPreview := preload("res://scripts/world/factory_return_preview.gd")
+const Chemistry := preload("res://scripts/world/catalyst_journey.gd")
 const Step := Chemistry.Step
 const GOOD := Color(0.23, 0.97, 0.68, 0.55)
 const BAD := Color(1.0, 0.24, 0.19, 0.62)

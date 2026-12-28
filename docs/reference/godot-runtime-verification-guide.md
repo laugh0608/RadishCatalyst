@@ -13,7 +13,7 @@ maintenance: living
 ## 正式工程 `game/`
 
 - [正式探针](../../game/tests/README.md)维护实际命令、前置条件与产物目录。内核对照、模型、跨进程存读、Boot 场景和窗口分别选取。窗口结果需核对原图，真人操作另记。
-- [普通试玩](../../game/tests/README.md#隔离试玩)和[单核心试玩](../../game/tests/README.md#单核心真人试玩)由同一[窗口探针](../../game/tests/slice_window_probe.gd)在 Boot 入树前注入隔离的 `save_root`。直接运行工程使用正式 `user://saves`，禁止用于复测。
+- [普通试玩](../../game/tests/README.md#隔离试玩)和[单核心试玩](../../game/tests/README.md#单核心真人试玩)由同一[窗口探针](../../game/tests/factory_window_probe.gd)在 Boot 入树前注入隔离的 `save_root`。直接运行工程使用正式 `user://saves`，禁止用于复测。
 - [首玩计时](../../game/tests/README.md#如何读首玩计时)区分前台时间与模型时间。失焦期间仍可生产，不能把后台推进计入玩家前台用时。
 
 **以下各节仅供旧 Demo `client/` 回查。** 其中的 Boot、菜单、存档服务、V5 等均沿用原工程含义，与正式供给版本及其验收分开。macOS 示例中的 `$GODOT` 表示当时使用的 Godot 可执行文件。

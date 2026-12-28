@@ -117,7 +117,7 @@ statusNote: 默认从单核心起步，交接后接入分批备料。默认新�
 
 #### 分批搬运如何继续
 
-[首程模型](../../game/scripts/core/first_run_model.gd)按数量复核近身操作，成功才同时修改双方。v5 禁止通用转移和取消在制批次绕开设备限制。旧 v2 继续整领整投。每包需要 2 块板、1 份多孔载体和 10 秒加工时间，沿用原[配方](../../game/data/factory/expansion_rules.gd)。[旅程目标](../../game/scripts/world/slice_journey.gd)从模型推导。
+[首程模型](../../game/scripts/core/first_run_model.gd)按数量复核近身操作，成功才同时修改双方。v5 禁止通用转移和取消在制批次绕开设备限制。旧 v2 继续整领整投。每包需要 2 块板、1 份多孔载体和 10 秒加工时间，沿用原[配方](../../game/data/factory/expansion_rules.gd)。[旅程目标](../../game/scripts/world/factory_journey.gd)从模型推导。
 
 | 判断 | 依据 |
 | --- | --- |

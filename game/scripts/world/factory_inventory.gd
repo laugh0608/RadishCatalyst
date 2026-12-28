@@ -1,8 +1,8 @@
-extends "res://scripts/world/slice_inventory_view.gd"
+extends "res://scripts/world/factory_inventory_view.gd"
 
 signal transferred
 
-const Journey := preload("res://scripts/world/slice_journey.gd")
+const Journey := preload("res://scripts/world/factory_journey.gd")
 const DRAG_DISTANCE := 7.0
 var journey: Journey
 var model: Line

@@ -1,10 +1,10 @@
-extends "res://tests/slice_journey_probe.gd"
+extends "res://tests/factory_journey_probe.gd"
 
 ## Each headless mode continues a byte-for-byte copy, leaving every previous
 ## checkpoint available for independent verification. Window mode replays the
 ## same inputs in one process, never as evidence of a process restart.
 const Opening := preload("res://scripts/core/core_start_model.gd")
-const Inventory := preload("res://scripts/world/slice_inventory.gd")
+const Inventory := preload("res://scripts/world/factory_inventory.gd")
 const Store := preload("res://scripts/save/store.gd")
 const STEPS := ["handoff", "split", "prepare", "build", "continue"]
 const SEQUENCE := {"handoff": 1, "split": 2, "prepare": 3, "build": 4, "continue": 6, "control": 5}

@@ -3,7 +3,7 @@ extends Node3D
 ## Local construction overlay. The model owns the route and performs all
 ## checks again on confirmation. Nothing here enters the occupancy index.
 const Line := preload("res://scripts/core/first_run_model.gd")
-const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
+const Sightlines := preload("res://scripts/world/factory_sightlines.gd")
 const SURFACE := Sightlines.BELT_HEIGHT
 const FIELD := Color("24788f8f")
 const ROUTE := Color("177965")

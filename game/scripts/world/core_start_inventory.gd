@@ -1,4 +1,4 @@
-extends "res://scripts/world/slice_inventory.gd"
+extends "res://scripts/world/factory_inventory.gd"
 
 signal handoff_requested
 

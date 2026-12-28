@@ -1,7 +1,7 @@
-extends "res://tests/slice_scene_probe.gd"
+extends "res://tests/factory_scene_probe.gd"
 
 ## Boot + synthetic input. Only the isolated probe moves the actor and advances time.
-const Bag := preload("res://scripts/world/slice_inventory.gd")
+const Bag := preload("res://scripts/world/factory_inventory.gd")
 var ui: Bag
 
 

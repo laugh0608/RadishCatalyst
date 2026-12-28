@@ -2,15 +2,15 @@ extends Node3D
 
 const Integrated := preload("res://data/factory/integrated_rules.gd")
 
-const Journey := preload("res://scripts/world/slice_journey.gd")
+const Journey := preload("res://scripts/world/factory_journey.gd")
 const StartJourney := preload("res://scripts/world/core_start_journey.gd")
 const StartPlacement := preload("res://scripts/world/core_start_placement.gd")
 const StartInventory := preload("res://scripts/world/core_start_inventory.gd")
-const Inventory := preload("res://scripts/world/slice_inventory.gd")
+const Inventory := preload("res://scripts/world/factory_inventory.gd")
 const Stage := Journey.Stage
-const Placement := preload("res://scripts/world/slice_placement.gd")
-const Sightlines := preload("res://scripts/world/slice_sightlines.gd")
-const Graybox := preload("res://scripts/world/slice_graybox.gd")
+const Placement := preload("res://scripts/world/factory_placement.gd")
+const Sightlines := preload("res://scripts/world/factory_sightlines.gd")
+const Graybox := preload("res://scripts/world/factory_graybox.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
 const ChemStep := Line.Catalyst.Step
 const Phase := Line.Passage.Step

@@ -8,7 +8,7 @@ maintenance: living
 
 ## 正式工程的数据来源
 
-正式 `game/` 从 [工厂数据目录](../../game/data/factory/) 和所属[模型](../../game/scripts/core/)读取规则。新建走 [SliceSetup](../../game/scripts/world/slice_setup.gd)，继续按[存档供给](../../game/scripts/save/README.md#首程供给)恢复原规则。能在目录中找到定义不代表该功能已在当前供给开放。
+正式 `game/` 从 [工厂数据目录](../../game/data/factory/) 和所属[模型](../../game/scripts/core/)读取规则。新建走 [SliceSetup](../../game/scripts/world/world_setup.gd)，继续按[存档供给](../../game/scripts/save/README.md#首程供给)恢复原规则。能在目录中找到定义不代表该功能已在当前供给开放。
 
 | 需要核对的内容 | 直接依据 |
 | --- | --- |

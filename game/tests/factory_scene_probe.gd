@@ -1,7 +1,7 @@
 extends SceneTree
 
 const BootScene := preload("res://scenes/boot/Boot.tscn")
-const Stage := preload("res://scripts/world/slice_journey.gd").Stage
+const Stage := preload("res://scripts/world/factory_journey.gd").Stage
 const Line := preload("res://scripts/core/first_run_model.gd")
 const Paths := preload("res://tests/probe_paths.gd")
 var failures: Array[String] = []
@@ -271,7 +271,7 @@ func _route_point(cell: Vector2i, confirm := false) -> void:
 ## Only the legacy route needs its old starting layout. Seed a real v5 save
 ## and click Continue, leaving the production new-game button untouched.
 func _enter_prebuilt() -> void:
-	var built := preload("res://scripts/world/slice_setup.gd").build_prebuilt()
+	var built := preload("res://scripts/world/world_setup.gd").build_prebuilt()
 	if not built.ok or not _check_root():
 		expect(false, "prebuilt v5 fixture: " + str(built.get("reason", "invalid directory")))
 		return
