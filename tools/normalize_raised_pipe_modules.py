@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INTAKE = ROOT / "assets/art-intake/2026-09-06-raised-pipe-modules"
 SOURCE = INTAKE / "raised-pipe-modules-source-v2.png"
 SOURCE_HASH = "25548eb4ffd497819b4ed15b98360845aea480bb6035d2ba49e96caa89577997"
-OUTPUT = ROOT / "client/assets/sprites/visual_studies/raised_pipe_v1"
+OUTPUT = ROOT / "legacy/client-demo/assets/sprites/visual_studies/raised_pipe_v1"
 ANCHORS = {
     "horizontal": {
         "x": [(0, 212), (2, 268), (30, 430), (32, 491)],
@@ -120,7 +120,7 @@ def preview(frames: dict, shadows: dict) -> None:
     for y in range(image.height):
         for x in range(image.width):
             image.put(x, y, (*npa.STANDARD_PALETTE["platform_warm_gray"], 255))
-    assets = ROOT / "client/assets/sprites/visual_studies/industrial_volume_v1"
+    assets = ROOT / "legacy/client-demo/assets/sprites/visual_studies/industrial_volume_v1"
     support = npa.load_png(str(assets / "support.png"))
     machine = npa.load_png(str(assets / "machine.png"))
     layout = [("port_right",0,0),("horizontal",1,0),("horizontal",2,0),("horizontal",3,0),("horizontal",4,0),("elbow_left_down",5,0),("vertical",5,1),("vertical",5,2),("vertical",5,3)]

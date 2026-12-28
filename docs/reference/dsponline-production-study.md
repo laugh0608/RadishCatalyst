@@ -18,7 +18,7 @@ authority: reference
 ## 对异星催化的诊断启发
 
 - 从可见问题走到现场处理。目标栏提示缺的是什么或哪里受阻，并提供定位。设备面板核对当前原因，生产统计用恢复后的实际产出提供反馈。沿用角色在现场走近并操作的规则。[生产统计](../archive/pre-formal/features/factory-production-statistics-v1.md#界面与玩家路径)
-- 保留历史成果的同时，让当前故障在目标栏可见。优先从已扩建的 D1 成品档复测晶体断供，保留既有烧结批次和载体回仓线。代码已计算炉子的当前反馈，结果分支仍可能只展示累计批次和核心载体。以正式 Boot 窗口确定表现，再决定局部修正。[目标栏实现](../../client/scripts/factory/discovery_guidance.gd#L145-L156) · [D1 诊断复测](../archive/pre-formal/features/factory-research-and-progression-v1.md#d1-production-diagnostics)
+- 保留历史成果的同时，让当前故障在目标栏可见。优先从已扩建的 D1 成品档复测晶体断供，保留既有烧结批次和载体回仓线。代码已计算炉子的当前反馈，结果分支仍可能只展示累计批次和核心载体。以正式 Boot 窗口确定表现，再决定局部修正。[目标栏实现](../../legacy/client-demo/scripts/factory/discovery_guidance.gd#L145-L156) · [D1 诊断复测](../archive/pre-formal/features/factory-research-and-progression-v1.md#d1-production-diagnostics)
 - 如果现场仍难找到故障源，再评估高亮已连接的上游供料或下游回仓段。定位依据为实际物料、端口和可达线路。配方能生产某种物料，只能证明工艺关系。[产线定位实现](https://github.com/snowsnow0926/DSPONLINE/blob/baff972821237835381c8f7ea40960ad8138f477/src/game/productionLocator.ts)
 
 <a id="official-tools"></a>

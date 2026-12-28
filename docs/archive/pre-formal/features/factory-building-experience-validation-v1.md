@@ -36,7 +36,7 @@ maintenance: frozen
 - 从正式 `Boot` 进入一份仓库内隔离的实验世界；核心已修复，工业地板与电网预先覆盖三台设备候选位置，使用既有小区域中的一块连续、可放置且无关键路径遮挡的场地。
 - 场地包含一处现有可采晶体点和足以摆下单线设备、连接带与纠错空间的工业地面；不新增地图区域。
 - 起始物资明确标记为**实验预设**：各 1 件采集器、反应器和储物箱套件，7 条完成最短输入 / 输出路线的传送带，另有 2 条可选备用带；起点没有放置被测建筑。不要求玩家另做地板、中继或套件制作，本轮不验证制造资源平衡。
-- 几何候选由现有[采集器物流检查](../../../../client/scripts/checks/slice_logistics_check.gd)与[反应器产线检查](../../../../client/scripts/checks/slice_reactor_check.gd)的两段直接构造链推导，并非现成正式世界夹具：实验场地采用采集器 `(40,11)`、反应器 `(47,10)`、储物箱 `(53,11)`；输入带为 `(43..46,12)` 并先缺 `(46,12)`，输出带为 `(50..52,12)` 并先缺 `(50,12)`。隔离预设搭建非被测地板与电网，传送带由玩家逐格放置并用 `R` 转向。
+- 几何候选由现有[采集器物流检查](../../../../legacy/client-demo/scripts/checks/slice_logistics_check.gd)与[反应器产线检查](../../../../legacy/client-demo/scripts/checks/slice_reactor_check.gd)的两段直接构造链推导，并非现成正式世界夹具：实验场地采用采集器 `(40,11)`、反应器 `(47,10)`、储物箱 `(53,11)`；输入带为 `(43..46,12)` 并先缺 `(46,12)`，输出带为 `(50..52,12)` 并先缺 `(50,12)`。隔离预设搭建非被测地板与电网，传送带由玩家逐格放置并用 `R` 转向。
 - 背包保留足够空位供调整 / 回收，储物箱初始为空，反应器输入 / 输出缓冲为空，传送带无货物。
 - 预设只减少旧前置采集与制作时间；允许已有的已修复核心、非被测工业地板和最少中继承担场地准备，但不能注入被测的采集器、反应器、储物箱、传送带、连接拓扑、在制批次或最终产物，也不能称为自然新档 S0。
 
@@ -120,11 +120,11 @@ maintenance: frozen
 
 | 现有事实 | 代码真相源 | 对本片段的含义 |
 | --- | --- | --- |
-| 六类建筑、足印、固定端口与旋转能力 | [slice_building_catalog.gd](../../../../client/scripts/slice/slice_building_catalog.gd)、[slice_building_placement_check.gd](../../../../client/scripts/checks/slice_building_placement_check.gd) | 采集器 `2×2` 晶体地、反应器 `3×3` 地板、储物箱 `2×2` 地板、传送带 `1×1`；设备固定正面，仅带可旋转 |
-| 鼠标网格、足印、端口、合法性与调整 | [slice_world.gd](../../../../client/scripts/slice/slice_world.gd)、[slice_placement_overlay.gd](../../../../client/scripts/slice/slice_placement_overlay.gd) | 复用现有真实放置；实际场地仍须有窗口确认，不增加距离限制 |
-| 采集、加工与回压 | [slice_collector.gd](../../../../client/scripts/slice/slice_collector.gd)、[slice_reactor.gd](../../../../client/scripts/slice/slice_reactor.gd)、[slice_logistics_grid.gd](../../../../client/scripts/slice/slice_logistics_grid.gd) | `1 crystal/s`、缓冲 `50`；`2 crystal / 10s → 1 catalyst`、输入 `2` / 输出 `1`；物流 `1 格/s` 且阻塞守恒 |
-| 储物箱模式与无线转运 | [slice_storage.gd](../../../../client/scripts/slice/slice_storage.gd) | 玩家须切 `transfer` 才启用左侧输入；通电箱每 `5s` 向已修复核心转运，证据追踪箱入口及箱 / 核心增量 |
-| 相机与隔离入口 | [SlicePlayer.tscn](../../../../client/scenes/slice/SlicePlayer.tscn)、[slice_check_paths.gd](../../../../client/scripts/checks/slice_check_paths.gd) | 建造模式使用冻结的 `1.5` 拉远档位；实验使用仓库内独立 review world，不需要新存档框架 |
+| 六类建筑、足印、固定端口与旋转能力 | [slice_building_catalog.gd](../../../../legacy/client-demo/scripts/slice/slice_building_catalog.gd)、[slice_building_placement_check.gd](../../../../legacy/client-demo/scripts/checks/slice_building_placement_check.gd) | 采集器 `2×2` 晶体地、反应器 `3×3` 地板、储物箱 `2×2` 地板、传送带 `1×1`；设备固定正面，仅带可旋转 |
+| 鼠标网格、足印、端口、合法性与调整 | [slice_world.gd](../../../../legacy/client-demo/scripts/slice/slice_world.gd)、[slice_placement_overlay.gd](../../../../legacy/client-demo/scripts/slice/slice_placement_overlay.gd) | 复用现有真实放置；实际场地仍须有窗口确认，不增加距离限制 |
+| 采集、加工与回压 | [slice_collector.gd](../../../../legacy/client-demo/scripts/slice/slice_collector.gd)、[slice_reactor.gd](../../../../legacy/client-demo/scripts/slice/slice_reactor.gd)、[slice_logistics_grid.gd](../../../../legacy/client-demo/scripts/slice/slice_logistics_grid.gd) | `1 crystal/s`、缓冲 `50`；`2 crystal / 10s → 1 catalyst`、输入 `2` / 输出 `1`；物流 `1 格/s` 且阻塞守恒 |
+| 储物箱模式与无线转运 | [slice_storage.gd](../../../../legacy/client-demo/scripts/slice/slice_storage.gd) | 玩家须切 `transfer` 才启用左侧输入；通电箱每 `5s` 向已修复核心转运，证据追踪箱入口及箱 / 核心增量 |
+| 相机与隔离入口 | [SlicePlayer.tscn](../../../../legacy/client-demo/scenes/slice/SlicePlayer.tscn)、[slice_check_paths.gd](../../../../legacy/client-demo/scripts/checks/slice_check_paths.gd) | 建造模式使用冻结的 `1.5` 拉远档位；实验使用仓库内独立 review world，不需要新存档框架 |
 
 - 仓库现有自动检查分别覆盖采集器到储物箱、储物箱经反应器到储物箱的直接构造链，没有可直接复用的三机正式世界夹具；新实验准备只可用既有规则生成合法起点，不能把直接构造结果当实机证据。
 - 载货传送带当前不能直接调整、旋转或拆除，须先回收货物且受背包容量约束；因此两次故障都通过初始保留空格再补接，不要求玩家拆改载货带。

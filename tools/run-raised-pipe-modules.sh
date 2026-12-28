@@ -10,6 +10,6 @@ fi
 log_dir="$repo_root/tools/runtime-intake/2026-09-06-raised-pipe-validation/logs"
 mkdir -p "$log_dir"
 run_stamp="$(date -u +%Y%m%dT%H%M%SZ)-$$"
-exec "$godot_bin" --path "$repo_root/client" \
+exec "$godot_bin" --path "$repo_root/legacy/client-demo" \
   --script "$repo_root/tools/run_raised_pipe_modules.gd" --no-header \
   --log-file "$log_dir/review-$run_stamp.log" -- "$@"

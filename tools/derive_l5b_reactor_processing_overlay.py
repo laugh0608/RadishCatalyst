@@ -11,7 +11,7 @@ import normalize_pixel_asset as npa
 
 
 OUTPUTS = {
-    "client/assets/sprites/slice/reactor_processing_pulse_a.png": {
+    "legacy/client-demo/assets/sprites/slice/reactor_processing_pulse_a.png": {
         "deep": [
             (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1),
             (2, 2), (9, 2), (2, 3), (9, 3), (2, 4), (9, 4),
@@ -23,7 +23,7 @@ OUTPUTS = {
         ],
         "amber": [(5, 3), (6, 3), (5, 4), (6, 4)],
     },
-    "client/assets/sprites/slice/reactor_processing_pulse_b.png": {
+    "legacy/client-demo/assets/sprites/slice/reactor_processing_pulse_b.png": {
         "deep": [
             (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0),
             (1, 2), (10, 2), (1, 3), (10, 3),
@@ -48,9 +48,9 @@ COLORS = {
 }
 SIZE = (12, 7)
 EXPECTED_SHA256 = {
-    "client/assets/sprites/slice/reactor_processing_pulse_a.png":
+    "legacy/client-demo/assets/sprites/slice/reactor_processing_pulse_a.png":
         "892c6d1579cd5816ceddafb279381a9a57b701b027b71d34a6107a576c81fd1d",
-    "client/assets/sprites/slice/reactor_processing_pulse_b.png":
+    "legacy/client-demo/assets/sprites/slice/reactor_processing_pulse_b.png":
         "e378b0d82caf20024a699080860409fa23b2dee3043cba0cde6dfd01b3f55add",
 }
 

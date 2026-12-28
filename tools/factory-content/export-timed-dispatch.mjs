@@ -11,7 +11,7 @@ import {armoredHousing,armoredPort,outletGlyph} from './routing-parts.mjs';
 globalThis.FileReader=class {
   readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}
 };
-const out=new URL('../../client/assets/factory/grid-controls/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/grid-controls/',import.meta.url);
 const g=new THREE.Group();
 g.name='Timed dispatch gate with recessed clock dial';
 armoredHousing(g,M.teal,.72);

@@ -158,7 +158,7 @@ def main():
     if args.mode != "review":
         command.append("--headless")
     logfile = destination / (args.mode + ".log")
-    command.extend(["--path", str(REPO / "client"), "--script", "res://scripts/checks/" + script,
+    command.extend(["--path", str(REPO / "legacy" / "client-demo"), "--script", "res://scripts/checks/" + script,
                     "--no-header", "--log-file", str(logfile), "--"])
     if state_mode:
         command.append("--evidence=" + str(destination))
@@ -172,7 +172,7 @@ def main():
         if args.mode == "review": extra.append("--visual-only")
         if args.mode == "background-faults": extra.append("--fault=" + args.fault)
     command.extend(extra)
-    check_sources = sorted((REPO / "client/scripts/checks").glob("factory_combination_*.gd"))
+    check_sources = sorted((REPO / "legacy/client-demo/scripts/checks").glob("factory_combination_*.gd"))
     (destination / "execution-inputs.json").write_text(json.dumps({
         "command": command,
         "check_source_sha256": {str(path.relative_to(REPO)): digest(path) for path in check_sources},

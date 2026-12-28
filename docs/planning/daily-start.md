@@ -4,7 +4,7 @@ maintenance: living
 
 # Daily Start
 
-更新时间：2026-12-23
+更新时间：2026-12-28
 
 ## 启动读取
 
@@ -14,13 +14,11 @@ maintenance: living
 
 ## 当前交接
 
-**优先处理[退出评审](../devlogs/2026-W52-verification.md#m1-step2-review)中的阶段决定。** `46074767` 的[默认 v6 真人验收](../devlogs/2026-W52-verification.md#default-opening-manual)已提交为 `73bc265e`。熟悉玩家独立并网保存，前台 205.600 秒，确认装配折返已解决，等板是主动选择。[自动回归](../devlogs/2026-W52-verification.md#default-opening)完成分批取退投、放炉前与并网后跨进程继续。[共享内核复验](../devlogs/2026-W52-verification.md#共享内核复验)两工程 268 点一致。
+**M1 与 Step 2 已确认退出，Step 3 旧线归档已完成。** 萝卜SAMA接受熟悉玩家用时偏差并保留新玩家节奏待盲测解冻后复核；原 `client/` 已迁至 `legacy/client-demo/`，旧二维检查迁至 `legacy/checks-2d/`，正式主静态检查为 `./scripts/check-game.sh`。
 
-建议接受熟悉玩家用时偏差，保留新玩家 10–15 分钟体验待验。当前仍是 M1 与 Step 2，等待萝卜SAMA 确认。盲测和分发冻结，保留 `client/` 原位。若确认退出，按[接下来的事项](current.md#next-actions)先只读梳理 Step 3 归档范围、检查入口和回退办法，再单独评审 M2 的产线瓶颈与调整收益。
+当前推进：`game/` 内 `slice_*` 场景、脚本与探针领域语义化重命名及授权无窗口探针复验；完成后再单独评审[产品 M2](roadmap.md#m2)的产线瓶颈与调整收益。
 
-无需同一玩家重跑。若需查退板、分次投料或拖动中切回，另获授权后从[自动序号 4 或 5](../devlogs/2026-W52-verification.md#default-opening)建副本短测。
-
-[两日提交回顾](../devlogs/2026-W52-verification.md#review-1223) · [图上定位](../architecture/architecture-map.html#step2) · [退出矩阵](current.md#第一里程碑)
+[Step 3 归档周志](../devlogs/2026-W53.md#step3-archive) · [M1 评审记录](../devlogs/2026-W52-verification.md#m1-step2-review) · [图上定位](../architecture/architecture-map.html#archive) · [退出矩阵](current.md#第一里程碑)
 
 <a id="review-copy"></a>
 
@@ -31,7 +29,7 @@ maintenance: living
 
 ## 边界与验证
 
-- [正式工程](../../game/README.md)与[旧 Demo](legacy.md)分开。工程迁移见[三步计划](formal-project-reset-v1.md#三步迁移)。`check-client` 仅覆盖旧线，静态复查按[贡献指南](../../CONTRIBUTING.md#本地验证)显式禁用 Godot。
+- [正式工程](../../game/README.md)与[归档旧 Demo](../../legacy/README.md)分开。工程迁移见[三步计划](formal-project-reset-v1.md#三步迁移)。`check-game` 覆盖正式工程静态检查；`legacy/checks-2d/check-client.sh` 仅覆盖旧线，静态复查按[贡献指南](../../CONTRIBUTING.md#本地验证)显式禁用 Godot。
 - [启动 Godot](../process/agent-collaboration.md#godot-启动授权)含导入、headless 和脚本间接启动，均须当次明确授权。按[探针与隔离试玩](../../game/tests/README.md)选择对应入口。
 - 文档执行 `./scripts/check-docs.sh`、`./scripts/check-repo.sh` 与 `git diff --check`，核对[自动检查边界](../STANDARDS.md#automation)与[派生视图](../STANDARDS.md#derived-views)。
 

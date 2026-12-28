@@ -66,7 +66,7 @@ maintenance: normative
 - 玩家档案：角色等级、装备、技能、背包、快捷栏、设置和个人进度。
 - 全局设置：图像、音频、输入、语言、辅助功能等。
 
-旧 `client/` 的[设置实现](../../client/scripts/settings/slice_user_settings.gd)将窗口 / 全屏、主音量和音效音量写入 `user://settings.cfg`，独立于旧二维 schema 10。正式 [Boot](../../game/scripts/boot/boot.gd) 目前只提供新游戏、继续和退出，设置仍待设计。
+旧 `client/` 的[设置实现](../../legacy/client-demo/scripts/settings/slice_user_settings.gd)将窗口 / 全屏、主音量和音效音量写入 `user://settings.cfg`，独立于旧二维 schema 10。正式 [Boot](../../game/scripts/boot/boot.gd) 目前只提供新游戏、继续和退出，设置仍待设计。
 
 存档设计原则：
 

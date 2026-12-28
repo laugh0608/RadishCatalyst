@@ -20,7 +20,7 @@ import normalize_pixel_asset as npa
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets/art-intake/2026-09-06-pipe-modules/pipe-modules-source-v2.png"
 SOURCE_HASH = "7d5d5ad143ffdd41a9495fa73ce236bde8fb9de9aaffbbfea2b893fb4f0fb361"
-OUTPUT = ROOT / "client/assets/sprites/visual_studies/transparent_pipe_v1"
+OUTPUT = ROOT / "legacy/client-demo/assets/sprites/visual_studies/transparent_pipe_v1"
 PREVIEW = ROOT / "assets/art-intake/2026-09-06-pipe-modules/normalization-preview"
 SIZE = 32
 

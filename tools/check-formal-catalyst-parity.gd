@@ -33,11 +33,13 @@ func _fail(reason: String) -> bool:
 func _check() -> bool:
 	var args := OS.get_cmdline_user_args()
 	var project := ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/")
+	var expected_dir := "client-demo" if args.size() >= 1 and args[0] == "client" else (args[0] if args.size() >= 1 else "")
 	if DisplayServer.get_name() != "headless" or args.size() != 2 or args[0] not in ["client", "game"] \
-			or project.get_file() != args[0] or not args[1].is_valid_identifier():
-		return _fail("Expected --headless --path <project> --script <probe> -- <client|game> <new_batch>")
+			or project.get_file() != expected_dir or not args[1].is_valid_identifier():
+		return _fail("Expected --headless --path <legacy/client-demo|game> --script <probe> -- <client|game> <new_batch>")
 	var legacy := args[0] == "client"
-	var root := project.get_base_dir().path_join(OUTPUT)
+	var repo_root := project.get_base_dir().get_base_dir() if legacy else project.get_base_dir()
+	var root := repo_root.path_join(OUTPUT)
 	var batch := root.path_join(args[1])
 	var reference := batch.path_join("client.jsonl")
 	var output := batch.path_join(args[0] + ".jsonl")

@@ -23,10 +23,10 @@ SOURCE = (
 SOURCE_SHA256 = (
     "76187e97bcd025c2a12ad2348e3922a320165dfc9abd21f059da5c5c053f6a02"
 )
-OUTPUT = "client/assets/sprites/slice/cargo_catalyst.png"
+OUTPUT = "legacy/client-demo/assets/sprites/slice/cargo_catalyst.png"
 OUTPUT_SHA256 = SOURCE_SHA256
 
-CRYSTAL_CARGO = "client/assets/sprites/slice/cargo_crystal.png"
+CRYSTAL_CARGO = "legacy/client-demo/assets/sprites/slice/cargo_crystal.png"
 CRYSTAL_CARGO_SHA256 = (
     "e47cae97c2d145a31b36a31d42747132f789af6b2a0d422a784d614c42a879bd"
 )

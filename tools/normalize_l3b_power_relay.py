@@ -25,9 +25,9 @@ import normalize_pixel_asset as npa
 
 SOURCE = "assets/art-intake/2026-07-21-batch03/l3b_power_relay_states_v5.png"
 SOURCE_SHA256 = "310357e5007feec940b077864230ae36cc632e71a5836c7690f2768e912c6ec0"
-OUTPUT_UNPOWERED = "client/assets/sprites/slice/power_relay_unpowered.png"
-OUTPUT_POWERED = "client/assets/sprites/slice/power_relay_powered.png"
-FLOOR_SOURCE = "client/assets/tiles/slice/industrial_floor_terrain.png"
+OUTPUT_UNPOWERED = "legacy/client-demo/assets/sprites/slice/power_relay_unpowered.png"
+OUTPUT_POWERED = "legacy/client-demo/assets/sprites/slice/power_relay_powered.png"
+FLOOR_SOURCE = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
 PREVIEW_DIR = (
     "assets/art-intake/2026-07-21-batch03/l3b-normalization-preview"
 )

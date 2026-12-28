@@ -30,10 +30,10 @@ OPPOSITE = {
     "left": "right",
 }
 STRAIGHT_PATHS = {
-    "up": "client/assets/sprites/slice/conveyor_up.png",
-    "right": "client/assets/sprites/slice/conveyor_right.png",
-    "down": "client/assets/sprites/slice/conveyor_down.png",
-    "left": "client/assets/sprites/slice/conveyor_left.png",
+    "up": "legacy/client-demo/assets/sprites/slice/conveyor_up.png",
+    "right": "legacy/client-demo/assets/sprites/slice/conveyor_right.png",
+    "down": "legacy/client-demo/assets/sprites/slice/conveyor_down.png",
+    "left": "legacy/client-demo/assets/sprites/slice/conveyor_left.png",
 }
 STRAIGHT_HASHES = {
     "up": "2e235947899c4b396c61368c802451571b6dd16d6649a1b455eae959e57e4260",
@@ -41,7 +41,7 @@ STRAIGHT_HASHES = {
     "down": "8eb0bc61671a6cbf218c2119f43b186e000b20ab23d1eb364172ff40606a3ac3",
     "left": "d69f24e3b3263326ce958ec722d329687f7d033ea6d86d4ee57edecd8e45a586",
 }
-OUTPUT_DIR = "client/assets/sprites/slice"
+OUTPUT_DIR = "legacy/client-demo/assets/sprites/slice"
 PREVIEW = (
     "assets/art-intake/2026-07-25-l4b-preview/"
     "conveyor_topology_contact_sheet.png"

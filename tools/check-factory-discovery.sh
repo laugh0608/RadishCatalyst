@@ -10,12 +10,12 @@ mkdir -p "$log_root"
 case "$mode" in
   state|process-read)
     if [ "$mode" = process-read ]; then set -- --read-multi; else set --; fi
-    "$godot_bin" --headless --path "$repo_root/client" --script res://scripts/checks/factory_discovery_check.gd --no-header --log-file "$log_root/$mode.log" -- "$@"
+    "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_discovery_check.gd --no-header --log-file "$log_root/$mode.log" -- "$@"
     ;;
   write|read)
     if [ "$#" -lt 2 ]; then echo 'Window checks require an explicit batch name' >&2; exit 2; fi
     if [ "$mode" = read ]; then set -- --read; else set --; fi
-    "$godot_bin" --path "$repo_root/client" --script res://scripts/checks/factory_discovery_boot_check.gd --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" "$@"
+    "$godot_bin" --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_discovery_boot_check.gd --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" "$@"
     ;;
   *) echo 'Usage: sh tools/check-factory-discovery.sh [state|process-read|write|read] [batch]' >&2; exit 2 ;;
 esac

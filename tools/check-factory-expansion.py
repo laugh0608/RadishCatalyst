@@ -123,7 +123,7 @@ def main():
         script = "factory_standby_check.gd" if state else "factory_energy_menu_check.gd" if args.mode == "menu" else "factory_energy_feedback_boot_check.gd"
     log = destination / (args.mode + ".log")
     command = [godot] + ([] if args.mode in ("review", "feedback-window") else ["--headless"])
-    command += ["--path", str(REPO / "client"), "--script", "res://scripts/checks/" + script, "--no-header", "--log-file", str(log), "--"]
+    command += ["--path", str(REPO / "legacy" / "client-demo"), "--script", "res://scripts/checks/" + script, "--no-header", "--log-file", str(log), "--"]
     if state or args.mode == "menu":
         command += ["--evidence=" + str(destination)]
         if args.mode == "process-read": command += ["--read"]
@@ -138,19 +138,19 @@ def main():
     if args.standby:
         command += ["--standby-feedback"]
         if args.legacy_source: command += ["--copy-standby"]
-    sources = sorted((REPO / "client/scripts/factory").rglob("*.gd")) + sorted((REPO / "client/data/factory").glob("*.gd")) + sorted((REPO / "client/scripts/checks").glob("factory_expansion_*.gd")) + [REPO / "client/scripts/checks/factory_feedback_boot_check.gd"]
+    sources = sorted((REPO / "legacy/client-demo/scripts/factory").rglob("*.gd")) + sorted((REPO / "legacy/client-demo/data/factory").glob("*.gd")) + sorted((REPO / "legacy/client-demo/scripts/checks").glob("factory_expansion_*.gd")) + [REPO / "legacy/client-demo/scripts/checks/factory_feedback_boot_check.gd"]
     if args.energy:
-        sources += sorted((REPO / "client/scripts/checks").glob("factory_energy_*.gd"))
-        sources += [REPO / "client/scripts/checks/factory_standby_check.gd"]
-        sources += sorted((REPO / "client/scripts/factory").glob("*.gdshader"))
-        sources += sorted((REPO / "client/scripts/boot").glob("*.gd"))
-        sources += [REPO / "client/scripts/checks" / name for name in
+        sources += sorted((REPO / "legacy/client-demo/scripts/checks").glob("factory_energy_*.gd"))
+        sources += [REPO / "legacy/client-demo/scripts/checks/factory_standby_check.gd"]
+        sources += sorted((REPO / "legacy/client-demo/scripts/factory").glob("*.gdshader"))
+        sources += sorted((REPO / "legacy/client-demo/scripts/boot").glob("*.gd"))
+        sources += [REPO / "legacy/client-demo/scripts/checks" / name for name in
                     ("factory_routing_boot_check.gd", "factory_device_interaction_boot_check.gd",
                      "factory_statistics_boot_check.gd", "factory_window_driver.gd")]
-        sources += [REPO / "client/scenes/boot/Boot.tscn", REPO / "client/project.godot",
-                    REPO / "client/assets/factory/energy/source-manifest.json",
-                    REPO / "client/assets/factory/energy/cell_generator.glb",
-                    REPO / "client/assets/icons/factory_industrial_cell.svg"]
+        sources += [REPO / "legacy/client-demo/scenes/boot/Boot.tscn", REPO / "legacy/client-demo/project.godot",
+                    REPO / "legacy/client-demo/assets/factory/energy/source-manifest.json",
+                    REPO / "legacy/client-demo/assets/factory/energy/cell_generator.glb",
+                    REPO / "legacy/client-demo/assets/icons/factory_industrial_cell.svg"]
     (destination / "execution-inputs.json").write_text(json.dumps({"command": command, "code_sha256": {str(path.relative_to(REPO)): digest(path) for path in sources}, "runner_sha256": digest(Path(__file__))}, indent=2) + "\n", encoding="utf-8")
     errors = []
     try:

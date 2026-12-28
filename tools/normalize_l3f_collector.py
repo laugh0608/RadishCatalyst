@@ -11,7 +11,7 @@ This review driver intentionally stops before runtime replacement:
 5. writes isolated, crystal-ground, and industrial-floor QA contact sheets.
 
 After visual review, a separately authorized integration step can choose one
-candidate for ``client/assets/sprites/slice/collector.png``.
+candidate for ``legacy/client-demo/assets/sprites/slice/collector.png``.
 """
 
 from __future__ import annotations
@@ -30,11 +30,11 @@ SOURCE = (
 SOURCE_SHA256 = (
     "bbd36623c30bc54996e0c351fdda804c4f6396ad47ff9b739a1580434a3ea650"
 )
-CRYSTAL_SOURCE = "client/assets/tiles/slice/ground_crystal.png"
+CRYSTAL_SOURCE = "legacy/client-demo/assets/tiles/slice/ground_crystal.png"
 CRYSTAL_SHA256 = (
     "3d73fc0fc92925fa5cad1d18243d51025ca3ac0420fc34ce8c71861ee7db3886"
 )
-FLOOR_SOURCE = "client/assets/tiles/slice/industrial_floor_terrain.png"
+FLOOR_SOURCE = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
 FLOOR_SHA256 = (
     "dd9a0705fe3935b7c0155ab3364eafdf7d3f53bc3d63aff8490e0ac62347d8e0"
 )

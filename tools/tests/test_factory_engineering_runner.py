@@ -34,7 +34,7 @@ class EngineeringRunnerTests(unittest.TestCase):
         (self.root / "linked").symlink_to(target, target_is_directory=True)
         with self.assertRaises(ValueError):
             RUNNER.batch_path("linked")
-        (target / "source.json").symlink_to(ROOT / "client/project.godot")
+        (target / "source.json").symlink_to(ROOT / "legacy/client-demo/project.godot")
         with self.assertRaises(ValueError):
             RUNNER.hashes(target)
 

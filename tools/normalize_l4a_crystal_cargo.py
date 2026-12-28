@@ -17,11 +17,11 @@ import sys
 import normalize_pixel_asset as npa
 
 
-SOURCE = "client/assets/sprites/slice/crystal_cluster_small.png"
+SOURCE = "legacy/client-demo/assets/sprites/slice/crystal_cluster_small.png"
 SOURCE_SHA256 = (
     "5949909384066d99dc2158c51cb6efcbb1e571d733b2892f6875167e7f3db718"
 )
-OUTPUT = "client/assets/sprites/slice/cargo_crystal.png"
+OUTPUT = "legacy/client-demo/assets/sprites/slice/cargo_crystal.png"
 PREVIEW = (
     "assets/art-intake/2026-07-25-l4a-preview/"
     "crystal_cargo_conveyor_contact_sheet.png"
@@ -49,12 +49,12 @@ ROW_BOUNDS = (
 )
 
 CONVEYORS = (
-    "client/assets/sprites/slice/conveyor_up.png",
-    "client/assets/sprites/slice/conveyor_right.png",
-    "client/assets/sprites/slice/conveyor_down.png",
-    "client/assets/sprites/slice/conveyor_left.png",
+    "legacy/client-demo/assets/sprites/slice/conveyor_up.png",
+    "legacy/client-demo/assets/sprites/slice/conveyor_right.png",
+    "legacy/client-demo/assets/sprites/slice/conveyor_down.png",
+    "legacy/client-demo/assets/sprites/slice/conveyor_left.png",
 )
-FLOOR = "client/assets/tiles/slice/industrial_floor_terrain.png"
+FLOOR = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
 
 SHADOW = npa.STANDARD_PALETTE["shadow_deep"]
 PANEL = (18, 25, 28)

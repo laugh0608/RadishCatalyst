@@ -88,7 +88,7 @@ def main():
                 n //= 2
     asset_meta = []
     for name in ASSETS:
-        path = ROOT / "client/assets/factory" / name
+        path = ROOT / "legacy/client-demo/assets/factory" / name
         raw = path.read_bytes()
         magic, version, length, chunk, kind = struct.unpack_from("<4sIIII", raw)
         check(magic == b"glTF" and version == 2 and length == len(raw) and kind == 0x4E4F534A, "GLB metadata " + name)

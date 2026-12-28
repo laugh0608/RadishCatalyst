@@ -50,9 +50,9 @@ def state_hashes():
     # consumer scripts retain separate execution hashes; adding a reader does not
     # invalidate a previously verified world produced by unchanged runtime code.
     paths = []
-    for folder in ["client/scripts/factory", "client/data/factory", "client/scripts/boot"]:
+    for folder in ["legacy/client-demo/scripts/factory", "legacy/client-demo/data/factory", "legacy/client-demo/scripts/boot"]:
         paths.extend((REPO / folder).glob("**/*.gd"))
-    paths.append(REPO / "client/scripts/checks/factory_engineering_layout.gd")
+    paths.append(REPO / "legacy/client-demo/scripts/checks/factory_engineering_layout.gd")
     return {str(path.relative_to(REPO)): digest(path) for path in sorted(paths) if path.exists()}
 
 
@@ -68,12 +68,12 @@ def code_hashes(mode=None):
         checks.append("factory_engineering_boot_check")
     if mode in [None, "sustained", "sustained-preflight", "sustained-interrupt", "workload-check"]:
         checks += ["factory_engineering_sustained_check", "factory_engineering_live_observer", "factory_engineering_workload_check"]
-    paths = [REPO / f"client/scripts/checks/{name}.gd" for name in checks]
+    paths = [REPO / f"legacy/client-demo/scripts/checks/{name}.gd" for name in checks]
     for name in ["factory_discovery_check", "factory_performance_check", "factory_window_driver", "factory_diagnostic_gate"]:
-        paths.append(REPO / f"client/scripts/checks/{name}.gd")
-    paths.extend((REPO / "client/scenes/factory").glob("**/*.tscn"))
-    paths.extend((REPO / "client/scenes/boot").glob("**/*.tscn"))
-    paths.extend([REPO / "client/project.godot", Path(__file__)])
+        paths.append(REPO / f"legacy/client-demo/scripts/checks/{name}.gd")
+    paths.extend((REPO / "legacy/client-demo/scenes/factory").glob("**/*.tscn"))
+    paths.extend((REPO / "legacy/client-demo/scenes/boot").glob("**/*.tscn"))
+    paths.extend([REPO / "legacy/client-demo/project.godot", Path(__file__)])
     return state_hashes() | {str(path.relative_to(REPO)): digest(path) for path in sorted(paths)}
 
 
@@ -152,7 +152,7 @@ def main():
     elif args.mode == "workload-check":
         script = "factory_engineering_workload_check"
     command = [godot] + ([] if args.mode in ["short-window", "sustained"] else ["--headless"])
-    command += ["--path", str(REPO / "client"), "--script", f"res://scripts/checks/{script}.gd", "--no-header",
+    command += ["--path", str(REPO / "legacy" / "client-demo"), "--script", f"res://scripts/checks/{script}.gd", "--no-header",
                 "--log-file", str(destination / "godot.log"), "--", f"--evidence={destination}", f"--mode={args.mode}",
                 f"--interrupt-at={args.interrupt_at}"]
     if parent:

@@ -25,7 +25,7 @@ def write_json(path, data):
 def run_phase(godot, mode, root, phase, artifact):
     log = root / f"{phase}.log"
     console_log = root / f"{phase}-console.log"
-    command = [godot, "--path", str(REPO / "client"), "--log-file", str(log)]
+    command = [godot, "--path", str(REPO / "legacy" / "client-demo"), "--log-file", str(log)]
     if mode == "state":
         command.extend(["--headless", "--quit-after", "900"])
     command.extend(["--script", CHECK, "--", f"--batch={root.name}"])

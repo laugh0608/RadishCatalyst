@@ -25,12 +25,12 @@ import normalize_pixel_asset as npa
 SOURCE = "assets/art-intake/2026-07-25-batch01/l3c_conveyor_cardinal_frames_v1.png"
 SOURCE_SHA256 = "513dd1e13aef29aa5ed8e351de40b5698efa91e2875e5227e0e66380e7271b29"
 OUTPUTS = {
-    "up": "client/assets/sprites/slice/conveyor_up.png",
-    "right": "client/assets/sprites/slice/conveyor_right.png",
-    "down": "client/assets/sprites/slice/conveyor_down.png",
-    "left": "client/assets/sprites/slice/conveyor_left.png",
+    "up": "legacy/client-demo/assets/sprites/slice/conveyor_up.png",
+    "right": "legacy/client-demo/assets/sprites/slice/conveyor_right.png",
+    "down": "legacy/client-demo/assets/sprites/slice/conveyor_down.png",
+    "left": "legacy/client-demo/assets/sprites/slice/conveyor_left.png",
 }
-FLOOR_SOURCE = "client/assets/tiles/slice/industrial_floor_terrain.png"
+FLOOR_SOURCE = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
 PREVIEW_DIR = "assets/art-intake/2026-07-25-batch01/l3c-normalization-preview"
 
 SOURCE_SIZE = (2172, 724)

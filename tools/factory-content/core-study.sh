@@ -17,4 +17,4 @@ elif [ "$#" -ne 0 ]; then
 fi
 logs="${repo_root}/tools/runtime-intake/check-runs/${topic}/${session}"
 mkdir -p "${logs}"
-exec "${godot_exe}" --path "${repo_root}/client" --log-file "${logs}/godot.log" --script "${script_dir}/core-study.gd" -- "${session}" "$@"
+exec "${godot_exe}" --path "${repo_root}/legacy/client-demo" --log-file "${logs}/godot.log" --script "${script_dir}/core-study.gd" -- "${session}" "$@"

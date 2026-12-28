@@ -7,7 +7,7 @@ import {RoundedBoxGeometry} from '../visual-studies/web-topdown-3d/node_modules/
 import {M,mesh,cylinder,sphere,ring,rod,controlPanel} from '../visual-studies/web-topdown-3d/parts.mjs';
 import {batchStatic} from '../visual-studies/web-topdown-3d/factory.mjs';
 globalThis.FileReader=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}};
-const out=new URL('../../client/assets/factory/refinement/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/refinement/',import.meta.url);
 const rounded=(g,at,size,mat,r=.1)=>mesh(g,new RoundedBoxGeometry(...size,2,r),mat,at);
 function base(g,w,d){rounded(g,[0,.16,0],[w,.32,d],M.dark);rounded(g,[0,.34,0],[w-.12,.12,d-.12],M.steel,.04);}
 function reactor(){

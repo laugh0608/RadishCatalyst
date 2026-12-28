@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CLIENT_ROOT = REPO_ROOT / "client"
+CLIENT_ROOT = REPO_ROOT / "legacy" / "client-demo"
 
 
 def parse_args() -> argparse.Namespace:
@@ -113,7 +113,7 @@ def check_env() -> int:
     sips_path = shutil.which("sips")
     print(f"sips: {sips_path if sips_path else 'missing'}")
     print(f"art-intake: {REPO_ROOT / 'assets' / 'art-intake'}")
-    print(f"client assets: {REPO_ROOT / 'client' / 'assets'}")
+    print(f"client assets: {REPO_ROOT / 'legacy' / 'client-demo' / 'assets'}")
     return 0
 
 

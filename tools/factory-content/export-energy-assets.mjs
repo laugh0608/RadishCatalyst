@@ -7,7 +7,7 @@ import {M,box,cylinder,rod,plinth} from '../visual-studies/web-topdown-3d/parts.
 import {batchStatic} from '../visual-studies/web-topdown-3d/factory.mjs';
 
 globalThis.FileReader=class { readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});} };
-const out=new URL('../../client/assets/factory/energy/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/energy/',import.meta.url);
 const g=new THREE.Group();g.name='Industrial cell generator';plinth(g,1.86,1.86);
 box(g,[0,.57,0],[1.45,.5,1.48],M.teal);
 cylinder(g,[.17,1.27,-.14],.46,1.12,M.dark,20);

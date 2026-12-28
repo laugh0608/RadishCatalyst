@@ -111,7 +111,7 @@ def main():
         parser.error("Missing or unexpected cycle, recheck, or diagnostic reference batch.")
     folder = ROOT / args.batch
     folder.mkdir(parents=True, exist_ok=False)
-    source_files = [p for p in (REPO / "client").rglob("*")
+    source_files = [p for p in (REPO / "legacy" / "client-demo").rglob("*")
                     if p.is_file() and ".godot" not in p.parts
                     and p.suffix in {".gd", ".tscn", ".godot", ".uid"}]
     source_files += [REPO / "tools/design/audit-four-sided-core-layout.py",
@@ -216,7 +216,7 @@ def main():
                 source_hashes[path] = hashes(path)
             write(folder / "diagnostic-sources.json", {path.name: source_hashes[path] for path in (cycle, reference)})
             shutil.copyfile(reference / "result.json", folder / "reference-result.json")
-    command = [args.godot, "--headless", "--path", str(REPO / "client"),
+    command = [args.godot, "--headless", "--path", str(REPO / "legacy" / "client-demo"),
                "--log-file", str(folder / "godot.log"), "--script",
                "res://scripts/checks/factory_d2_comparison_check.gd", "--",
                f"--batch={args.batch}", f"--mode={args.mode}"]

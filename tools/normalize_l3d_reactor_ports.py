@@ -24,15 +24,15 @@ import sys
 import normalize_pixel_asset as npa
 
 
-SOURCE = "client/assets/sprites/slice/reactor.png"
+SOURCE = "legacy/client-demo/assets/sprites/slice/reactor.png"
 SOURCE_SHA256 = "55ad08be86664bc35ea3a32e08ce53a446e11e99b7b5f9b3a44740dc710ec2d1"
 OUTPUTS = {
-    "up": "client/assets/sprites/slice/reactor_up.png",
-    "right": "client/assets/sprites/slice/reactor_right.png",
-    "down": "client/assets/sprites/slice/reactor_down.png",
-    "left": "client/assets/sprites/slice/reactor_left.png",
+    "up": "legacy/client-demo/assets/sprites/slice/reactor_up.png",
+    "right": "legacy/client-demo/assets/sprites/slice/reactor_right.png",
+    "down": "legacy/client-demo/assets/sprites/slice/reactor_down.png",
+    "left": "legacy/client-demo/assets/sprites/slice/reactor_left.png",
 }
-FLOOR_SOURCE = "client/assets/tiles/slice/industrial_floor_terrain.png"
+FLOOR_SOURCE = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
 PREVIEW_DIR = (
     "assets/art-intake/2026-07-25-batch02/l3d-deterministic-preview"
 )

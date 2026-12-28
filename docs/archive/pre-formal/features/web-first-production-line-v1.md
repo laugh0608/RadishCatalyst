@@ -77,7 +77,7 @@ WASD 移动在建造时可用；世界点击按“活动预览 → 选择设备 
 
 ## 源码依据
 
-规则来自 [Building Catalog](../../../../client/scripts/slice/slice_building_catalog.gd)、[Collector](../../../../client/scripts/slice/slice_collector.gd)、[Reactor](../../../../client/scripts/slice/slice_reactor.gd)、[Logistics Grid](../../../../client/scripts/slice/slice_logistics_grid.gd)、[Storage](../../../../client/scripts/slice/slice_storage.gd)。前轮事实见 [Factory Building Experience Validation V1](factory-building-experience-validation-v1.md) 与 [Web Topdown 3D Demo V1](../design/web-topdown-3d-demo-v1.md)。本专题在授权范围内优先于它们的历史“不做 Web 可玩对照”限制。
+规则来自 [Building Catalog](../../../../legacy/client-demo/scripts/slice/slice_building_catalog.gd)、[Collector](../../../../legacy/client-demo/scripts/slice/slice_collector.gd)、[Reactor](../../../../legacy/client-demo/scripts/slice/slice_reactor.gd)、[Logistics Grid](../../../../legacy/client-demo/scripts/slice/slice_logistics_grid.gd)、[Storage](../../../../legacy/client-demo/scripts/slice/slice_storage.gd)。前轮事实见 [Factory Building Experience Validation V1](factory-building-experience-validation-v1.md) 与 [Web Topdown 3D Demo V1](../design/web-topdown-3d-demo-v1.md)。本专题在授权范围内优先于它们的历史“不做 Web 可玩对照”限制。
 
 ## 本轮结果与体验入口
 

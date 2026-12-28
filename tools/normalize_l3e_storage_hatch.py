@@ -24,17 +24,17 @@ import sys
 import normalize_pixel_asset as npa
 
 
-SOURCE = "client/assets/sprites/slice/storage.png"
+SOURCE = "legacy/client-demo/assets/sprites/slice/storage.png"
 SOURCE_SHA256 = (
     "4a07cd86892dd8ab2f93794c45ff9fe760d91b4101bfcddb0f8df59f3ad56ea0"
 )
 OUTPUTS = {
-    "up": "client/assets/sprites/slice/storage_up.png",
-    "right": "client/assets/sprites/slice/storage_right.png",
-    "down": "client/assets/sprites/slice/storage_down.png",
-    "left": "client/assets/sprites/slice/storage_left.png",
+    "up": "legacy/client-demo/assets/sprites/slice/storage_up.png",
+    "right": "legacy/client-demo/assets/sprites/slice/storage_right.png",
+    "down": "legacy/client-demo/assets/sprites/slice/storage_down.png",
+    "left": "legacy/client-demo/assets/sprites/slice/storage_left.png",
 }
-FLOOR_SOURCE = "client/assets/tiles/slice/industrial_floor_terrain.png"
+FLOOR_SOURCE = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
 PREVIEW_DIR = (
     "assets/art-intake/2026-07-25-batch03/l3e-deterministic-preview"
 )

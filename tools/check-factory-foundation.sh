@@ -12,7 +12,7 @@ run_check() {
   script_name="$2"
   shift 2
   log_file="$log_root/$check_name.log"
-  "$godot_bin" --path "$repo_root/client" --script "res://scripts/checks/$script_name.gd" \
+  "$godot_bin" --path "$repo_root/legacy/client-demo" --script "res://scripts/checks/$script_name.gd" \
     --no-header --log-file "$log_file" "$@"
   if rg '^(SCRIPT ERROR|ERROR:)' "$log_file" | rg -v 'Condition "ret != noErr"' >/dev/null; then
     echo "Factory check reported an error: $log_file" >&2
@@ -22,7 +22,7 @@ run_check() {
 
 case "$mode" in
   import)
-    "$godot_bin" --headless --path "$repo_root/client" --import --quit --no-header --log-file "$log_root/import.log"
+    "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --import --quit --no-header --log-file "$log_root/import.log"
     if rg '^(SCRIPT ERROR|ERROR:)' "$log_root/import.log" | rg -v 'Condition "ret != noErr"' >/dev/null; then
       echo "Factory import reported errors; inspect $log_root/import.log" >&2
       exit 1

@@ -1,6 +1,6 @@
 # RadishCatalyst Formal Project
 
-这是正式项目的 Godot 4.7 工程，唯一产品线。旧 Demo 保留在 `client/` 对照。[工程 Step 2](../docs/planning/formal-project-reset-v1.md#三步迁移) 通过且确认迁移后，才在 Step 3 移入 `legacy/`。
+这是正式项目的 Godot 4.7 工程，唯一产品线。旧 Demo 已在[工程 Step 3](../docs/planning/formal-project-reset-v1.md#三步迁移)归档至 `legacy/client-demo/` 供对照回查。
 
 ## 运行
 

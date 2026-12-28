@@ -62,13 +62,13 @@
 
 - **Godot 启动须获当次明确授权**：直接或经脚本间接启动 Godot（覆盖编辑器、工程导入、headless、Boot、有窗口测试，以及未设 `CHECK_CLIENT_WITH_GODOT=0` 的 `check-client`）均须获 `萝卜SAMA` 对本次目标与范围的明确授权，**只告知不等于授权**；细则见 [Godot 启动授权](docs/process/agent-collaboration.md#godot-启动授权)。
 - **复测存档禁写用户正式目录**：自动检查与复测存档、截图须使用仓库内忽略的规定目录，严禁写入或覆盖用户正式存档目录。
-- **禁止静默吞错或冒充玩家体验通过**：严禁靠临时兼容、吞错或层层兜底掩盖实机失败，严禁将静态检查或 headless 断言当成玩家体验通过，也不得把旧二维切片 `client/` 与正式三维工程 `game/` 混报。
+- **禁止静默吞错或冒充玩家体验通过**：严禁靠临时兼容、吞错或层层兜底掩盖实机失败，严禁将静态检查或 headless 断言当成玩家体验通过，也不得把归档旧二维切片 `legacy/client-demo/` 与正式三维工程 `game/` 混报。
 - **破坏共享历史**：严禁未经要求自动 `git commit`、重写共享历史或默认跨工作区写入。
 
 ## 本项目长期边界与领域红线
 
 - **3D 现行主线**：`RadishCatalyst / 异星催化` 以异星化工生产经营为核心（“基地服务冒险，冒险反哺基地”），产品方向见 `docs/product/production-centered-direction.md`，正式工程在 `game/`（Godot 4.x、GDScript 优先）。
-- **画面介质与目录边界**：三维工厂使用导入模型与 `Node3D`；程序绘制仅用于动态高亮、状态灯、选中描边与调试辅助；旧二维切片 `client/`（`TileMapLayer` / `Sprite2D`）不整包迁入，与 `wiki/`、`tools/` 各守职责（尚未进入实现的 `legacy/`、`server/`、`official-tools/` 规划统一留在 `docs/planning/`）。
+- **画面介质与目录边界**：三维工厂使用导入模型与 `Node3D`；程序绘制仅用于动态高亮、状态灯、选中描边与调试辅助；已归档的旧二维切片 `legacy/client-demo/`（`TileMapLayer` / `Sprite2D`）不整包迁入，与 `wiki/`、`tools/` 各守职责（尚未进入实现的 `server/`、`official-tools/` 规划统一留在 `docs/planning/`）。
 - **玩家实证与试玩止点**：玩家可见玩法、交互、HUD、场景、状态反馈与存读结果须按风险补正式 `Boot`、有窗口截图与人工路径证据；试玩按约定终点停止。
 - **两轮失败止损**：连续两次同类实机失败后必须停手复盘，按 [Development Decision Gates](docs/process/development-decision-gates.md) 升级给 `萝卜SAMA` 裁决路线。
 
@@ -80,9 +80,10 @@
 - **单文件体量门禁**：单文件源码与文档体量由 `.radish-size/check.sh`（`.radish-size/policy.tsv`）在 Git 钩子与 CI 强制约束（行数、UTF-8 字节数、最长单行与非空行平均字节数四维硬上限；存量超标文件只许缩小或持平，禁止压成长行规避）。
 
 ```bash
-./scripts/check-repo.sh                                  # macOS / Linux 仓库治理入口（Windows: pwsh ./scripts/check-repo.ps1）
-./scripts/check-docs.sh                                  # macOS / Linux 文档预算、索引、锚点与架构图检查（Windows: pwsh ./scripts/check-docs.ps1）
-CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh   # 旧 client/ 静态检查（Windows 见 CONTRIBUTING.md，显式禁用 Godot）
+./scripts/check-repo.sh                                           # macOS / Linux 仓库治理入口（Windows: pwsh ./scripts/check-repo.ps1）
+./scripts/check-game.sh                                           # macOS / Linux 正式 game/ 静态检查（Windows: pwsh ./scripts/check-game.ps1）
+./scripts/check-docs.sh                                           # macOS / Linux 文档预算、索引、锚点与架构图检查（Windows: pwsh ./scripts/check-docs.ps1）
+CHECK_CLIENT_WITH_GODOT=0 sh ./legacy/checks-2d/check-client.sh   # 归档旧 Demo 静态检查（Windows 见 CONTRIBUTING.md，显式禁用 Godot）
 ```
 
 ## 入口文件维护

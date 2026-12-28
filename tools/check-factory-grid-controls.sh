@@ -27,7 +27,7 @@ run_godot() {
   stage="$1"
   shift
   status=0
-  "$godot_bin" --path "$repo_root/client" --log-file "$run_root/$stage.log" "$@" > "$run_root/$stage-console.log" 2>&1 || status=$?
+  "$godot_bin" --path "$repo_root/legacy/client-demo" --log-file "$run_root/$stage.log" "$@" > "$run_root/$stage-console.log" 2>&1 || status=$?
   tail -n 35 "$run_root/$stage-console.log"
   if [ "$status" -ne 0 ]; then exit "$status"; fi
   if rg -q '^(SCRIPT ERROR|ERROR:)' "$run_root/$stage-console.log" "$run_root/$stage.log"; then exit 1; fi

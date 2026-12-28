@@ -56,12 +56,12 @@ def file_hashes(root):
 
 def code_hashes():
     paths = set()
-    for folder in ("client/scripts/factory", "client/data/factory"):
+    for folder in ("legacy/client-demo/scripts/factory", "legacy/client-demo/data/factory"):
         paths.update((REPO / folder).rglob("*.gd"))
     for name in ("factory_statistics_performance_check", "factory_statistics_performance_fixture",
                  "factory_performance_check", "factory_combination_layout", "factory_window_driver",
                  "factory_diagnostic_gate", "factory_discovery_check"):
-        paths.add(REPO / "client/scripts/checks" / (name + ".gd"))
+        paths.add(REPO / "legacy/client-demo/scripts/checks" / (name + ".gd"))
     paths.add(Path(__file__))
     return {str(path.relative_to(REPO)): digest(path) for path in sorted(paths)}
 
@@ -169,7 +169,7 @@ def main():
     if args.mode not in ("window", "window-v5"):
         command.append("--headless")
     logfile = destination / (args.mode + ".log")
-    command += ["--path", str(REPO / "client"), "--script", "res://scripts/checks/factory_statistics_performance_check.gd",
+    command += ["--path", str(REPO / "legacy" / "client-demo"), "--script", "res://scripts/checks/factory_statistics_performance_check.gd",
                 "--no-header", "--log-file", str(logfile), "--", "--batch=" + args.batch,
                 "--source=" + str(destination / "source.json"), "--mode=" + args.mode]
     if args.interrupt_at:

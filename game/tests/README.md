@@ -200,13 +200,13 @@ done
 
 ## 两处晶矿的内核对照
 
-先按[运行验证指南](../../docs/reference/godot-runtime-verification-guide.md)准备两个项目。依次执行，第二次使用同一批次。每次重跑都换新批次名，限合法标识符。
+按[运行验证指南](../../docs/reference/godot-runtime-verification-guide.md)准备两工程并依次运行，每次换新合法批次名。
 
 ```bash
 GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 batch="parity_$(date +%Y%m%d_%H%M%S)"
 probe="$PWD/tools/check-formal-catalyst-parity.gd"
-"$GODOT" --headless --max-fps 60 --path client --script "$probe" -- client "$batch" &&
+"$GODOT" --headless --max-fps 60 --path legacy/client-demo --script "$probe" -- client "$batch" &&
   "$GODOT" --headless --max-fps 60 --path game --script "$probe" -- game "$batch"
 ```
 

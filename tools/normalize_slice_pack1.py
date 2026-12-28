@@ -34,9 +34,9 @@ import sys
 import normalize_pixel_asset as npa
 
 INTAKE = "assets/art-intake"
-SPRITES_DIR = "client/assets/sprites/slice"
-TILES_DIR = "client/assets/tiles/slice"
-PORTRAITS_DIR = "client/assets/portraits"
+SPRITES_DIR = "legacy/client-demo/assets/sprites/slice"
+TILES_DIR = "legacy/client-demo/assets/tiles/slice"
+PORTRAITS_DIR = "legacy/client-demo/assets/portraits"
 PREVIEW_DIR = os.path.join(INTAKE, "2026-07-15-pack1-preview")
 
 # Background keying defaults validated on this pack (see W29 devlog).

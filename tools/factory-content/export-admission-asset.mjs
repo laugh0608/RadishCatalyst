@@ -10,7 +10,7 @@ import {armoredHousing,armoredPort,outletGlyph} from './routing-parts.mjs';
 globalThis.FileReader=class {
   readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}
 };
-const out=new URL('../../client/assets/factory/admission/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/admission/',import.meta.url);
 const gate=new THREE.Group();gate.name='Armored single-item admission gate';
 armoredHousing(gate,M.teal,.70);
 armoredPort(gate,0,true);

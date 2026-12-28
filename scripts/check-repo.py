@@ -16,7 +16,7 @@ CLAUDE_POINTER = b"# Claude Code Entry\n\nSee @AGENTS.md\n"
 MAX_PATH_LENGTH = 180
 MAX_FILE_BYTES = 10 * 1024 * 1024
 FILE_SIZE_LIMITS = {
-    "client/assets/fonts/NotoSansSC-wght.ttf": 20 * 1024 * 1024,
+    "legacy/client-demo/assets/fonts/NotoSansSC-wght.ttf": 20 * 1024 * 1024,
 }
 
 REQUIRED_FILES = (
@@ -44,9 +44,13 @@ REQUIRED_FILES = (
     "docs/planning/current.md",
     "docs/process/agent-collaboration.md",
     "docs/process/image-generation-and-review-workflow.md",
+    "scripts/check-game.ps1",
+    "scripts/check-game.py",
+    "scripts/check-game.sh",
     "scripts/check-repo.ps1",
     "scripts/check-repo.py",
     "scripts/check-repo.sh",
+    "scripts/tests/test_check_game.py",
     "scripts/tests/test_check_repo.py",
     "scripts/tests/test_check_docs.py",
     "scripts/check-docs.py",
@@ -134,7 +138,7 @@ def check_source_doc_paths(repo_root: Path, paths: list[Path], errors: list[str]
         if path.suffix not in {".gd", ".py", ".ps1", ".sh"}:
             continue
         name = relative(repo_root, path)
-        if not name.startswith(("client/", "game/", "tools/", "scripts/check-client")):
+        if not name.startswith(("legacy/client-demo/", "legacy/checks-2d/check-client", "game/", "tools/")):
             continue
         for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for target in re.findall(r"\bdocs/[\w./-]+\.md\b", line):
@@ -342,8 +346,9 @@ def run_existing_checks(repo_root: Path, errors: list[str], base_ref: str | None
     checks = (
         ("text hygiene", [sys.executable, "scripts/check-text-files.py", str(repo_root)]),
         ("documentation governance", docs),
-        ("client static data", [sys.executable, "scripts/check-client-data.py", str(repo_root)]),
-        ("client scene references", [sys.executable, "scripts/check-client-scenes.py", str(repo_root)]),
+        ("formal game static checks", [sys.executable, "scripts/check-game.py", str(repo_root)]),
+        ("legacy client static data", [sys.executable, "legacy/checks-2d/check-client-data.py", str(repo_root)]),
+        ("legacy client scene references", [sys.executable, "legacy/checks-2d/check-client-scenes.py", str(repo_root)]),
         (
             "repository checker tests",
             [sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests", "-p", "test_*.py"],

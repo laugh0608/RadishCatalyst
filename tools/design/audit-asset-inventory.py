@@ -20,11 +20,11 @@ TEXT = {".gd", ".tscn", ".tres", ".godot", ".gdshader", ".py", ".mjs", ".js",
 WEB = "tools/visual-studies/web-topdown-3d/"
 BASE_EXPORT = "tools/visual-studies/topdown-3d/production/export-web-assets.mjs"
 SOURCE_LINKS = {
-    "client/assets/sprites/slice/collector.png": "assets/art-intake/2026-08-05-batch12-support-device-native-normalization/collector_native_v1.png",
-    "client/assets/sprites/slice/storage.png": "assets/art-intake/2026-08-05-batch12-support-device-native-normalization/storage_native_v1.png",
-    "client/assets/sprites/slice/power_relay.png": "assets/art-intake/2026-08-05-batch12-support-device-native-normalization/power_relay_native_v2.png",
-    "client/assets/sprites/slice/outpost_core_repaired.png": "assets/art-intake/2026-08-05-batch09-native-redraw/core_native_redraw_v1.png",
-    "client/assets/portraits/protagonist_portraits.png": "assets/reference/protagonist-portrait-anchor.png",
+    "legacy/client-demo/assets/sprites/slice/collector.png": "assets/art-intake/2026-08-05-batch12-support-device-native-normalization/collector_native_v1.png",
+    "legacy/client-demo/assets/sprites/slice/storage.png": "assets/art-intake/2026-08-05-batch12-support-device-native-normalization/storage_native_v1.png",
+    "legacy/client-demo/assets/sprites/slice/power_relay.png": "assets/art-intake/2026-08-05-batch12-support-device-native-normalization/power_relay_native_v2.png",
+    "legacy/client-demo/assets/sprites/slice/outpost_core_repaired.png": "assets/art-intake/2026-08-05-batch09-native-redraw/core_native_redraw_v1.png",
+    "legacy/client-demo/assets/portraits/protagonist_portraits.png": "assets/reference/protagonist-portrait-anchor.png",
 }
 
 
@@ -47,25 +47,25 @@ def glb_metadata(path):
 
 def classify(path):
     """Explicit current ownership; not inferred from a lack of references."""
-    if path.startswith("client/assets/prototypes/base_core_outline/"):
+    if path.startswith("legacy/client-demo/assets/prototypes/base_core_outline/"):
         return "core-outline-prototype", "experiment"
-    if path.startswith("client/assets/factory/"):
+    if path.startswith("legacy/client-demo/assets/factory/"):
         folder = Path(path).parent.name
         group = "base" if folder == "factory" else folder
         return "factory-" + group, "experiment" if group == "refinement" else "production-3d"
-    if path.startswith("client/assets/icons/"):
+    if path.startswith("legacy/client-demo/assets/icons/"):
         return ("factory-icons", "production-3d") if Path(path).name.startswith("factory_") else ("slice-icons", "retained-2d")
-    if path.startswith("client/assets/fonts/"):
+    if path.startswith("legacy/client-demo/assets/fonts/"):
         return "shared-font", "shared"
-    if path.startswith("client/assets/themes/"):
+    if path.startswith("legacy/client-demo/assets/themes/"):
         return "shared-and-slice-themes", "shared-review-per-file"
-    if path.startswith("client/assets/ui/"):
+    if path.startswith("legacy/client-demo/assets/ui/"):
         return "startup-ui", "shared"
-    if path.startswith("client/assets/portraits/"):
+    if path.startswith("legacy/client-demo/assets/portraits/"):
         return "slice-portrait", "retained-2d"
-    if path.startswith(("client/assets/sprites/slice/", "client/assets/tiles/slice/")):
+    if path.startswith(("legacy/client-demo/assets/sprites/slice/", "legacy/client-demo/assets/tiles/slice/")):
         return "slice-world", "retained-2d"
-    if path.startswith("client/assets/sprites/visual_studies/"):
+    if path.startswith("legacy/client-demo/assets/sprites/visual_studies/"):
         return "pixel-study-" + Path(path).parent.name, "experiment"
     if "demo_presentation_rebuild/" in path:
         return "legacy-presentation", "legacy-and-study-review"
@@ -83,7 +83,7 @@ def classify(path):
         return "godot-production-reference", "experiment-source-copy"
     if path.startswith("tools/visual-studies/web-style/assets/"):
         return "web-style-reference", "experiment"
-    if path in {"client/icon.svg", "client/default_bus_layout.tres"}:
+    if path in {"legacy/client-demo/icon.svg", "legacy/client-demo/default_bus_layout.tres"}:
         return "project-shell", "shared"
     raise ValueError("Unclassified asset; add an explicit ownership rule: " + path)
 
@@ -93,21 +93,21 @@ def dynamic_sites(path, family, texts):
     sites = []
     rules = []
     if family.startswith("factory-") and family != "factory-icons":
-        rules = [("client/scripts/factory/view.gd", "ASSET_ROOT"),
-                 ("client/scripts/factory/device_preview.gd", "var path :=")]
+        rules = [("legacy/client-demo/scripts/factory/view.gd", "ASSET_ROOT"),
+                 ("legacy/client-demo/scripts/factory/device_preview.gd", "var path :=")]
         if family == "factory-refinement":
             rules = []
     elif family == "slice-world":
-        rules = [("client/scripts/slice/slice_building_catalog.gd", "res://assets/sprites/slice/%s"),
-                 ("client/scripts/slice/slice_conveyor.gd", "conveyor_in_%s"),
-                 ("client/scripts/slice/slice_conveyor.gd", "conveyor_merge_in_%s"),
-                 ("client/scripts/slice/slice_conveyor.gd", "conveyor_source_%s"),
-                 ("client/scripts/slice/slice_conveyor.gd", "conveyor_sink_%s")]
+        rules = [("legacy/client-demo/scripts/slice/slice_building_catalog.gd", "res://assets/sprites/slice/%s"),
+                 ("legacy/client-demo/scripts/slice/slice_conveyor.gd", "conveyor_in_%s"),
+                 ("legacy/client-demo/scripts/slice/slice_conveyor.gd", "conveyor_merge_in_%s"),
+                 ("legacy/client-demo/scripts/slice/slice_conveyor.gd", "conveyor_source_%s"),
+                 ("legacy/client-demo/scripts/slice/slice_conveyor.gd", "conveyor_sink_%s")]
     elif family.startswith("pixel-study-"):
-        rules = [("client/scripts/visual_studies/industrial_volume_study.gd", "ASSET_ROOT"),
-                 ("client/scripts/visual_studies/pipe_visual_path.gd", "ASSET_ROOT"),
-                 ("client/scripts/visual_studies/raised_pipe_visual_path.gd", "RAISED_ASSETS"),
-                 ("tools/visual-studies/web-style/server.mjs", "client/assets/sprites/visual_studies/")]
+        rules = [("legacy/client-demo/scripts/visual_studies/industrial_volume_study.gd", "ASSET_ROOT"),
+                 ("legacy/client-demo/scripts/visual_studies/pipe_visual_path.gd", "ASSET_ROOT"),
+                 ("legacy/client-demo/scripts/visual_studies/raised_pipe_visual_path.gd", "RAISED_ASSETS"),
+                 ("tools/visual-studies/web-style/server.mjs", "legacy/client-demo/assets/sprites/visual_studies/")]
     elif family == "godot-production-reference":
         rules = [("tools/visual-studies/topdown-3d/production/view.gd", "assets/")]
     elif family == "web-style-reference":
@@ -162,7 +162,7 @@ def main():
              if Path(p).suffix in TEXT and not p.startswith("docs/archive/")}
     manifests, attestations = [], defaultdict(list)
     manifest_paths = [p for p in tracked if p.endswith(("source-manifest.json", "/manifest.json"))
-                      and p.startswith(("client/assets/", "tools/visual-studies/topdown-3d/production/assets/"))]
+                      and p.startswith(("legacy/client-demo/assets/", "tools/visual-studies/topdown-3d/production/assets/"))]
     for name in manifest_paths:
         path = ROOT / name
         data = json.loads(texts[name])
@@ -179,7 +179,7 @@ def main():
         if "source_sha256" in data:
             sources[data["source"]] = data["source_sha256"]
         for filename, expected in sources.items():
-            source = ROOT / filename if filename.startswith(("tools/", "assets/", "client/")) else ROOT / WEB / filename
+            source = ROOT / filename if filename.startswith(("tools/", "assets/", "legacy/client-demo/")) else ROOT / WEB / filename
             actual = digest(source) if source.is_file() else None
             record["sources"].append({"path": source.relative_to(ROOT).as_posix(), "expected": expected,
                                       "actual": actual, "state": "match" if actual == expected else "missing" if actual is None else "mismatch"})
@@ -188,12 +188,12 @@ def main():
     records = []
     for path in assets:
         family, status = classify(path)
-        aliases = [path] + (["res://" + path.removeprefix("client/")] if path.startswith("client/") else [])
+        aliases = [path] + (["res://" + path.removeprefix("legacy/client-demo/")] if path.startswith("legacy/client-demo/") else [])
         refs = defaultdict(list)
         for source, source_lines in lines.items():
             if source == path:
                 continue
-            category = "client_literal" if source.startswith("client/") else "check_mention" if source.startswith("scripts/") else "tool_mention" if source.startswith("tools/") else "documentation"
+            category = "client_literal" if source.startswith("legacy/client-demo/") else "check_mention" if source.startswith("scripts/") else "tool_mention" if source.startswith("tools/") else "documentation"
             for line_no, line in enumerate(source_lines, 1):
                 if any(alias in line for alias in aliases):
                     refs[category].append({"file": source, "line": line_no, "text": line.strip()})

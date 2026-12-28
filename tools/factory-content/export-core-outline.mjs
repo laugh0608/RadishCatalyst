@@ -154,7 +154,7 @@ await fs.writeFile(new URL('core-outline.glb', out), bytes);
 await fs.copyFile(new URL('tools/factory-content/export-core-outline.mjs', rootUrl), new URL('export-core-outline.mjs', out));
 await fs.writeFile(new URL('source-manifest.json', out), JSON.stringify(manifest, null, 2) + '\n');
 if (controls || args.includes('--publish-prototype')) {
-  const target = new URL(controls ? 'client/assets/factory/grid-controls/' : 'client/assets/prototypes/base_core_outline/', rootUrl);
+  const target = new URL(controls ? 'legacy/client-demo/assets/factory/grid-controls/' : 'legacy/client-demo/assets/prototypes/base_core_outline/', rootUrl);
   await fs.mkdir(target, { recursive: true });
   for (const file of ['core-outline.glb', 'source-manifest.json']) await fs.copyFile(new URL(file, out), new URL(file, target));
 }

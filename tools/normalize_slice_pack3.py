@@ -26,7 +26,7 @@ import os
 import normalize_pixel_asset as npa
 
 INTAKE = "assets/art-intake"
-SPRITES_DIR = "client/assets/sprites/slice"
+SPRITES_DIR = "legacy/client-demo/assets/sprites/slice"
 PREVIEW_DIR = os.path.join(INTAKE, "2026-07-18-pack3-preview")
 
 TOL_EDGE = 10

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INTAKE = ROOT / "assets/art-intake/2026-09-06-industrial-volume-assets"
 SOURCE = INTAKE / "industrial-volume-parts-source-v1.png"
 SOURCE_HASH = "9b1347ba5908f7e14a449474974fd899cf3befa79a27b01bd42cd8295f7a5e86"
-OUTPUT = ROOT / "client/assets/sprites/visual_studies/industrial_volume_v1"
+OUTPUT = ROOT / "legacy/client-demo/assets/sprites/visual_studies/industrial_volume_v1"
 # Inclusive source bounds, uniform integer sampling factor, output canvas.
 PARTS = {
     "machine": ((69, 164, 457, 487), 4, (128, 128)),

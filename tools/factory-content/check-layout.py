@@ -5,7 +5,7 @@ from collections import Counter, deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LAYOUT = ROOT / 'client/scripts/checks/fixtures/factory_discovery_layout.json'
+LAYOUT = ROOT / 'legacy/client-demo/scripts/checks/fixtures/factory_discovery_layout.json'
 SIZES = {'collector': (2, 2), 'reactor': (3, 3), 'storage': (2, 2),
          'power_source': (3, 3), 'power_junction': (1, 1)}
 BUDGET = {'collector': 8, 'reactor': 16, 'storage': 8, 'belt': 256,

@@ -16,5 +16,5 @@
 ## 旧 Demo `client/`
 
 - [工厂检查](../README.md#正式工厂定向检查)使用独立的 `check-runs/<专题>/` 和 `review-worlds/<专题>/`。旧 Boot 入树前须分别设置二维目录和工厂根，见[双根隔离示例](../../docs/reference/godot-runtime-verification-guide.md#脚本骨架模板)。
-- `review-worlds/current/` 是旧二维 `run-slice-save-review-worlds` 的默认目录。Shell 与 PowerShell 脚本都会启动 Godot。[对应启动器](../../client/scripts/tools/slice_save_review_launcher.gd)只注入二维目录，禁止从这里进入工厂。
+- `review-worlds/current/` 是旧二维 `run-slice-save-review-worlds` 的默认目录。Shell 与 PowerShell 脚本都会启动 Godot。[对应启动器](../../legacy/client-demo/scripts/tools/slice_save_review_launcher.gd)只注入二维目录，禁止从这里进入工厂。
 - `YYYY-MM-DD-<专题>/` 保留旧专题脚本、隔离档和证据。按原批次记录回查。

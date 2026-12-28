@@ -67,7 +67,7 @@ repo_root="$PWD"
 
 ## 旧 Demo 双根隔离示例
 
-[旧 Boot](../../client/scripts/boot/boot.gd) 在入树时调用二维目录的迁移逻辑，进入工厂菜单时再使用工厂根。即使只检查工厂，也要在 `root.add_child(boot)` 前隔离两处。以下节选自[旧联合首程检查](../../client/scripts/checks/factory_integrated_first_run.gd)，其中 `evidence` 须为本次核对过的独立检查批次目录。
+[旧 Boot](../../legacy/client-demo/scripts/boot/boot.gd) 在入树时调用二维目录的迁移逻辑，进入工厂菜单时再使用工厂根。即使只检查工厂，也要在 `root.add_child(boot)` 前隔离两处。以下节选自[旧联合首程检查](../../legacy/client-demo/scripts/checks/factory_integrated_first_run.gd)，其中 `evidence` 须为本次核对过的独立检查批次目录。
 
 ```gdscript
 boot = Boot.instantiate()
@@ -76,7 +76,7 @@ boot.factory_save_root = evidence.path_join("factory")
 root.add_child(boot)
 ```
 
-[二维载档启动器](../../client/scripts/tools/slice_save_review_launcher.gd)只覆盖二维目录，不能用于工厂复测。旧纵切的其他存档服务另查实际根目录，未隔离前禁止写档。
+[二维载档启动器](../../legacy/client-demo/scripts/tools/slice_save_review_launcher.gd)只覆盖二维目录，不能用于工厂复测。旧纵切的其他存档服务另查实际根目录，未隔离前禁止写档。
 
 ## 常用手法
 

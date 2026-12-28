@@ -27,7 +27,7 @@ print(json.dumps(audit("S1-P"), indent=2))
 PY
 printf '%s\n' "$art_root" > "$run_root/art-path.txt"
 runtime_rc=0
-"$godot_bin" --path "$repo_root/client" --quit-after 3600 --log-file "$run_root/window.log" \
+"$godot_bin" --path "$repo_root/legacy/client-demo" --quit-after 3600 --log-file "$run_root/window.log" \
   --script "$repo_root/tools/factory-content/check-r2-core.gd" -- "--batch=$batch" "--art=$art_root" "--subject=$subject" \
   > "$run_root/window-console.log" 2>&1 || runtime_rc=$?
 tail -n 45 "$run_root/window-console.log"

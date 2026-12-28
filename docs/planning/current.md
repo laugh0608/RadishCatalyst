@@ -1,16 +1,15 @@
 ---
 maintenance: living
-status: partial
-statusNote: M1 与 Step 2 已逐项评审。默认单核心主线走通，时长短于目标，阶段退出待确认。
+status: open
 ---
 
 # Current Plan
 
-更新时间：2026-12-23
+更新时间：2026-12-28
 
 ## 当前阶段
 
-**产品 M1 · 极简核心与灰盒首程，工程 Step 2 · 内核吸收。** `game/` 是唯一正式产品线。本页维护当前顺位、边界与退出矩阵。[产品路线图](roadmap.md#m1)说明目标，[工程重置](formal-project-reset-v1.md#三步迁移)说明迁移，[六大能力](../features/capability-map.md)分配专题职责。
+**产品 M1 与工程 Step 2 已确认退出，工程 Step 3 已归档收口，待提请产品 M2 立项。** `game/` 是唯一正式产品线，旧 Demo 与旧二维检查已迁入 `legacy/`。本页维护当前顺位、边界与退出矩阵。[产品路线图](roadmap.md#m1)说明目标，[工程重置](formal-project-reset-v1.md#三步迁移)说明迁移，[六大能力](../features/capability-map.md)分配专题职责。
 
 ## 当前顺位
 
@@ -38,24 +37,21 @@ flowchart TB
     Portable --> Choice["默认新游戏 v6<br/>同世界交接到 v5"]
     Legacy -.-> Choice
     Choice --> Candidate["默认 v6 · 真人并网保存<br/>确认装配折返已解决"]
-    Candidate --> Review["M1 与 Step 2 已评审<br/>时长低于目标，退出待确认"]
-    Review -.->|阶段退出后评审迁移范围| Archive["工程 Step 3 · 旧线归档<br/>迁移待单独确认"]
-    Review -.->|阶段退出后另行立项| Management["产品 M2 · 生产经营闭环<br/>识别瓶颈并验证调整收益"]
+    Candidate --> Review["M1 与 Step 2 已确认退出<br/>接受熟悉玩家用时偏差"]
+    Review --> Archive["工程 Step 3 · 旧线归档完成<br/>legacy/client-demo 与 check-game 就位"]
+    Archive -.->|待单独立项| Management["产品 M2 · 生产经营闭环<br/>识别瓶颈并验证调整收益"]
 ```
 
-[架构与进度图](../architecture/architecture-map.html#step2) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [真人交接与并网](../devlogs/2026-W52.md#core-handoff-manual) · [分批与跨进程继续](../devlogs/2026-W52.md#core-expansion) · [切换前整段](../devlogs/2026-W52.md#core-full-manual) · [默认新档真人试玩](../devlogs/2026-W52-verification.md#default-opening-manual)
+[架构与进度图](../architecture/architecture-map.html#step2) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [Step 3 与治理周志](../devlogs/2026-W53.md#step3-archive) · [默认新档真人试玩](../devlogs/2026-W52-verification.md#default-opening-manual)
 
 <a id="next-actions"></a>
 
 ### 接下来的事项
 
-**[M1 与 Step 2 已逐项评审](../devlogs/2026-W52-verification.md#m1-step2-review)，阶段退出待萝卜SAMA 确认。** 默认 v6 保留。熟悉玩家在 `46074767` 上独立完成扩建和保存，自动流程验证了跨进程继续。本次两工程的共享规则复验一致。玩家前台 3 分 25.600 秒并网，未验证新玩家能否在 10–15 分钟内理解并完成首程。
+**萝卜SAMA已确认结束 M1 与 Step 2，并完成工程 Step 3 旧线归档。** 默认 v6 保留，接受熟悉玩家用时偏差，新玩家 10–15 分钟节奏留待盲测解冻后复核。原 `client/` 已迁至 `legacy/client-demo/`，旧二维检查迁至 `legacy/checks-2d/`，正式主静态检查切至 `./scripts/check-game.sh`。
 
-建议按以下顺序推进。阶段退出、旧线迁移与下一里程碑立项分别确认。
-
-1. **先确认[阶段退出](../process/development-decision-gates.md#架构级升级点)。** 建议接受熟悉玩家的用时偏差，按已验证的功能结束 M1 与 Step 2。保留新玩家节奏待盲测解冻后复核。不延长等待，不重复整段试玩。若有[取退投或失焦](../features/factory-first-journey-guidance-v1.md#inventory-transfer)疑点，另获授权后用独立副本短测。
-2. **退出获确认后，先评审[工程 Step 3 旧线归档](formal-project-reset-v1.md#三步迁移)。** 只读盘点 `client/`、旧资产、检查脚本、工具输入与文档引用。列出迁移清单、回退办法和验收方式。迁移另获确认后再执行，确保旧 Demo 可回查、正式工程可独立检查。
-3. **随后提请[产品 M2 生产经营闭环](roadmap.md#m2)立项。** 从已并网的双炉产线出发，观察玩家能否发现积料、缺料或供电瓶颈，选择调整布局、供给或扩建。用同一工厂调整前后的库存、吞吐、功耗和等待核对玩家预期。优先复用现有规则，先定验证方案。
+1. **推进 `game/` 领域语义化重命名与无窗口探针复验。** 将 `game/` 内遗留的 `slice_*` 场景、脚本与探针按领域语义更名，在当次授权下用 `--headless` 全量复核。
+2. **随后提请[产品 M2 生产经营闭环](roadmap.md#m2)立项。** 从已并网的双炉产线出发，观察玩家能否发现积料、缺料或供电瓶颈，选择调整布局、供给或扩建。用同一工厂调整前后的库存、吞吐、功耗和等待核对玩家预期。优先复用现有规则，先定验证方案。
 
 ### 美术与内容
 
@@ -63,7 +59,7 @@ flowchart TB
 
 ## 第一里程碑
 
-**进行中，退出待确认。** 按[评审清单](milestone-review-checklist.md)和[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)核对同一默认候选。下表对应[评审记录](../devlogs/2026-W52-verification.md#m1-step2-review)。历史分批结果仅供追溯。
+**已确认退出（2026-12-28）。** 按[评审清单](milestone-review-checklist.md)和[首程试玩与续档](formal-project-reset-v1.md#首程试玩与续档)核对同一默认候选。下表对应[评审记录](../devlogs/2026-W52-verification.md#m1-step2-review)。历史分批结果仅供追溯。
 
 | 项目 | 本次结论与依据 | 边界与缺口 |
 | --- | --- | --- |
@@ -74,15 +70,15 @@ flowchart TB
 | 10–15 分钟首程体验 | [熟悉玩家](../devlogs/2026-W52-verification.md#首程为什么短)前台 48.358 秒见首矿，112.569 秒首板入库，205.600 秒首次 DONE，模拟 222.45 秒 | 短于目标。已确认主动等板与装配折返解决，无法据此推断新玩家的理解和节奏 |
 | v6 专项与入口选择 | 按[入口评审](../devlogs/2026-W52-verification.md#default-opening-review)默认 v6，自建后同世界接入 v5。[兼容回归](../devlogs/2026-W52-verification.md#default-opening)覆盖原供给、混合目录与损坏恢复 | 原整合档与 v1–v4 走模型和编解码，旧 v5、v6 另有副本。取板前保存与读回仅有自动证据 |
 
-**默认入口选择和阶段退出分别记录。** 主线以第二炉落地、北仓收过板且已并网为完成事实。可选工艺和外矿道另记，不能补足主线时长。阶段退出及迁移获确认前保留 `client/` 原位。
+**默认入口选择和阶段退出分别记录。** 主线以第二炉落地、北仓收过板且已并网为完成事实。可选工艺和外矿道另记，不能补足主线时长。Step 3 已将旧 Demo 迁入 `legacy/client-demo/`。
 
 ## 本阶段边界
 
 - 在 macOS 开发复核。Windows 为首发目标，导出与原生验收留至发布准备，Linux 范围届时评估。
-- `game/` 运行时禁止 import `client/` 或 `legacy/`。旧二维、ARPG 战斗与任务、旧 codec 和旧资源不进入正式项目。旧 schema 只作测试夹具，旧 3D 原型只作占位。
+- `game/` 运行时禁止 import `legacy/`（由 `scripts/check-game.py` 机械检查）。旧二维、ARPG 战斗与任务、旧 codec 和旧资源不进入正式项目。旧 schema 只作测试夹具，旧 3D 原型只作占位。
 - 不开展 D1 / D2、多人、完整科技树或正式美术量产。[历史 E 阶段](../archive/planning-demo-v1/current-plan-2026-11-28.md)不作为当前排期。
 - 陌生玩家盲测与试玩分发仍冻结。正式试玩与自动探针各用独立批次。[启动 Godot](../process/agent-collaboration.md#godot-启动授权)、安装依赖、打包、推送和发布须另行授权。
 
 ## 入口
 
-[每日接手](daily-start.md) · [正式工程](../../game/README.md) · [正式美术](../design/formal-art-bible-v1.md) · [旧工程边界](legacy.md) · [历史专题](../archive/pre-formal/README.md) · [文档门禁](../STANDARDS.md#automation)
+[每日接手](daily-start.md) · [正式工程](../../game/README.md) · [正式美术](../design/formal-art-bible-v1.md) · [旧工程归档](../../legacy/README.md) · [历史专题](../archive/pre-formal/README.md) · [文档门禁](../STANDARDS.md#automation)

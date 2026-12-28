@@ -10,10 +10,10 @@ for (const name of ['index.html', 'style.css', 'app.mjs', 'renderer.mjs', 'scene
 routes.set('/', path.join(here, 'index.html'));
 for (const name of ['industrial', 'character', 'ground']) routes.set(`/assets/${name}.png`, path.join(here, `assets/${name}.png`));
 for (const name of ['machine', 'pipe', 'support', 'machine_shadow', 'pipe_shadow', 'support_shadow']) {
-  routes.set(`/pixel/${name}.png`, path.join(repo, `client/assets/sprites/visual_studies/industrial_volume_v1/${name}.png`));
+  routes.set(`/pixel/${name}.png`, path.join(repo, `legacy/client-demo/assets/sprites/visual_studies/industrial_volume_v1/${name}.png`));
 }
-routes.set('/pixel/actor.png', path.join(repo, 'client/assets/sprites/demo_presentation_rebuild/player_engineer.png'));
-routes.set('/pixel/floor.png', path.join(repo, 'client/assets/tiles/demo_presentation_rebuild/metal_platform_floor.png'));
+routes.set('/pixel/actor.png', path.join(repo, 'legacy/client-demo/assets/sprites/demo_presentation_rebuild/player_engineer.png'));
+routes.set('/pixel/floor.png', path.join(repo, 'legacy/client-demo/assets/tiles/demo_presentation_rebuild/metal_platform_floor.png'));
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.png': 'image/png' };
 
 export function createServer() {

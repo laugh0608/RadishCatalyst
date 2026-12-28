@@ -1,14 +1,13 @@
 ---
 maintenance: living
-status: partial
-statusNote: 重置决策已确认，内核吸收与首程验证进行中，旧工程尚未迁移。
+status: done
 ---
 
 # Formal Project Reset V1
 
-更新时间：2026-12-23
+更新时间：2026-12-28
 
-状态：萝卜SAMA已确认。正式项目从产品层重置；已验证的模拟内核与核心玩法吸收，旧 Demo 代码与资源转入对照 / 归档线。
+状态：萝卜SAMA已确认 M1 / Step 2 退出并批准执行 Step 3 归档。正式项目 `game/` 独立推进，旧 Demo 与旧二维检查脚本已整体归档至 `legacy/`。
 
 本文维护工程边界和迁移条件。产品目标见[路线图](roadmap.md#m1)，当前进度与出口见[第一里程碑矩阵](current.md#第一里程碑)。
 
@@ -61,7 +60,7 @@ RadishCatalyst/
 | --- | --- | --- |
 | 1 结构定稿 | 本文、`game/README.md`、[旧线归档规则](legacy.md)、`game/` 空骨架 | 布局、归档规则、第一里程碑明确 |
 | 2 内核吸收 | 提取内核并对照，验证 10–15 分钟切片和跨进程续档 | 按 [M1 退出矩阵](current.md#第一里程碑)评审并明确确认 |
-| 3 归档旧线 | `client/`、旧 2D 检查、旧 2D 资产移入 `legacy/`；更新脚本 / 文档 / 根入口 | 旧 Demo 可从 `legacy/` 回查；`check-game` 成为主检查 |
+| 3 归档旧线 | `client/` 迁入 `legacy/client-demo/`、旧 2D 检查迁入 `legacy/checks-2d/`；新增 `scripts/check-game` 主检查并同步文档与治理配置 | 已完成（2026-12-28）：旧 Demo 可从 `legacy/client-demo/` 回查；`check-game` 成为正式主检查 |
 
 `client/` 在 Step 2 通过前不移动。截至 2026-12-02 约 1,081 处 `client/` 引用，Step 3 必须用批量替换加检查脚本一次性处理，不手工散改。
 

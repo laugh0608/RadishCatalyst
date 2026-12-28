@@ -10,4 +10,4 @@ fi
 session="review-$(date '+%Y%m%d-%H%M%S')-$$"
 logs="${repo_root}/tools/runtime-intake/check-runs/factory-camera-v1/${session}"
 mkdir -p "${logs}"
-exec "${godot_exe}" --path "${repo_root}/client" --log-file "${logs}/godot.log" --script "${script_dir}/camera-study.gd" -- "${session}"
+exec "${godot_exe}" --path "${repo_root}/legacy/client-demo" --log-file "${logs}/godot.log" --script "${script_dir}/camera-study.gd" -- "${session}"

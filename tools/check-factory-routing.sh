@@ -32,13 +32,13 @@ case "$mode" in
 esac
 mkdir -p "$log_root"
 if [ "$mode" = state ] || [ "$mode" = process-read ]; then
-  "$godot_bin" --headless --path "$repo_root/client" --script res://scripts/checks/factory_routing_check.gd --no-header --log-file "$log_root/$mode.log" -- "--evidence=$log_root" "$@"
+  "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_routing_check.gd --no-header --log-file "$log_root/$mode.log" -- "--evidence=$log_root" "$@"
 elif [ "$mode" = menu ]; then
-  "$godot_bin" --headless --path "$repo_root/client" --script res://scripts/checks/factory_routing_menu_check.gd --no-header --log-file "$log_root/$mode.log" -- "--evidence=$log_root"
+  "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_routing_menu_check.gd --no-header --log-file "$log_root/$mode.log" -- "--evidence=$log_root"
 elif [ "$background" = true ]; then
-  "$godot_bin" --headless --path "$repo_root/client" --script "res://scripts/checks/$boot_script" --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" --background "$@"
+  "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --script "res://scripts/checks/$boot_script" --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" --background "$@"
 else
-  "$godot_bin" --path "$repo_root/client" --script "res://scripts/checks/$boot_script" --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" "$@"
+  "$godot_bin" --path "$repo_root/legacy/client-demo" --script "res://scripts/checks/$boot_script" --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" "$@"
 fi
 if rg '^(SCRIPT ERROR|ERROR:)' "$log_root/$mode.log" | rg -v 'Condition "ret != noErr"' >/dev/null; then
   echo "Routing $mode check reported errors: $log_root/$mode.log" >&2; exit 1

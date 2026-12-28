@@ -9,7 +9,7 @@ import {batchStatic} from '../visual-studies/web-topdown-3d/factory.mjs';
 globalThis.FileReader=class {
   readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}
 };
-const out=new URL('../../client/assets/factory/expansion/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/expansion/',import.meta.url);
 const rust=material('#b77b57',.3,.7), coal=material('#535b64',.3,.6), slag=material('#8d9272',.15,.86);
 function dock(g,w,d,cell,normal,output=false,byproduct=false){
   const p=new THREE.Group();

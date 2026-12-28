@@ -9,7 +9,7 @@ import {batchStatic} from '../visual-studies/web-topdown-3d/factory.mjs';
 globalThis.FileReader=class {
   readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}
 };
-const out=new URL('../../client/assets/factory/grid-controls/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/grid-controls/',import.meta.url);
 const g=new THREE.Group();
 g.name='Grid buffer with three capacitor modules';
 plinth(g,1.86,1.86);

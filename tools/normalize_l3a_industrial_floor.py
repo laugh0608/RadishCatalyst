@@ -26,8 +26,8 @@ import normalize_pixel_asset as npa
 
 SOURCE = "assets/art-intake/2026-07-21-batch01/l3a_industrial_floor_terrain_v2.png"
 SOURCE_SHA256 = "f7463ba37612030fe17040aac9bde2a143d7605865c4b36b948c815b86eb36ea"
-OUTPUT = "client/assets/tiles/slice/industrial_floor_terrain.png"
-ROCK_SOURCE = "client/assets/tiles/slice/ground_rock.png"
+OUTPUT = "legacy/client-demo/assets/tiles/slice/industrial_floor_terrain.png"
+ROCK_SOURCE = "legacy/client-demo/assets/tiles/slice/ground_rock.png"
 PREVIEW_DIR = "assets/art-intake/2026-07-21-batch01/l3a-normalization-preview"
 
 TILE_SIZE = 32

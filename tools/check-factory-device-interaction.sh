@@ -29,13 +29,13 @@ case "$mode" in
 esac
 mkdir -p "$log_root"
 if [ "$mode" = state ]; then
-  "$godot_bin" --headless --path "$repo_root/client" --script res://scripts/checks/factory_device_interaction_check.gd --no-header --log-file "$log_root/state.log"
+  "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_device_interaction_check.gd --no-header --log-file "$log_root/state.log"
 else
   if [ "$mode" = read ]; then set -- --read; elif [ "$mode" = preview ]; then set -- --preview-only; else set --; fi
   if [ "$background" = true ]; then
-    "$godot_bin" --headless --path "$repo_root/client" --script res://scripts/checks/factory_device_interaction_boot_check.gd --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" --background "$@"
+    "$godot_bin" --headless --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_device_interaction_boot_check.gd --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" --background "$@"
   else
-    "$godot_bin" --path "$repo_root/client" --script res://scripts/checks/factory_device_interaction_boot_check.gd --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" "$@"
+    "$godot_bin" --path "$repo_root/legacy/client-demo" --script res://scripts/checks/factory_device_interaction_boot_check.gd --no-header --log-file "$log_root/$mode.log" -- "--batch=$batch" "$@"
   fi
 fi
 if rg '^(SCRIPT ERROR|ERROR:)' "$log_root/$mode.log" | rg -v 'Condition "ret != noErr"' >/dev/null; then

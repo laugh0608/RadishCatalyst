@@ -32,6 +32,7 @@ RadishCatalyst 是一款以异星化工生产经营为核心、探索反哺生�
 
 ```powershell
 pwsh ./scripts/check-repo.ps1
+pwsh ./scripts/check-game.ps1
 pwsh ./scripts/check-docs.ps1
 ```
 
@@ -39,19 +40,20 @@ macOS / Linux / Git Bash / zsh 可执行：
 
 ```bash
 ./scripts/check-repo.sh
+./scripts/check-game.sh
 ./scripts/check-docs.sh
 ```
 
-旧 `client/` 静态复查单独使用 `CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh`。PowerShell 见[本地验证](CONTRIBUTING.md#本地验证)。
+归档旧 Demo 静态复查单独使用 `CHECK_CLIENT_WITH_GODOT=0 sh ./legacy/checks-2d/check-client.sh`。PowerShell 见[本地验证](CONTRIBUTING.md#本地验证)。
 
 ## Repository Layout
 
 - `game/`：正式 Godot 客户端工程（唯一产品线）。
-- `client/`：旧 Demo 对照工程；Step 2 通过并确认归档后移入未来 `legacy/`。
+- `legacy/`：已完成 Step 3 归档的旧 Demo 工程（`client-demo/`）与旧二维检查脚本（`checks-2d/`），仅供对照回查。
 - `assets/`：可提交的源资产、设定图、音频源文件等。
 - `tools/`：项目脚本、数据处理、构建或导出辅助工具。
-- `scripts/`：仓库检查与自动化脚本。
-- `docs/`：策划、设计、架构、规划、参考与归档文档（含尚未进入实现的[旧线归档](docs/planning/legacy.md)、[服务端](docs/planning/server.md)与[官方辅助工具](docs/planning/official-tools/README.md)规划）。
+- `scripts/`：仓库治理、正式工程静态检查与文档检查脚本。
+- `docs/`：策划、设计、架构、规划、参考与归档文档（含尚未进入实现的[服务端](docs/planning/server.md)与[官方辅助工具](docs/planning/official-tools/README.md)规划）。
 - `wiki/`：未来面向玩家的 Wiki 源内容。
 - `.github/`：PR 模板、GitHub Actions 和 ruleset 模板。
 

@@ -49,9 +49,9 @@ Pull Request 应覆盖适用内容：
 
 ## 本地验证
 
-1. 仓库治理运行 `./scripts/check-repo.sh` 或 `pwsh ./scripts/check-repo.ps1`。它包含文档、文本、治理合同和旧 Demo 静态检查，PR 模式另查提交信息。
+1. 仓库治理运行 `./scripts/check-repo.sh` 或 `pwsh ./scripts/check-repo.ps1`。它包含文档、文本、治理合同、正式 `game/` 静态检查与归档旧 Demo 静态复查，PR 模式另查提交信息；单独检查正式工程可运行 `./scripts/check-game.sh` 或 `pwsh ./scripts/check-game.ps1`。
 2. 正式 `game/` 按[探针与隔离试玩](game/tests/README.md)选择存读、内核、场景或窗口验证。玩家可见变化须另核对真实入口和人工路径。任何 Godot 启动都须有[本次明确授权](docs/process/agent-collaboration.md#godot-启动授权)，包括 headless。未运行的项目写入未验证清单。
-3. 仅涉及旧 Demo `client/` 的静态检查可用 `CHECK_CLIENT_WITH_GODOT=0 sh ./scripts/check-client.sh`。Windows 在独立 PowerShell 进程中设置 `$env:CHECK_CLIENT_WITH_GODOT = "0"` 后执行 `pwsh ./scripts/check-client.ps1`。仅在授权范围内加 `--with-godot` 或 `-WithGodot`。结果不覆盖正式工程。
+3. 仅涉及归档旧 Demo `legacy/client-demo/` 的静态检查可用 `CHECK_CLIENT_WITH_GODOT=0 sh ./legacy/checks-2d/check-client.sh`。Windows 在独立 PowerShell 进程中设置 `$env:CHECK_CLIENT_WITH_GODOT = "0"` 后执行 `pwsh ./legacy/checks-2d/check-client.ps1`。仅在授权范围内加 `--with-godot` 或 `-WithGodot`。结果不覆盖正式工程。
 
 文档专项运行 `./scripts/check-docs.sh` 或 `pwsh ./scripts/check-docs.ps1`。两者调用同一个 Python 3.9+ 标准库实现。PR 预检可传 `--base-ref <基线>`，PowerShell 使用 `-BaseRef <基线>`。需要本地 Git 可解析的提交或引用。范围见[自动检查说明](docs/STANDARDS.md#automation)。移动专题先查[归档与原位依赖](docs/STANDARDS.md#archive-policy)。
 

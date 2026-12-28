@@ -9,7 +9,7 @@ import {batchStatic} from '../visual-studies/web-topdown-3d/factory.mjs';
 globalThis.FileReader=class {
   readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}
 };
-const out=new URL('../../client/assets/factory/power/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/power/',import.meta.url);
 const manifest={source:'Repository-authored D1 power candidates; offline Three.js export',files:{},sources:{}};
 function socket(g,x,y,z){
   const base=cylinder(g,[x,y,z],.15,.14,M.dark,12);

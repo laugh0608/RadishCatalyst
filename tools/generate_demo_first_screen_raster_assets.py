@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ASSET_DIR = REPO_ROOT / "client" / "assets" / "sprites" / "demo_first_screen"
+ASSET_DIR = REPO_ROOT / "legacy" / "client-demo" / "assets" / "sprites" / "demo_first_screen"
 
 
 def _rgba(color: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
@@ -179,7 +179,7 @@ def _png_chunk(kind: bytes, data: bytes) -> bytes:
 
 
 def write_import_file(path: Path) -> None:
-    rel = path.relative_to(REPO_ROOT / "client").as_posix()
+    rel = path.relative_to(REPO_ROOT / "legacy" / "client-demo").as_posix()
     source_file = f"res://{rel}"
     digest = hashlib.md5(source_file.encode("utf-8")).hexdigest()
     uid_alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"

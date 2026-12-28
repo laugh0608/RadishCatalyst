@@ -23,7 +23,7 @@ if ($Mode -ne 'play') {
 }
 function Invoke-GridStage([string]$Stage, [string[]]$GodotArgs) {
     $consoleLog = Join-Path $runRoot "$Stage-console.log"
-    & $godotBin --path (Join-Path $repoRoot 'client') --log-file (Join-Path $runRoot "$Stage.log") @GodotArgs *> $consoleLog
+    & $godotBin --path (Join-Path $repoRoot 'legacy/client-demo') --log-file (Join-Path $runRoot "$Stage.log") @GodotArgs *> $consoleLog
     $exitCode = $LASTEXITCODE
     Get-Content $consoleLog -Tail 35
     if ($exitCode -ne 0 -or (Select-String -Path $consoleLog,(Join-Path $runRoot "$Stage.log") -Pattern '^(SCRIPT ERROR|ERROR:)' -Quiet)) {

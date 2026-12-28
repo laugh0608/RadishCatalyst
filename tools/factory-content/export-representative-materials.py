@@ -10,7 +10,7 @@ import struct
 import zlib
 
 REPO = Path(__file__).resolve().parents[2]
-ASSETS = REPO / "client/assets/prototypes/factory_material_study"
+ASSETS = REPO / "legacy/client-demo/assets/prototypes/factory_material_study"
 SIZE = 256
 
 

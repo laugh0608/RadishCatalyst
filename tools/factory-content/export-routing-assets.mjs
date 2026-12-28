@@ -10,7 +10,7 @@ import {armoredHousing,armoredPort,outletGlyph} from './routing-parts.mjs';
 globalThis.FileReader=class {
   readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onloadend?.();});}
 };
-const out=new URL('../../client/assets/factory/routing/',import.meta.url);
+const out=new URL('../../legacy/client-demo/assets/factory/routing/',import.meta.url);
 const manifest={source:'Repository-authored splitter and merger; offline existing Three.js export',files:{},sources:{}};
 function make(kind){
   const splitter=kind==='splitter';

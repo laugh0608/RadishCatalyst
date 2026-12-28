@@ -10,7 +10,7 @@ import runpy
 
 REPO = Path(__file__).resolve().parents[2]
 LEGACY = runpy.run_path(str(Path(__file__).with_name("audit-demo-integration.py")))
-PORT_MANIFEST = REPO / "client/assets/prototypes/base_core_outline/source-manifest.json"
+PORT_MANIFEST = REPO / "legacy/client-demo/assets/prototypes/base_core_outline/source-manifest.json"
 EVIDENCE = REPO / "tools/runtime-intake/design-references/2026-11-07-four-sided-core"
 
 

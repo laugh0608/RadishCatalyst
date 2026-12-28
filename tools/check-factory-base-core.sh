@@ -22,7 +22,7 @@ case "$mode" in
   empty-yard) set -- "$@" --play --empty-yard ;;
 esac
 status=0
-"$godot_bin" --path "$repo_root/client" "$@" > "$run_root/console.log" 2>&1 || status=$?
+"$godot_bin" --path "$repo_root/legacy/client-demo" "$@" > "$run_root/console.log" 2>&1 || status=$?
 tail -n 32 "$run_root/console.log"
 if [ "$status" -ne 0 ]; then exit "$status"; fi
 if rg -q '^(SCRIPT ERROR|ERROR:)' "$run_root/console.log" "$run_root/run.log"; then
