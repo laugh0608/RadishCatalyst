@@ -1,4 +1,4 @@
 # Radish repository layout policy
-version	1.0.0
+version	1.0.1
 baseline	703900fca38486cc1d0acc8e6155bc7b8c469833
 # Step 3 archived client/ -> legacy/client-demo/ and 2D checks -> legacy/checks-2d/.

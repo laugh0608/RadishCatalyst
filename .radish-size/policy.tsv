@@ -1,4 +1,4 @@
-version	1.0.0
+version	1.1.0
 baseline	addff296f2e1ca3d37add2fd3f1d1573ffc860f4
 # Step 3 archived frozen legacy files (exact-cap allow; formal code budgets unchanged)
 allow	legacy/client-demo/scripts/checks/base_action_queue_rotation_check.gd	1285	65553	262	Step 3 archived legacy baseline (frozen)
