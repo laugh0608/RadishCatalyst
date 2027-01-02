@@ -4,7 +4,7 @@ maintenance: living
 
 # 正式项目首程运行时与存档
 
-更新时间：2026-12-23
+更新时间：2027-01-02
 
 项目全貌见[项目架构与进度图](architecture-map.html)。本文说明 [`game/`](../../game/README.md) 的灰盒首程。玩家操作与验收见[首程专题](../features/factory-first-journey-guidance-v1.md#正式项目灰盒首程)，当前进度见[阶段进度图](../planning/current.md#progress)。旧 Demo 的整合 schema 9、工厂 schema 1 和二维切片各自独立。
 
@@ -95,6 +95,7 @@ v6 的[开局旅程](../../game/scripts/world/core_start_journey.gd)按未采点
 | v3 化工线投产后 | [确认核心改装](../../game/scripts/core/first_passage.gd)才切到 v4。供给切换在下次保存成功后写盘 |
 | 默认新游戏 v6 | 起步记录只保存已采点和合成总数。沿用背包、构件、实体、电力和产量字段，按[机架与材料守恒](../features/factory-first-journey-core-start-v1.md#materials)核对装配、配电、落位和出矿状态。[建线与回库](../../game/scripts/save/core_line_state.gd)校验分段施工、入口、批次与库存。回库后仍为 v6 |
 | [同世界交接](../features/factory-first-journey-core-start-v1.md#save) | 先解码并校验 v6 快照，再去掉已结清的起步记录与维修标志，以原设备和库存构造 v5 候选。开启西口后通过 v5 整线校验才切换。固定矿路含分流器和北线预留段，另核对送载体与回包的连接带。序号到下次保存成功才递增，主档与备份可分别为 v5 和 v6 |
+| [M2-A 持续经营交接](../features/factory-m2-operations-loop-v1.md#save) | 已完成 M1 主线的世界（v5 / v3 / v4）在基地核心确认后，经 `Store.prepare_ops_handoff()` 构造 `OperationsModel`（`factory_m2_ops_v1`）内存候选并保留会话统计窗口。解除首程拓扑硬锁，保留自动电网、物料守恒与电芯余时校验；不自动写盘，F5 发布新主档后原 M1 主档留作备份 |
 
 1. 保存角色、实体与带上货物、库存、在制批次、研究、发现、供电、计数和时钟余量。解码按 `statistics_ticks` 还原时间，重建索引和自动电网，再检查人物位置。扩建档还须通过 `check_restored_line()` 与物料守恒检查。
 2. 新建时写首档。扩建完成面板的保存按钮和 F5 可再次保存。继续时若已经完成，不因加载重弹面板或自动加序号。可选操作后的进度要另行保存。

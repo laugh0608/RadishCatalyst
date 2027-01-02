@@ -23,6 +23,7 @@
 | `factory_first_run_v4` | 首份催化剂实际入仓后，在核心确认将闲置粉碎机构件等价换为反应器构件。可从制剂机尚未落地、加工中、待取、矿道已开、携带富晶或已收回报等状态继续 |
 | `factory_first_run_v5` | 旧预置线与单核心交接后的扩建。沿用 v2 的回程选路，支持按量取板、存回和分批投料，原 v2 档不迁移 |
 | `factory_first_run_v6` | 默认[单核心开局](../../tests/README.md#core-start)，兼容维修与首矿旧进度，支持自建矿带、主炉在制、板材在途、回库与组装机就位。确认开启西口后在原世界交接到 v5 |
+| `factory_m2_ops_v1` | [M2-A 持续经营](../../../docs/features/factory-m2-operations-loop-v1.md#save)，从已完成 M1 并网的世界经 `Store.prepare_ops_handoff()` 内存交接进入。放开既有 `BASE + ASSEMBLY` 自由铺拆、启停、存取与 `direct_sintering` 配方切换，保留自动电网、唯一北线电芯发电机余时与全量物料守恒校验，仍沿用 schema v1 且不持久化统计窗口 |
 
 v5 的固定矿路包括主干 17 格（含分流器）和北向预留 11 格。预置线和从 v6 交接的世界都按路径逐格校验带型、朝向与货物，只接受空带或铁矿。反向带即使数量和库存守恒也拒绝载入，避免放炉后北线断矿。见[复核记录](../../../docs/devlogs/2026-W52.md#core-expansion)。
 

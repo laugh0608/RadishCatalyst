@@ -59,6 +59,12 @@ func prepare_handoff(model: RefCounted) -> Dictionary:
 	return FormalCodec.prepare_handoff(model, world_id, title, sequence)
 
 
+func prepare_ops_handoff(model: RefCounted) -> Dictionary:
+	if not loaded or world_id.is_empty():
+		return _error("当前没有可交接的世界。")
+	return FormalCodec.prepare_ops_handoff(model, world_id, title, sequence)
+
+
 func save(model: RefCounted) -> Dictionary:
 	if not loaded or world_id.is_empty():
 		return _error("当前没有可写的世界。")

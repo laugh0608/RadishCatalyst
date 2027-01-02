@@ -12,6 +12,9 @@ const Placement := preload("res://scripts/world/factory_placement.gd")
 const Sightlines := preload("res://scripts/world/factory_sightlines.gd")
 const Graybox := preload("res://scripts/world/factory_graybox.gd")
 const Line := preload("res://scripts/core/first_run_model.gd")
+const OpsModel := preload("res://scripts/core/operations_model.gd")
+const OpsDashboard := preload("res://scripts/world/ops_dashboard.gd")
+const OpsController := preload("res://scripts/world/ops_controller.gd")
 const ChemStep := Line.Catalyst.Step
 const Phase := Line.Passage.Step
 
@@ -45,6 +48,8 @@ var inventory_labels := {}
 var last_revision := -1
 var journey: Journey
 var placement: Placement
+var ops: OpsController
+var ops_dashboard: OpsDashboard
 var cargo_lights: Array[Dictionary] = []
 var sightlines := Sightlines.new()
 var graybox := Graybox.new(sightlines)
@@ -99,11 +104,37 @@ func _bind_production() -> void:
 	elif model is Line and (model.supply_id == Line.SUPPLY or model.has_catalyst_line()):
 		inventory = Inventory.new(journey, font)
 		hint.text = "黄进青出 · 按住 Alt 查看物流 · WASD 移动 · 滚轮缩放 · I 背包 · F 交互 · B 建造 · F5 保存"
+	elif model is OpsModel:
+		ops = OpsController.new(model, font)
+		add_child(ops)
+		ops_dashboard = OpsDashboard.new(model, font)
+		hud.add_child(ops_dashboard)
+		hint.text = ops.hint_text()
 	if inventory != null:
 		inventory.transferred.connect(_update_quest)
 		hud.add_child(inventory)
 	last_revision = model.revision
 	_rebuild_devices()
+
+
+func _handoff_ops() -> void:
+	var result: Dictionary = store.prepare_ops_handoff(model)
+	if not result.ok:
+		_toast(result.reason)
+		return
+	if _inventory_open():
+		inventory.close()
+	if inventory != null:
+		inventory.queue_free()
+		inventory = null
+	if placement != null:
+		placement.cancel()
+		placement.queue_free()
+		placement = null
+	completion_panel.visible = false
+	model = result.model
+	_bind_production()
+	_toast("已进入 M2 持续经营模式（按 O 打开经营看板，按 F5 保存新主档）。")
 
 
 func _handoff() -> void:
@@ -131,6 +162,8 @@ func _process(delta: float) -> void:
 	if not completion_panel.visible and not _inventory_open():
 		_handle_movement(delta)
 	model.advance(minf(delta, 0.1))
+	if ops != null:
+		ops.tick(delta)
 	_update_quest()
 	var preview := PackedVector3Array()
 	if placement != null and placement.active:
@@ -161,6 +194,8 @@ func _notification(what: int) -> void:
 			inventory.cancel_drag()
 		if placement != null:
 			placement.cancel()
+		if ops != null:
+			ops.cancel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -180,6 +215,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.physical_keycode == KEY_ESCAPE:
 				completion_panel.visible = false
 			return
+		if ops != null and _handle_ops_key(event.physical_keycode):
+			return
 		if placement != null and placement.active:
 			match event.physical_keycode:
 				KEY_ESCAPE, KEY_B:
@@ -198,6 +235,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if inventory != null:
 					_open_inventory(0)
 			KEY_F: _interact()
+			KEY_M:
+				if ops == null and OpsModel.handoff_offer(model).ok:
+					_handoff_ops()
 			KEY_UP, KEY_DOWN:
 				if journey.expanded and journey.chemistry.step == ChemStep.COLLECTOR:
 					journey.chemistry.select_mine(event.physical_keycode == KEY_UP)
@@ -218,6 +258,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_toast("靠近标记处的传送带末端再按 B。")
 				else:
 					_toast(journey.objective())
+	elif event is InputEventMouseMotion and ops != null and ops.active:
+		ops.point_at(camera, event.position)
 	elif event is InputEventMouseMotion and placement != null and placement.active:
 		placement.point_at(camera, event.position)
 	elif event is InputEventMouseButton and event.pressed and not completion_panel.visible:
@@ -227,6 +269,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera_distance = clampf(camera_distance - 1.0, 16.0, 28.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_distance = clampf(camera_distance + 1.0, 16.0, 28.0)
+		elif ops != null and ops.active:
+			if event.button_index == MOUSE_BUTTON_RIGHT:
+				ops.cancel()
+			elif event.button_index == MOUSE_BUTTON_LEFT:
+				ops.point_at(camera, event.position)
+				var placed := ops.commit_build()
+				if not placed.ok:
+					_toast(placed.reason)
 		elif placement != null and placement.active:
 			if event.button_index == MOUSE_BUTTON_RIGHT:
 				placement.cancel()
@@ -662,6 +712,8 @@ func _update_cargo() -> void:
 
 
 func _update_quest() -> void:
+	if ops != null:
+		return
 	var previous := journey.stage
 	var chemistry := journey.chemistry.step if journey.expanded else ChemStep.LOCKED
 	var phase := journey.chemistry.passage.phase if journey.expanded else Phase.LOCKED
@@ -758,6 +810,9 @@ func _update_camera(delta: float, snap: bool) -> void:
 
 
 func _update_marker() -> void:
+	if ops != null:
+		marker.visible = false
+		return
 	var goal := journey.target()
 	var active_id := inventory.device_id if _inventory_open() else 0
 	for id in inventory_labels:
@@ -810,16 +865,16 @@ func _update_marker() -> void:
 func _update_hud(delta: float) -> void:
 	var building := placement != null and placement.active
 	var browsing := _inventory_open()
-	power_label.get_parent().visible = not browsing
+	power_label.get_parent().visible = not browsing and not (ops_dashboard != null and ops_dashboard.visible)
 	inventory_label.get_parent().visible = not browsing
 	hint.visible = not browsing and not _grid_overview()
 	prompt_label.visible = not browsing
-	target_label.text = journey.objective()
-	var direction := journey.direction()
+	target_label.text = ops.objective_text() if ops != null else journey.objective()
+	var direction := "" if ops != null else journey.direction()
 	if not browsing and not direction.is_empty():
 		target_label.text += "\n" + direction
-	inventory_label.text = journey.inventory_text()
-	power_label.text = journey.power_text()
+	inventory_label.text = ops.inventory_text() if ops != null else journey.inventory_text()
+	power_label.text = ops.power_text() if ops != null else journey.power_text()
 	var nearby := journey.inventory_targets() if inventory != null else []
 	if browsing:
 		if inventory is StartInventory:
@@ -857,17 +912,64 @@ func _update_hud(delta: float) -> void:
 		prompt_label.text = journey.action()
 	else:
 		prompt_label.text = _prompt_text(_nearest_entity(INTERACT_RANGE))
+		if ops == null and OpsModel.handoff_offer(model).ok:
+			prompt_label.text += "    ·    M  进入 M2 持续经营"
 	if toast_timer > 0.0:
 		toast_timer -= delta
 		if toast_timer <= 0.0 or (_until_in_range and journey.in_range()):
 			toast_label.visible = false
 
 
-func _nearest_entity(max_distance: float) -> Dictionary:
+func _handle_ops_key(code: Key) -> bool:
+	if code == KEY_O and ops_dashboard != null:
+		ops_dashboard.toggle()
+		return true
+	if code == KEY_ESCAPE and not ops.active and ops_dashboard != null and ops_dashboard.visible:
+		ops_dashboard.visible = false
+		return true
+	if code == KEY_B:
+		ops.toggle_build()
+		return true
+	if code >= KEY_1 and code <= KEY_8:
+		ops.select_device(int(code - KEY_1))
+		_toast("已选构件：%s（余 %d）" % [str(model.CATALOG[ops.selected_type()].name), int(model.kits.get(ops.selected_type(), 0))])
+		return true
+	if code == KEY_BRACKETLEFT or code == KEY_BRACKETRIGHT:
+		ops.cycle_device(-1 if code == KEY_BRACKETLEFT else 1)
+		_toast("已选构件：%s（余 %d）" % [str(model.CATALOG[ops.selected_type()].name), int(model.kits.get(ops.selected_type(), 0))])
+		return true
+	if ops.active:
+		match code:
+			KEY_ESCAPE: ops.cancel()
+			KEY_R: ops.rotate_preview()
+			KEY_LEFT: ops.adjust(Vector2i.LEFT)
+			KEY_RIGHT: ops.adjust(Vector2i.RIGHT)
+			KEY_UP: ops.adjust(Vector2i.UP)
+			KEY_DOWN: ops.adjust(Vector2i.DOWN)
+			KEY_ENTER, KEY_KP_ENTER:
+				var res := ops.commit_build()
+				if not res.ok:
+					_toast(res.reason)
+			_: return false
+		return true
+	var near_any := _nearest_entity(INTERACT_RANGE, code == KEY_X)
+	var feedback_res: Dictionary = {}
+	match code:
+		KEY_F: feedback_res = ops.interact_device(near_any)
+		KEY_G: feedback_res = ops.quick_transfer(near_any)
+		KEY_C: feedback_res = ops.toggle_recipe(near_any)
+		KEY_K: feedback_res = ops.assemble_selected()
+		KEY_X: feedback_res = ops.request_salvage(near_any)
+		_: return false
+	_toast(str(feedback_res.get("message", feedback_res.get("reason", ""))))
+	return true
+
+
+func _nearest_entity(max_distance: float, include_passive := false) -> Dictionary:
 	var best := {}
 	var best_distance := max_distance
 	for entity in model.entities:
-		if entity.type in ["belt", "splitter", "merger", "admission_gate", "power_junction", "power_source"]:
+		if not include_passive and entity.type in ["belt", "splitter", "merger", "admission_gate", "power_junction", "power_source"]:
 			continue
 		var distance := _distance_to(entity)
 		if distance <= best_distance:

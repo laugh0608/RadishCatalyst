@@ -131,11 +131,11 @@ footer p{margin-top:7px;max-width:96ch}
 <svg viewBox="0 0 32 34" aria-hidden="true"><path fill="#8cf4d8" d="m16 0 14 8-7 4-7-4-7 4-7-4z"/><path fill="#3fc3b4" d="m2 10 7 4v8l7 4v8L2 26z"/><path fill="#a0f3ee" d="m30 10-7 4v8l-7 4v8l14-8z"/><path fill="#e6b855" d="m16 11 5 3v6l-5 3-5-3v-6z"/></svg>
 RadishCatalyst <small>异星催化</small></div>
 <nav aria-label="文档入口"><a href="../planning/current.md#next-actions">当前规划 ↗</a><a href="formal-game-runtime-v1.md#runtime">运行时架构 ↗</a><a href="../devlogs/2026-W52-verification.md#m1-step2-review">开发周志 ↗</a></nav>
-<span class="stamp">2026.12.23</span>
+<span class="stamp">2027.01.02</span>
 </div></header>
 <main class="wrap">
 <div class="intro">
-<div><div class="stage-title"><h1>架构与进度图</h1><span class="tag">M1 · STEP 02</span></div>
+<div><div class="stage-title"><h1>架构与进度图</h1><span class="tag">M2 · M2-A 进行中</span></div>
 <p>选择节点，查看模块实现、上下游与验收依据。</p></div>
 <nav class="steps" aria-label="工程迁移步骤">
 <button class="segment" data-id="layout"><b>✓</b>工程定稿</button><i></i>
@@ -170,7 +170,7 @@ RadishCatalyst <small>异星催化</small></div>
 </details></footer>
 <script type="application/json" id="map-data">
 [
-  {"id":"rc","parent":"","title":"RadishCatalyst","status":"进行中","stage":"异星催化 · M1/Step 3 已收口","note":"以异星化工生产经营为核心。玩家建设产线，利用工业制品开拓矿道，再把探索收获带回基地。","check":"正式工程在 game/，旧 Demo 已归档至 legacy/client-demo/。M1 与 Step 2 已确认退出，待立项 M2。","source":"../planning/current.md#progress","code":"../../game/README.md","upstream":[]},
+  {"id":"rc","parent":"","title":"RadishCatalyst","status":"进行中","stage":"异星催化 · M2-A 进行中","note":"以异星化工生产经营为核心。玩家建设产线，利用工业制品开拓矿道，再把探索收获带回基地。","check":"正式工程在 game/，旧 Demo 已归档至 legacy/client-demo/。M1/Step 3 已收口，2027-01-02 批准 M2 立项并推进 M2-A。","source":"../planning/current.md#progress","code":"../../game/README.md","upstream":[]},
   {"id":"runtime","parent":"rc","title":"工程与运行时","status":"已接入","stage":"正式工程 · game/","note":"Godot 4.7 单机工程，Boot 创建或恢复世界，FactoryWorld 持有模型并驱动场景。","check":"运行时独立于旧 Demo。新游戏初始化和读档恢复分开执行。","source":"formal-game-runtime-v1.md#runtime","code":"../../game/project.godot","upstream":[]},
   {"id":"layout","parent":"runtime","title":"工程结构定稿","status":"已确认","stage":"Step 1 · 目录与边界","note":"game/ 是唯一产品线。规则、模拟、场景、存档与测试各自分工。","check":"旧 Demo 暂留 client/，Step 2 通过并确认迁移后再移动。","source":"../planning/formal-project-reset-v1.md#三步迁移","code":"../../game/README.md#结构","upstream":[]},
   {"id":"boot","parent":"runtime","title":"Boot 世界入口","status":"已接入","stage":"新游戏 · 继续 · 退出","note":"「新游戏」创建停机单核心。「继续」按保存时间字符串降序选择首项，完全相同按世界标识升序。","check":"摘要用于列出世界。实际加载须完整解码。所选世界的主备都坏时留在菜单，不转入其他世界。","source":"formal-game-runtime-v1.md#runtime","code":"../../game/scripts/boot/boot.gd","upstream":["layout"]},
@@ -228,7 +228,7 @@ RadishCatalyst <small>异星催化</small></div>
   {"id":"governance","parent":"checks","title":"仓库检查","status":"已接入","stage":"文档 · 资产 · 体积 · 布局 · game 静态","note":"覆盖文档索引、锚点、元数据、架构图、资产/体积/布局策略与正式 game/ 静态检查。","check":"check-game 机械禁止 game/ 引用 legacy/；静态检查不启动 Godot。","source":"../STANDARDS.md#automation","code":"../../scripts/check-repo.py","upstream":["layout"]},
   {"id":"future","parent":"rc","title":"归档与长期规划","status":"规划中","stage":"阶段边界 · 后续方向","note":"M1 之后的经营、成长、首小时、产品品质和发布准备属于产品规划。Step 3 旧工程归档已完成。","check":"远期方向不计作当前已交付功能，M2 立项待单独确认。","source":"../planning/roadmap.md","code":"../features/capability-map.md","upstream":[]},
   {"id":"archive","parent":"future","title":"旧 Demo 归档","status":"已确认","stage":"Step 3 · 已完成","note":"原 client/ 已迁至 legacy/client-demo/，旧二维检查迁至 legacy/checks-2d/，正式主检查切至 scripts/check-game.py。","check":"旧 Demo 可从 legacy/client-demo/ 回查，check-repo 与旧静态检查全部通过。","source":"../planning/formal-project-reset-v1.md#三步迁移","code":"../../legacy/README.md","upstream":["step2","governance"]},
-  {"id":"industry","parent":"future","title":"工业化与探索","status":"规划中","stage":"M2 经营 · M3 工业成长","note":"M2 拟从已并网的双炉产线观察玩家能否找出瓶颈，选择改布局、调供给或扩建。M3 再看探索收益能否回到生产。","check":"M2 立项须单独确认。比较同一工厂调整前后的库存、吞吐、功耗和等待，核对玩家预期。","source":"../planning/roadmap.md#m2","code":"../design/discovery-and-industrial-reproduction.md","upstream":["grid","step2"]},
+  {"id":"industry","parent":"future","title":"工业化与探索","status":"进行中","stage":"M2-A 经营闭环 · M3 待立项","note":"M2 已于 2027-01-02 批准立项。M2-A 从已并网双炉产线经同世界交接进入 factory_m2_ops_v1，验证看板观测、自由调产线与前后对比。","check":"核对调整前后的库存、吞吐、功耗、弃能与等待；M2-B 与 M3 均待 M2-A 真人试玩后再决。","source":"../features/factory-m2-operations-loop-v1.md#m2-a","code":"../design/discovery-and-industrial-reproduction.md","upstream":["grid","step2"]},
   {"id":"coop","parent":"future","title":"联机与协作","status":"规划中","stage":"长期架构设计","note":"当前正式游戏是单机灰盒，协作与服务端仍属前置设计。","check":"未实施多人世界、联网存读或服务端部署，顶层 server/ 待实现阶段再建。","source":"multiplayer-and-save-architecture.md","code":"../planning/server.md","upstream":["storage"]},
   {"id":"platform","parent":"future","title":"目标平台验收","status":"规划中","stage":"发布准备","note":"日常开发与验证使用 macOS。Windows 仍为首发目标，Linux 范围留待发行决策。","check":"Mac 上的自动与真人证据不能替代目标机导出及原生验收。","source":"../planning/roadmap.md#m6","code":"platform-targets.md","upstream":["step2"]},
   {"id":"wiki","parent":"future","title":"玩家知识库","status":"规划中","stage":"wiki/ · 玩家文档","note":"玩家可读的物品、设备和操作说明归 wiki/。项目开发合同留在 docs/。","check":"已有旧二维切片帮助，正式工程的完整玩家知识库仍待建设。","source":"../../wiki/README.md","code":"../../wiki/guides/spatial-factory-basics.md","upstream":["industry"]},

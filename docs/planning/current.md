@@ -5,11 +5,11 @@ status: open
 
 # Current Plan
 
-更新时间：2026-12-28
+更新时间：2027-01-02
 
 ## 当前阶段
 
-**产品 M1 与工程 Step 2 已确认退出，工程 Step 3 已归档收口，待提请产品 M2 立项。** `game/` 是唯一正式产品线，旧 Demo 与旧二维检查已迁入 `legacy/`。本页维护当前顺位、边界与退出矩阵。[产品路线图](roadmap.md#m1)说明目标，[工程重置](formal-project-reset-v1.md#三步迁移)说明迁移，[六大能力](../features/capability-map.md)分配专题职责。
+**产品 M2 已立项（2027-01-02），当前推进 [M2-A 生产经营闭环首期验证包](../features/factory-m2-operations-loop-v1.md#m2-a)。** 产品 M1、工程 Step 2 已确认退出，Step 3 旧线归档与 `game/` 语义化重命名已完成。`game/` 是唯一正式产品线，旧 Demo 与旧二维检查已迁入 `legacy/`。[产品路线图](roadmap.md#m2)说明目标，[六大能力](../features/capability-map.md)分配专题职责。
 
 ## 当前顺位
 
@@ -39,18 +39,19 @@ flowchart TB
     Choice --> Candidate["默认 v6 · 真人并网保存<br/>确认装配折返已解决"]
     Candidate --> Review["M1 与 Step 2 已确认退出<br/>接受熟悉玩家用时偏差"]
     Review --> Archive["工程 Step 3 · 旧线归档完成<br/>legacy/client-demo 与 check-game 就位"]
-    Archive -.->|待单独立项| Management["产品 M2 · 生产经营闭环<br/>识别瓶颈并验证调整收益"]
+    Archive --> Management["产品 M2 · M2-A 生产经营闭环（进行中）<br/>显式交接 ops_v1 · 经营看板 · 自由调产线"]
 ```
 
-[架构与进度图](../architecture/architecture-map.html#step2) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [Step 3 与治理周志](../devlogs/2026-W53.md#step3-archive) · [默认新档真人试玩](../devlogs/2026-W52-verification.md#default-opening-manual)
+[架构与进度图](../architecture/architecture-map.html#industry) · [正式运行时](../architecture/formal-game-runtime-v1.md#runtime) · [W53 周志](../devlogs/2026-W53.md#m2-kickoff) · [M2-A 合同](../features/factory-m2-operations-loop-v1.md#m2-a)
 
 <a id="next-actions"></a>
 
 ### 接下来的事项
 
-**萝卜SAMA已确认结束 M1 与 Step 2，并完成工程 Step 3 旧线归档与 `game/` 领域语义化重命名。** 默认 v6 保留，接受熟悉玩家用时偏差，新玩家 10–15 分钟节奏留待盲测解冻后复核。原 `client/` 已迁至 `legacy/client-demo/`，旧二维检查迁至 `legacy/checks-2d/`，`game/` 内 45 个 `slice_*` 文件已重命名为领域名并通过 12 项无窗口探针复验（2,640/0），正式主静态检查切至 `./scripts/check-game.sh`。
+**萝卜SAMA已批准 M2 正式立项并锁定 M2-A 范围（2027-01-02）。** M1 默认单核心 v6 与 v1–v6 存档兼容保持不变。
 
-1. **提请[产品 M2 生产经营闭环](roadmap.md#m2)立项。** 从已并网的双炉产线出发，观察玩家能否发现积料、缺料或供电瓶颈，选择调整布局、供给或扩建。用同一工厂调整前后的库存、吞吐、功耗和等待核对玩家预期。优先复用现有规则，先定验证方案。
+1. **推进 [M2-A 首期验证包](../features/factory-m2-operations-loop-v1.md#m2-a) 实现与静态检查**：接入 `factory_m2_ops_v1` 同世界交接、自由铺拆/存取/烧结权限、只读经营观测看板（吞吐/阻塞/功耗弃能/会话基线对比）及无窗口探针脚本。
+2. **取得当次 Godot 启动授权后完成 M2-A 自动回归与真人试玩**：先跑通 `m2_ops_probe` 与 M1 兼容回归、宽窄窗口原图审阅，再按[只读副本规程](daily-start.md#review-copy)从已并网保留档起手完成真人经营试玩，据此裁决 M2-B 是否开启 `POWDERS / MIXED / CELLS`。
 
 ### 美术与内容
 

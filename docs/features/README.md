@@ -7,6 +7,7 @@
 - [单核心开局](factory-first-journey-core-start-v1.md#batches) · [首矿](factory-first-journey-core-start-v1.md#first-ore) · [自产板回库](factory-first-journey-core-start-v1.md#batch-3a) · [随身装配](factory-first-journey-core-start-v1.md#portable-review)
 - [第三批分段](factory-first-journey-core-start-v1.md#third-batch) · [首次送载体](factory-first-journey-core-start-v1.md#batch-3b) · [扩建与继续](factory-first-journey-core-start-v1.md#batch-3c)
 - [样本工艺](factory-first-journey-guidance-v1.md#并网后的可选样本工艺) · [外矿道](factory-first-journey-guidance-v1.md#用催化剂打通外矿道)
+- [M2 生产经营闭环](factory-m2-operations-loop-v1.md#m2-a) · [离线瓶颈核算](factory-m2-operations-loop-v1.md#audit)
 - [运行时与存档](../architecture/formal-game-runtime-v1.md) · [启动授权](../process/agent-collaboration.md#godot-启动授权) · [正式验证](../../game/tests/README.md)
 
 ## 按能力查找

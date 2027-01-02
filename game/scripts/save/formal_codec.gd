@@ -4,6 +4,7 @@ const IntegratedModel := preload("res://scripts/core/integrated_model.gd")
 const FirstRun := preload("res://scripts/core/first_run_model.gd")
 const CoreLine := preload("res://scripts/save/core_line_state.gd")
 const CoreStart := preload("res://scripts/core/core_start_model.gd")
+const OpsModel := preload("res://scripts/core/operations_model.gd")
 const Items := preload("res://scripts/core/items.gd")
 const Integrated := preload("res://data/factory/integrated_rules.gd")
 const Progression := preload("res://data/factory/integrated_progression.gd")
@@ -84,7 +85,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	if value.get("ruleset_id") != Integrated.RULESET_ID or value.get("map_id") != Integrated.MAP_ID:
 		return failure("规则身份不匹配。")
 	if value.get("supply_id") not in [Integrated.SUPPLY_ID, FirstRun.PREWIRED_SUPPLY, FirstRun.FIXED_SUPPLY,
-			FirstRun.CATALYST_SUPPLY, FirstRun.PASSAGE_SUPPLY, FirstRun.SUPPLY, CoreStart.Start.SUPPLY]:
+			FirstRun.CATALYST_SUPPLY, FirstRun.PASSAGE_SUPPLY, FirstRun.SUPPLY, CoreStart.Start.SUPPLY, OpsModel.SUPPLY]:
 		return failure("不支持的正式起步供给。")
 	if not _valid_id(value.get("world_id")) or value.world_id != expected_id:
 		return failure("世界身份无效。")
@@ -101,6 +102,7 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 	match value.supply_id:
 		Integrated.SUPPLY_ID: model = IntegratedModel.new()
 		CoreStart.Start.SUPPLY: model = CoreStart.new()
+		OpsModel.SUPPLY: model = OpsModel.new()
 		_: model = FirstRun.new(value.supply_id)
 	var loaded := _load_state(model, state)
 	if not loaded.ok:
@@ -109,6 +111,10 @@ static func decode(value: Variant, expected_id: String) -> Dictionary:
 		var valid: Dictionary = model.check_restored_line()
 		if not valid.ok:
 			return valid
+	elif model is OpsModel:
+		var valid_ops: Dictionary = model.check_restored_ops()
+		if not valid_ops.ok:
+			return valid_ops
 	return success({"model": model, "document": value})
 
 
@@ -143,6 +149,31 @@ static func prepare_handoff(model: RefCounted, id: String, title: String, sequen
 		return valid
 
 	# An in-session handoff also retains observations that a disk load resets.
+	candidate.statistics.restore(model.statistics.snapshot())
+	candidate.statistics.revision = model.statistics.revision
+	candidate.statistics_ui = model.statistics_ui.duplicate(true)
+	candidate.measure_steps = model.measure_steps
+	candidate.step_samples = model.step_samples.duplicate()
+	candidate.revision = model.revision + 1
+	return success({"model": candidate})
+
+
+## Hand off a completed M1 world to M2-A operations without writing to disk.
+static func prepare_ops_handoff(model: RefCounted, id: String, title: String, sequence: int) -> Dictionary:
+	var offer := OpsModel.handoff_offer(model)
+	if not offer.ok:
+		return offer
+	var document := snapshot(model, id, title, sequence)
+	var checked := decode(document, id)
+	if not checked.ok:
+		return checked
+	var candidate := OpsModel.new()
+	var loaded := _load_state(candidate, document.state)
+	if not loaded.ok:
+		return loaded
+	var valid := candidate.check_restored_ops()
+	if not valid.ok:
+		return valid
 	candidate.statistics.restore(model.statistics.snapshot())
 	candidate.statistics.revision = model.statistics.revision
 	candidate.statistics_ui = model.statistics_ui.duplicate(true)
