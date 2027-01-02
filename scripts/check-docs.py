@@ -16,6 +16,8 @@ DOCS_STANDARDS_FILE = "docs/STANDARDS.md"
 VALID_FRONTMATTER_MAINTENANCE = {"frozen", "living", "normative"}
 VALID_FRONTMATTER_STATUS = {"open", "partial", "done", "blocked", "closed"}
 FRONTMATTER_STATUS_REQUIRING_NOTE = {"partial", "blocked"}
+VALID_FRONTMATTER_PROJECT_LIFECYCLE = {"active", "maintenance", "paused", "frozen"}
+FRONTMATTER_LIFECYCLE_REQUIRING_NOTE = {"paused", "frozen"}
 
 
 def doc_kind(relative_path: str) -> str:
@@ -150,6 +152,31 @@ def check_frontmatter(relative_path: str, content: str, errors: list[str]) -> No
             f"{relative_path}: invalid frontmatter authority {fields['authority']!r}; "
             "expected 'reference'"
         )
+    if (
+        "projectLifecycle" in fields
+        and fields["projectLifecycle"] not in VALID_FRONTMATTER_PROJECT_LIFECYCLE
+    ):
+        errors.append(
+            f"{relative_path}: invalid frontmatter projectLifecycle {fields['projectLifecycle']!r}; "
+            f"expected one of {', '.join(sorted(VALID_FRONTMATTER_PROJECT_LIFECYCLE))}"
+        )
+    if (
+        fields.get("projectLifecycle") in FRONTMATTER_LIFECYCLE_REQUIRING_NOTE
+        and not fields.get("lifecycleNote")
+    ):
+        errors.append(
+            f"{relative_path}: frontmatter projectLifecycle {fields['projectLifecycle']!r} "
+            "requires a non-empty lifecycleNote"
+        )
+    if "lifecycleNote" in fields:
+        if "projectLifecycle" not in fields:
+            errors.append(
+                f"{relative_path}: frontmatter lifecycleNote requires projectLifecycle"
+            )
+        if not fields["lifecycleNote"]:
+            errors.append(
+                f"{relative_path}: frontmatter lifecycleNote must not be empty"
+            )
 
 
 def changed_documents(root: Path, base_ref: str | None) -> set[str]:
